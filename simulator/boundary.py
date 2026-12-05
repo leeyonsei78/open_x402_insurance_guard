@@ -17,6 +17,7 @@ from typing import Any
 
 
 BOUNDARY_COLUMNS = (
+    "arm",
     "boundary",
     "scenario",
     "mode",
@@ -146,6 +147,7 @@ def _concurrency_row(
     total_requests = trials * workers
     block_low, block_high = _wilson(blocked_total, total_requests)
     return {
+        "arm": "A2",
         "boundary": "concurrency",
         "scenario": scenario,
         "mode": mode,
@@ -278,6 +280,7 @@ def measure_stale_ledger(
         block_low, block_high = _wilson(blocked, n_requests)
         rows.append(
             {
+                "arm": "A2",
                 "boundary": "stale_ledger",
                 "scenario": "S1_lapsed_policy",
                 "mode": "cached_ledger",
