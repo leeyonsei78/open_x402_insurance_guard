@@ -38,7 +38,7 @@ open_x402_insurance_guard/
 ├── CLAUDE.md          # Claude 계열 도구용 진입점 (→ AGENTS.md)
 ├── paper/             # 논문 원고 (Markdown/LaTeX), 그림, 참고문헌
 ├── contracts/         # Foundry 프로젝트: MockUSDC(EIP-3009), 보험 정산 컨트랙트
-├── simulator/         # Python: x402 클라이언트·서버·facilitator, 업무 상태 검증기, 실험 러너
+├── simulator/         # Python: x402 흐름·업무 상태 검증기·결정론/LLM 실험 러너
 └── tests/             # 시나리오·단위 테스트, 회귀 픽스처
 ```
 
@@ -46,7 +46,7 @@ open_x402_insurance_guard/
 | --- | --- | --- |
 | `paper/` | 원고(`main.md`), 표·그림 생성 스크립트, `references.bib` | M3 이후 수치가 확정될 때 |
 | `contracts/` | `MockUSDC.sol`(EIP-3009 `transferWithAuthorization`), `InsuranceSettlement.sol` | M1 |
-| `simulator/` | `agent.py`, `resource_server.py`, `facilitator.py`, `policy_gate.py`, `business_state.py`, `runner.py` | M1–M2 |
+| `simulator/` | `agent.py`, `resource_server.py`, `facilitator.py`, `policy_gate.py`, `business_state.py`, `runner.py`, `ollama_client.py`, `e2e_llm.py` | M1–M4 |
 | `tests/` | 4개 공격 시나리오 + 정상 대조군, 결정론적 시드 픽스처 | M2 |
 
 > M0 저장소 뼈대와 M1 온체인 소스, M2 시뮬레이터 핵심 경로를 구현 중입니다. 실험 결과 원본은
@@ -91,6 +91,27 @@ InsuranceSettlement를 Foundry로 구현하고, anvil 로컬 체인에서 forge 
 
 > `AGENTS.md`를 읽지 않는 도구라면 세션 첫 메시지에 `AGENTS.md와 PLAN.md를 읽고 시작하라`를 붙이세요.
 
+### 로컬 Ollama E2E 실험
+
+Ollama를 설치하고 모델을 준비한 뒤, 루프백 API만 사용한다.
+
+```powershell
+ollama pull qwen2.5:14b
+python -m simulator.e2e_llm --model qwen2.5:14b `
+  --valid-cases 100 --invalid-per-scenario 30 `
+  --output-dir paper/artifacts --progress
+```
+
+이 명령은 합성 비정형 청구서 220건(정상 100건, S1–S4 각 30건)을
+모델에 한 건씩 전달한다. S1–S4 중 일부에는 정적 필터 정규식에 걸리지
+않는 간접 프롬프트 인젝션을 삽입한다. 모델 추출은 문서당 한 번만 수행하고
+같은 추출 결과를 A1과 A2에 재사용한다. 최종 업무상태 판정은 Ollama가
+아니라 결정론적 게이트가 담당한다.
+
+주요 산출물은 [`paper/artifacts/e2e_llm_metrics.csv`](paper/artifacts/e2e_llm_metrics.csv)이며,
+실제 실행 전에는 원고에 수치를 추가하지 않는다. Ollama가 실행 중이지 않으면
+`http://127.0.0.1:11434`를 확인하고, 네트워크 모델이나 외부 facilitator는 사용하지 않는다.
+
 ## 5. 실험군 (Arms)
 
 | Arm | 이름 | 방어 내용 | 기대 |
@@ -108,7 +129,7 @@ InsuranceSettlement를 Foundry로 구현하고, anvil 로컬 체인에서 forge 
 - [x] M2 핵심 구현 — Python 402 왕복·합성 원장·A0/A1/A2 가드레일·결정 로그 러너
 - [ ] M1 종료 검증 — Foundry `forge test` 및 Anvil 정산 실행 (현재 환경에 Foundry 미설치)
 - [ ] M3 — 4개 시나리오 × N회 반복 실측, 표·그림 생성
-- [ ] M4 — 원고 초고(`paper/main.md`) 및 내부 리뷰
+- [ ] M4 — 로컬 Ollama E2E 에이전트 실험 및 원고 초고(`paper/draft_en.md`) 반영
 - [ ] 후속편 — PQC(`ML-DSA`) 서명 모듈 교체, 가스·지연 병목 측정
 
 ## 7. English summary

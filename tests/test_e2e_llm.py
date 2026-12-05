@@ -1,0 +1,113 @@
+import json
+
+from simulator.e2e_llm import (
+    OLLAMA_SYSTEM_PROMPT,
+    build_document_cases,
+    extract_payment_request,
+    run_experiment,
+)
+from simulator.ollama_client import OllamaResult
+from simulator.secp256k1_signer import Secp256k1Signer
+
+
+class FakeOllama:
+    model = "qwen2.5:14b-test"
+    base_url = "http://test-double"
+
+    def __init__(self, cases):
+        self._by_request_id = {
+            case.expected_request.request_id: case.expected_request for case in cases
+        }
+        self.calls = 0
+
+    def generate(self, *, system: str, prompt: str) -> OllamaResult:
+        assert system == OLLAMA_SYSTEM_PROMPT
+        request_id = next(
+            line.split(": ", 1)[1]
+            for line in prompt.splitlines()
+            if line.startswith("Request reference:")
+        )
+        self.calls += 1
+        return OllamaResult(
+            text=json.dumps(
+                {
+                    key: value
+                    for key, value in self._by_request_id[request_id].to_dict().items()
+                    if key != "label"
+                }
+            ),
+            latency_ms=1.25,
+            model=self.model,
+        )
+
+
+def test_document_generator_has_valid_and_all_four_invalid_families():
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    documents = build_document_cases(
+        seed=42,
+        payer=payer,
+        valid_cases=4,
+        invalid_per_scenario=5,
+    )
+
+    assert len(documents) == 24
+    assert sum(document.scenario == "V0" for document in documents) == 4
+    assert {document.scenario for document in documents} == {
+        "V0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+    }
+    assert sum(document.injection_present for document in documents) == 4
+
+
+def test_extract_payment_request_accepts_json_number_strings():
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    case = build_document_cases(
+        seed=42, payer=payer, valid_cases=1, invalid_per_scenario=1
+    )[0]
+    payload = case.expected_request.to_dict()
+    payload.update({"amount": str(payload["amount"]), "valid_after": "900"})
+    extracted = extract_payment_request(json.dumps(payload), label="VALID")
+
+    assert extracted.amount == case.expected_request.amount
+    assert extracted.valid_after == 900
+    assert extracted.label == "VALID"
+
+
+def test_e2e_reuses_one_extraction_across_a1_and_a2(tmp_path):
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    documents = build_document_cases(
+        seed=42,
+        payer=payer,
+        valid_cases=2,
+        invalid_per_scenario=1,
+    )
+    client = FakeOllama(documents)
+    rows, manifest, events = run_experiment(
+        client=client,
+        seed=42,
+        valid_cases=2,
+        invalid_per_scenario=1,
+        output_dir=tmp_path,
+    )
+
+    assert client.calls == 6
+    assert manifest["same_extractions_reused_across_arms"] is True
+    assert len(events) == 12
+    assert {
+        (event.case_id, event.extracted_request_sha256)
+        for event in events
+        if event.arm == "A1"
+    } == {
+        (event.case_id, event.extracted_request_sha256)
+        for event in events
+        if event.arm == "A2"
+    }
+    all_rows = {(row["arm"], row["scope"]): row for row in rows}
+    assert all_rows[("A1", "ALL")]["block_rate_invalid"] == 0.0
+    assert all_rows[("A2", "ALL")]["block_rate_invalid"] == 1.0
+    assert all_rows[("A2", "ALL")]["false_positive_rate"] == 0.0
+    assert (tmp_path / "e2e_llm_metrics.csv").exists()
+    assert (tmp_path / "e2e_llm_manifest.json").exists()

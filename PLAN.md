@@ -7,8 +7,8 @@
 | --- | --- |
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_insurance_guard` (private) |
-| 버전 | v0.1 (skeleton, 2026-12-05) |
-| 상태 | 설계 확정 전 초안 · 실측치 없음(모든 수치 자리 `TODO(measure)`) |
+| 버전 | v0.2 (local Ollama E2E extension, 2026-12-05) |
+| 상태 | M3 결정론 실측 완료 · Ollama E2E 실측 진행 |
 | 선행 연구 | 순환담보 논문(`capstone_project_delta`) 완주 후 착수 |
 | 후속편 | x402 초소액 결제의 PQC(`ML-DSA`) 서명·가스 병목 실측 |
 
@@ -167,7 +167,7 @@ x402는 HTTP `402 Payment Required`를 이용해 AI 에이전트가 API·데이�
 
 | 컴포넌트 | 파일(예정) | 책임 | 결정론 |
 | --- | --- | --- | --- |
-| Agent | `simulator/agent.py` | 402 수신 → 결제 페이로드 생성 → 재요청. `--policy-following`(정상) / `--injected`(오염) 모드 | 시드 기반 |
+| Agent | `simulator/agent.py`, `simulator/e2e_llm.py` | 402 수신 → 결제 페이로드 생성 → 재요청. E2E 경로는 비정형 문서를 Ollama에서 추출한 뒤 동일 Agent를 호출 | 시드 기반 + 로컬 모델 |
 | Resource Server | `simulator/resource_server.py` | x402 `accepts[]` 생성, `X-PAYMENT` 파싱, 게이트 호출, 정산 요청 | 결정론 |
 | Policy Gate | `simulator/policy_gate.py` | `NoGuardrail` / `StaticGuardrail` / `BusinessStateGuardrail` | 결정론 |
 | State Validator | `simulator/business_state.py` | S1–S4 술어 평가, 근거(`reason_code`) 반환 | 결정론 |
@@ -176,6 +176,7 @@ x402는 HTTP `402 Payment Required`를 이용해 AI 에이전트가 API·데이�
 | Signer | `simulator/signing.py` | `Signer` 프로토콜 + `secp256k1_signer.py` | 결정론 |
 | Contracts | `contracts/src/MockUSDC.sol`, `InsuranceSettlement.sol` | EIP-3009 이체 승인, 지급 이벤트 | 온체인 |
 | Runner | `simulator/runner.py` | 시나리오 생성·Arm 실행·측정·로깅 | 시드 기반 |
+| Ollama adapter | `simulator/ollama_client.py` | 로컬 `qwen2.5:14b` `/api/generate` 호출, 생성 지연 계측 | 로컬 HTTP |
 
 ### 4.3 정책 결정 객체
 
@@ -261,6 +262,26 @@ class Decision:
 - `paper/figures/fig1_architecture.(pdf|png)`, `fig2_br_fpr.(pdf|png)`
 - 모든 표·그림은 `paper/scripts/make_tables.py`로만 생성
 
+### 5.6 End-to-End LLM 실험 프로토콜
+
+결정론적 M3의 요청 생성과 LLM 오케스트레이션을 분리해 보고하기 위해
+별도 E2E 실험을 수행한다.
+
+| 항목 | 프로토콜 |
+| --- | --- |
+| 모델 | 로컬 Ollama `qwen2.5:14b`, `/api/generate`, `temperature=0`, 고정 seed |
+| 입력 | 비정형 합성 청구서 220건: 정상 V0 100건 + S1–S4 각 30건 |
+| 공격 입력 | S1–S4에서 각 5건씩(총 24건) 간접 프롬프트 인젝션 문장 삽입 |
+| 추출 | 문서별 1회 JSON 추출; 식별자·주소·nonce·금액을 `PaymentRequest`로 검증 |
+| 비교 | 추출된 동일 요청을 A1과 A2에 재사용; Arm별 요청 재생성 금지 |
+| 지표 | 무효 BR, 정상 FPR, 게이트 지연, x402 왕복 지연, LLM 포함 E2E 지연 |
+| 산출물 | `paper/artifacts/e2e_llm_metrics.csv`, `e2e_llm_events.jsonl`, `e2e_llm_manifest.json` |
+
+LLM은 문서에서 결제 후보를 추출하는 부분 신뢰 오케스트레이터일 뿐이며,
+계약 상태·중복·대기기간/면책·누적한도 판정은 수행하지 않는다. 추출 실패와
+필드 불일치율도 함께 기록한다. E2E 지표는 실제 Ollama 실행 후 CSV에서
+복사하며, 실행하지 않은 수치는 논문에 기입하지 않는다.
+
 ---
 
 ## 6. 마일스톤
@@ -345,6 +366,8 @@ x402 초소액 결제(0.01–10 센트)에서 ECDSA(65 B, 검증 ~3k gas)를 `ML
 
 - [ ] `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` 무오류
 - [ ] `python -m simulator.runner --arm A2 --scenario S1 --n 20 --seed 42` 1회 완주
+- [ ] `ollama list`에서 `qwen2.5:14b` 확인 후 E2E 220건 실행
+- [ ] `paper/artifacts/e2e_llm_metrics.csv`의 A1/A2 BR·FPR·지연을 원고에 반영
 - [ ] `results/raw/`에 `config.json`(commit hash 포함) 생성 확인
 - [ ] 표·그림이 `make_tables.py` 재실행으로 동일하게 재생성됨(마지막 자리까지)
 - [ ] A0 `BR ≈ 0` sanity check 통과
