@@ -426,7 +426,7 @@ forge script script/AnvilSettlement.s.sol:AnvilSettlementScript --rpc-url $env:E
 
 **결과 기록**
 
-`paper/artifacts/testnet_base_sepolia.json`에 아래 필드로 기록한다. 개인키·니모닉은 어떤 필드에도 넣지 않는다.
+`paper/artifacts/testnet_base_sepolia.json`에 아래 필드로 기록한다(`policy_id`는 `keccak256("anvil-policy")` 값). 개인키·니모닉은 어떤 필드에도 넣지 않는다.
 
 ```json
 {
@@ -440,7 +440,7 @@ forge script script/AnvilSettlement.s.sol:AnvilSettlementScript --rpc-url $env:E
     "mock_usdc": "0x...",
     "insurance_settlement": "0x..."
   },
-  "policy_id": "<keccak256(\"anvil-policy\")>",
+  "policy_id": "0x...",
   "per_transaction_limit": "5000000",
   "coverage_limit": "20000000",
   "n": 5,
