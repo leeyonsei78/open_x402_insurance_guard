@@ -3,7 +3,7 @@
 **Business-State-Aware x402 AI Agent Payment Security for Insurance**
 보험 업무 상태 기반 x402 AI 에이전트 결제 보안 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-planning--skeleton-lightgrey)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-M1--implementation-blue)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
 [![visibility](https://img.shields.io/badge/repo-private-blue)](#)
 
@@ -49,7 +49,8 @@ open_x402_insurance_guard/
 | `simulator/` | `agent.py`, `resource_server.py`, `facilitator.py`, `policy_gate.py`, `business_state.py`, `runner.py` | M1–M2 |
 | `tests/` | 4개 공격 시나리오 + 정상 대조군, 결정론적 시드 픽스처 | M2 |
 
-> 현재는 **뼈대만 있는 상태**입니다. 각 디렉터리는 `.gitkeep`으로 유지되며, `PLAN.md`의 마일스톤(M0–M4) 순서로 채웁니다.
+> M0 저장소 뼈대와 M1 온체인 소스, M2 시뮬레이터 핵심 경로를 구현 중입니다. 실험 결과 원본은
+> `.gitignore` 정책에 따라 로컬에서만 생성하며, 실행하지 않은 수치는 문서에 기입하지 않습니다.
 
 ## 3. 0원 로컬 테스트베드 (Zero-cost testbed)
 
@@ -103,8 +104,9 @@ InsuranceSettlement를 Foundry로 구현하고, anvil 로컬 체인에서 forge 
 ## 6. 현재 상태 (Status)
 
 - [x] 저장소 생성 및 뼈대(`README`, `PLAN`, `AGENTS`, `CLAUDE`, 4개 디렉터리)
-- [ ] M1 — Foundry 컨트랙트 + Anvil 정산 성공
-- [ ] M2 — Python x402 402 왕복 + 3개 Arm 골격
+- [x] M1 구현 — `MockUSDC`(EIP-3009)·`InsuranceSettlement`·Foundry 테스트 소스
+- [x] M2 핵심 구현 — Python 402 왕복·합성 원장·A0/A1/A2 가드레일·결정 로그 러너
+- [ ] M1 종료 검증 — Foundry `forge test` 및 Anvil 정산 실행 (현재 환경에 Foundry 미설치)
 - [ ] M3 — 4개 시나리오 × N회 반복 실측, 표·그림 생성
 - [ ] M4 — 원고 초고(`paper/main.md`) 및 내부 리뷰
 - [ ] 후속편 — PQC(`ML-DSA`) 서명 모듈 교체, 가스·지연 병목 측정

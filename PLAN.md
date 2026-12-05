@@ -383,6 +383,7 @@ x402 초소액 결제(0.01–10 센트)에서 ECDSA(65 B, 검증 ~3k gas)를 `ML
 results/raw/<run_id>/
 ├── config.json      # arm, scenario, n, seed, git_commit, versions, host, start/end ts
 ├── events.jsonl     # 1줄 = 1요청: request_id, label, decision, reason_code, latency_us, gas, tx_hash
+├── metrics.json     # sig_bytes, calldata_bytes, verify_gas (per-request arrays)
 └── summary.json     # 혼동행렬, BR, FPR, Wilson CI, 지연 백분위
 ```
 

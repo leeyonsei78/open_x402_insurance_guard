@@ -1,0 +1,18 @@
+{
+  "policies": [
+    {
+      "policy_id": "POLICY-V0",
+      "holder": "0x1111111111111111111111111111111111111111",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "status_changed_date": null,
+      "waiting_period_days": 7,
+      "exclusions": [
+        "EXCLUDED-CODE"
+      ],
+      "coverage_limit": 100000000,
+      "paid_to_date": 10000000
+    }
+  ],
+  "claims": []
+}
