@@ -190,3 +190,42 @@ def test_e2e_resume_uses_checkpoint_without_new_model_calls(tmp_path):
     assert manifest["resumed"] is True
     assert manifest["checkpoint_completed_cases"] == 5
     assert len(events) == 10
+
+
+def test_e2e_replay_reuses_checkpoint_without_appending_records(tmp_path):
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    documents = build_document_cases(
+        seed=42,
+        payer=payer,
+        valid_cases=1,
+        invalid_per_scenario=1,
+    )
+    checkpoint_dir = tmp_path / "checkpoint"
+    run_experiment(
+        client=FakeOllama(documents),
+        seed=42,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        checkpoint_dir=checkpoint_dir,
+        output_dir=tmp_path / "first",
+        llm_workers=1,
+    )
+
+    replay_client = FakeOllama([])
+    _, manifest, events = run_experiment(
+        client=replay_client,
+        seed=42,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        checkpoint_dir=checkpoint_dir,
+        output_dir=tmp_path / "replayed",
+        resume=True,
+        replay_decisions=True,
+        llm_workers=1,
+    )
+
+    assert replay_client.calls == 0
+    assert manifest["replay_decisions"] is True
+    assert len(events) == 10
+    assert all(event.status_code == 200 for event in events if event.allow)
+    assert sum(1 for _ in (checkpoint_dir / "completed_cases.jsonl").open()) == 5

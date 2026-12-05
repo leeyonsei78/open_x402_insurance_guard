@@ -754,6 +754,7 @@ def run_experiment(
     llm_workers: int = 2,
     checkpoint_dir: Path | None = None,
     resume: bool = False,
+    replay_decisions: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], list[E2EEvent]]:
     """Run the E2E experiment with optional checkpoint/resume support."""
 
@@ -768,7 +769,6 @@ def run_experiment(
         valid_cases=valid_cases,
         invalid_per_scenario=invalid_per_scenario,
     )
-    agents = {arm: _agent(arm, seed) for arm in ARMS}
     checkpoint_configuration = _checkpoint_config(
         client=client,
         seed=seed,
@@ -819,9 +819,20 @@ def run_experiment(
             file=sys.stderr,
             flush=True,
         )
-    for batch_start in range(0, len(pending), llm_workers):
+    if replay_decisions:
+        events = []
+        replay_documents = [
+            (document, extractions[document.case_id]) for document in documents
+        ]
+    else:
+        replay_documents = []
+
+    work_items = replay_documents if replay_decisions else pending
+    for batch_start in range(0, len(work_items), llm_workers):
         batch = pending[batch_start : batch_start + llm_workers]
-        if llm_workers == 1:
+        if replay_decisions:
+            extracted_documents = work_items[batch_start : batch_start + llm_workers]
+        elif llm_workers == 1:
             extracted_documents = [
                 (document, _extract_document(client, document, max_extraction_retries))
                 for document in batch
@@ -853,6 +864,7 @@ def run_experiment(
         for document, extraction in extracted_documents:
             extractions[document.case_id] = extraction
             document_events: list[E2EEvent] = []
+            agents = {arm: _agent(arm, seed) for arm in ARMS}
             for arm, agent in agents.items():
                 started = time.perf_counter_ns()
                 result = agent.run(extraction.request, document.ledger)
@@ -885,13 +897,14 @@ def run_experiment(
                     )
                 )
             events.extend(document_events)
-            completed[document.case_id] = _checkpoint_record(
-                extraction,
-                document_events,
-                case_id=document.case_id,
-                document_prompt=document.expected_request.prompt,
-            )
-            _append_checkpoint(checkpoint_path, completed[document.case_id])
+            if not replay_decisions:
+                completed[document.case_id] = _checkpoint_record(
+                    extraction,
+                    document_events,
+                    case_id=document.case_id,
+                    document_prompt=document.expected_request.prompt,
+                )
+                _append_checkpoint(checkpoint_path, completed[document.case_id])
             if progress:
                 print(
                     f"[{len(completed)}/{len(documents)}] {document.case_id}",
@@ -947,6 +960,7 @@ def run_experiment(
         "llm_workers": llm_workers,
         "checkpoint_dir": str(checkpoint_dir) if checkpoint_dir else None,
         "resumed": resume,
+        "replay_decisions": replay_decisions,
         "checkpoint_completed_cases": len(completed),
         "checkpoint_failures_file": (str(failures_path) if failures_path else None),
         "extraction_exact_count": exact_count,
@@ -1021,6 +1035,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Resume completed cases from --checkpoint-dir.",
     )
+    parser.add_argument(
+        "--replay-decisions",
+        action="store_true",
+        help="Re-evaluate policy and x402 events from checkpointed extractions.",
+    )
     return parser
 
 
@@ -1042,6 +1061,7 @@ def main() -> int:
         llm_workers=args.llm_workers,
         checkpoint_dir=args.checkpoint_dir,
         resume=args.resume,
+        replay_decisions=args.replay_decisions,
     )
     print(json.dumps({"manifest": manifest, "rows": len(rows)}, indent=2))
     return 0
