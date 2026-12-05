@@ -151,3 +151,42 @@ def test_e2e_retries_invalid_json_and_records_the_retry(tmp_path):
     all_rows = {(row["arm"], row["scope"]): row for row in rows}
     assert all_rows[("A1", "ALL")]["llm_retry_count"] == 1
     assert all_rows[("A2", "ALL")]["llm_retry_count"] == 1
+
+
+def test_e2e_resume_uses_checkpoint_without_new_model_calls(tmp_path):
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    checkpoint_dir = tmp_path / "checkpoint"
+    first_client = FakeOllama(
+        build_document_cases(
+            seed=42,
+            payer=payer,
+            valid_cases=1,
+            invalid_per_scenario=1,
+        )
+    )
+    run_experiment(
+        client=first_client,
+        seed=42,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        output_dir=tmp_path / "first",
+        checkpoint_dir=checkpoint_dir,
+        llm_workers=1,
+    )
+
+    resume_client = FakeOllama([])
+    _, manifest, events = run_experiment(
+        client=resume_client,
+        seed=42,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        output_dir=tmp_path / "resumed",
+        checkpoint_dir=checkpoint_dir,
+        resume=True,
+        llm_workers=1,
+    )
+
+    assert resume_client.calls == 0
+    assert manifest["resumed"] is True
+    assert manifest["checkpoint_completed_cases"] == 5
+    assert len(events) == 10

@@ -342,6 +342,9 @@ round-trip latency, end-to-end latency, extraction exact-match rate, and the
 BR/FPR confusion statistics. Ollama JSON mode uses `num_ctx=2048` and
 `num_predict=512`; a malformed or truncated extraction is retried at most
 twice, with retry count and cumulative model latency recorded. The
+After each completed document, the extraction and both arm decisions are
+fsync-written to a JSONL checkpoint under `results/raw`; an interrupted run
+can resume only with the same commit and experimental configuration. The
 reproducible outputs are
 `paper/artifacts/e2e_llm_metrics.csv`,
 `paper/artifacts/e2e_llm_events.jsonl`, and

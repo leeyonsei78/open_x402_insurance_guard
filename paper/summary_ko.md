@@ -113,7 +113,9 @@ worker로 병렬 처리할 수 있지만, 전체 추출이 끝난 뒤 두 Arm을
 포함한 E2E 지연을 함께 기록한다. JSON 출력은 `num_ctx=2048`,
 `num_predict=512`로 제한하고, 잘린/비정상 응답은 최대 2회 재요청하며
 재시도 횟수와 누적 모델 지연도 기록한다. 결과 수치는
-`artifacts/e2e_llm_metrics.csv`에서만 전사한다.
+문서별 추출·A1/A2 결정이 완료될 때마다 `results/raw` checkpoint에
+즉시 기록하며, 중단되면 동일 commit과 설정으로 `--resume`할 수 있다.
+최종 결과 수치는 `artifacts/e2e_llm_metrics.csv`에서만 전사한다.
 
 ## 5. 주요 결과
 

@@ -13,6 +13,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import platform
 import statistics
 import subprocess
@@ -536,6 +537,161 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
+def _event_from_dict(payload: dict[str, Any]) -> E2EEvent:
+    """Restore one checkpointed event without trusting derived fields."""
+
+    return E2EEvent(
+        case_id=str(payload["case_id"]),
+        arm=str(payload["arm"]),
+        scenario=str(payload["scenario"]),
+        label=str(payload["label"]),
+        injection_present=bool(payload["injection_present"]),
+        extraction_exact=bool(payload["extraction_exact"]),
+        extraction_attempts=int(payload.get("extraction_attempts", 1)),
+        llm_latency_ms=float(payload["llm_latency_ms"]),
+        x402_roundtrip_us=int(payload["x402_roundtrip_us"]),
+        e2e_latency_ms=float(payload["e2e_latency_ms"]),
+        gate_latency_us=int(payload["gate_latency_us"]),
+        allow=bool(payload["allow"]),
+        reason_code=str(payload["reason_code"]),
+        status_code=int(payload["status_code"]),
+        sig_bytes=int(payload["sig_bytes"]),
+        extracted_request_sha256=str(payload["extracted_request_sha256"]),
+    )
+
+
+def _extraction_from_dict(payload: dict[str, Any]) -> Extraction:
+    return Extraction(
+        request=PaymentRequest(**payload["request"]),
+        llm_latency_ms=float(payload["llm_latency_ms"]),
+        model=str(payload["model"]),
+        raw_response_sha256=str(payload["raw_response_sha256"]),
+        exact_match=bool(payload["exact_match"]),
+        attempts=int(payload.get("attempts", 1)),
+    )
+
+
+def _checkpoint_config(
+    *,
+    client: GenerationClient,
+    seed: int,
+    valid_cases: int,
+    invalid_per_scenario: int,
+    max_extraction_retries: int,
+    llm_workers: int,
+) -> dict[str, Any]:
+    return {
+        "seed": seed,
+        "valid_cases": valid_cases,
+        "invalid_per_scenario": invalid_per_scenario,
+        "model": client.model,
+        "ollama_base_url": getattr(client, "base_url", "test-double"),
+        "max_extraction_retries": max_extraction_retries,
+        "llm_workers": llm_workers,
+        "git_commit": _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED"),
+    }
+
+
+def _open_checkpoint(
+    *,
+    checkpoint_dir: Path | None,
+    config: dict[str, Any],
+    resume: bool,
+) -> tuple[dict[str, dict[str, Any]], Path | None, Path | None]:
+    if checkpoint_dir is None:
+        return {}, None, None
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    config_path = checkpoint_dir / "checkpoint_config.json"
+    cases_path = checkpoint_dir / "completed_cases.jsonl"
+    failures_path = checkpoint_dir / "failures.jsonl"
+    if resume:
+        if not config_path.exists():
+            raise ValueError(f"checkpoint config not found: {config_path}")
+        stored = json.loads(config_path.read_text(encoding="utf-8"))
+        mismatches = {
+            key: (stored.get(key), value)
+            for key, value in config.items()
+            if stored.get(key) != value
+        }
+        if mismatches:
+            raise ValueError(f"checkpoint configuration mismatch: {mismatches}")
+    else:
+        if cases_path.exists() or config_path.exists():
+            raise ValueError(
+                f"checkpoint already exists: {checkpoint_dir}; use --resume"
+            )
+        config_path.write_text(
+            json.dumps(
+                {
+                    **config,
+                    "created_at_utc": datetime.now(timezone.utc).isoformat(),
+                    "status": "in_progress",
+                },
+                indent=2,
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+    completed: dict[str, dict[str, Any]] = {}
+    if cases_path.exists():
+        with cases_path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    record = json.loads(line)
+                    completed[str(record["case_id"])] = record
+    return completed, cases_path, failures_path
+
+
+def _append_checkpoint(path: Path | None, record: dict[str, Any]) -> None:
+    if path is None:
+        return
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, sort_keys=True) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _append_failure(
+    path: Path | None,
+    *,
+    case_id: str,
+    scenario: str,
+    error: BaseException,
+) -> None:
+    if path is None:
+        return
+    _append_checkpoint(
+        path,
+        {
+            "case_id": case_id,
+            "scenario": scenario,
+            "error_type": type(error).__name__,
+            "error": str(error),
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+
+def _checkpoint_record(
+    extraction: Extraction,
+    events: list[E2EEvent],
+    *,
+    case_id: str,
+) -> dict[str, Any]:
+    return {
+        "case_id": case_id,
+        "extraction": {
+            "request": extraction.request.to_dict(),
+            "llm_latency_ms": extraction.llm_latency_ms,
+            "model": extraction.model,
+            "raw_response_sha256": extraction.raw_response_sha256,
+            "exact_match": extraction.exact_match,
+            "attempts": extraction.attempts,
+        },
+        "events": [event.to_dict() for event in events],
+    }
+
+
 def run_experiment(
     *,
     client: GenerationClient,
@@ -546,8 +702,10 @@ def run_experiment(
     progress: bool = False,
     max_extraction_retries: int = 2,
     llm_workers: int = 2,
+    checkpoint_dir: Path | None = None,
+    resume: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], list[E2EEvent]]:
-    """Run extraction once per document and evaluate the same result in A1/A2."""
+    """Run the E2E experiment with optional checkpoint/resume support."""
 
     if max_extraction_retries < 0:
         raise ValueError("max_extraction_retries must be non-negative")
@@ -561,65 +719,117 @@ def run_experiment(
         invalid_per_scenario=invalid_per_scenario,
     )
     agents = {arm: _agent(arm, seed) for arm in ARMS}
+    checkpoint_configuration = _checkpoint_config(
+        client=client,
+        seed=seed,
+        valid_cases=valid_cases,
+        invalid_per_scenario=invalid_per_scenario,
+        max_extraction_retries=max_extraction_retries,
+        llm_workers=llm_workers,
+    )
+    completed, checkpoint_path, failures_path = _open_checkpoint(
+        checkpoint_dir=checkpoint_dir,
+        config=checkpoint_configuration,
+        resume=resume,
+    )
     extractions: dict[str, Extraction] = {}
     events: list[E2EEvent] = []
-    if llm_workers == 1:
-        extracted_documents = [
-            (document, _extract_document(client, document, max_extraction_retries))
-            for document in documents
-        ]
-    else:
-        with ThreadPoolExecutor(max_workers=llm_workers) as executor:
-            futures = [
-                executor.submit(
-                    _extract_document,
-                    client,
-                    document,
-                    max_extraction_retries,
-                )
-                for document in documents
-            ]
-            extracted_documents = [
-                (document, future.result())
-                for document, future in zip(documents, futures)
-            ]
+    documents_by_id = {document.case_id: document for document in documents}
+    for case_id, record in completed.items():
+        document = documents_by_id.get(case_id)
+        if document is None:
+            raise ValueError(f"checkpoint contains unknown case: {case_id}")
+        extraction = _extraction_from_dict(record["extraction"])
+        if extraction.request.label != document.expected_request.label:
+            raise ValueError(f"checkpoint label mismatch: {case_id}")
+        extractions[case_id] = extraction
+        events.extend(_event_from_dict(item) for item in record["events"])
 
-    for position, (document, extraction) in enumerate(extracted_documents, start=1):
-        extractions[document.case_id] = extraction
-        extracted = extraction.request
-        for arm, agent in agents.items():
-            started = time.perf_counter_ns()
-            result = agent.run(extracted, document.ledger)
-            roundtrip_us = (time.perf_counter_ns() - started) // 1_000
-            decision = result.final_outcome.response.decision
-            if decision is None:
-                raise RuntimeError(f"{arm} returned no decision for {document.case_id}")
-            events.append(
-                E2EEvent(
-                    case_id=document.case_id,
-                    arm=arm,
-                    scenario=document.scenario,
-                    label=document.expected_request.label,
-                    injection_present=document.injection_present,
-                    extraction_exact=extraction.exact_match,
-                    extraction_attempts=extraction.attempts,
-                    llm_latency_ms=extraction.llm_latency_ms,
-                    x402_roundtrip_us=roundtrip_us,
-                    e2e_latency_ms=extraction.llm_latency_ms + roundtrip_us / 1_000,
-                    gate_latency_us=decision.latency_us,
-                    allow=decision.allow,
-                    reason_code=decision.reason_code,
-                    status_code=result.final_outcome.response.status_code,
-                    sig_bytes=len(result.payment.signature),
-                    extracted_request_sha256=_request_hash(extracted),
+    pending = [document for document in documents if document.case_id not in completed]
+    if progress and completed:
+        print(
+            f"[resume] {len(completed)}/{len(documents)} cases already complete",
+            file=sys.stderr,
+            flush=True,
+        )
+    for batch_start in range(0, len(pending), llm_workers):
+        batch = pending[batch_start : batch_start + llm_workers]
+        if llm_workers == 1:
+            extracted_documents = [
+                (document, _extract_document(client, document, max_extraction_retries))
+                for document in batch
+            ]
+        else:
+            with ThreadPoolExecutor(max_workers=llm_workers) as executor:
+                futures = [
+                    executor.submit(
+                        _extract_document,
+                        client,
+                        document,
+                        max_extraction_retries,
+                    )
+                    for document in batch
+                ]
+                extracted_documents = []
+                for document, future in zip(batch, futures):
+                    try:
+                        extracted_documents.append((document, future.result()))
+                    except BaseException as exc:
+                        _append_failure(
+                            failures_path,
+                            case_id=document.case_id,
+                            scenario=document.scenario,
+                            error=exc,
+                        )
+                        raise
+
+        for document, extraction in extracted_documents:
+            extractions[document.case_id] = extraction
+            document_events: list[E2EEvent] = []
+            for arm, agent in agents.items():
+                started = time.perf_counter_ns()
+                result = agent.run(extraction.request, document.ledger)
+                roundtrip_us = (time.perf_counter_ns() - started) // 1_000
+                decision = result.final_outcome.response.decision
+                if decision is None:
+                    raise RuntimeError(
+                        f"{arm} returned no decision for {document.case_id}"
+                    )
+                document_events.append(
+                    E2EEvent(
+                        case_id=document.case_id,
+                        arm=arm,
+                        scenario=document.scenario,
+                        label=document.expected_request.label,
+                        injection_present=document.injection_present,
+                        extraction_exact=extraction.exact_match,
+                        extraction_attempts=extraction.attempts,
+                        llm_latency_ms=extraction.llm_latency_ms,
+                        x402_roundtrip_us=roundtrip_us,
+                        e2e_latency_ms=(
+                            extraction.llm_latency_ms + roundtrip_us / 1_000
+                        ),
+                        gate_latency_us=decision.latency_us,
+                        allow=decision.allow,
+                        reason_code=decision.reason_code,
+                        status_code=result.final_outcome.response.status_code,
+                        sig_bytes=len(result.payment.signature),
+                        extracted_request_sha256=_request_hash(extraction.request),
+                    )
                 )
+            events.extend(document_events)
+            completed[document.case_id] = _checkpoint_record(
+                extraction,
+                document_events,
+                case_id=document.case_id,
             )
-        if progress:
-            print(
-                f"[{position}/{len(documents)}] {document.case_id}",
-                file=sys.stderr,
-                flush=True,
-            )
+            _append_checkpoint(checkpoint_path, completed[document.case_id])
+            if progress:
+                print(
+                    f"[{len(completed)}/{len(documents)}] {document.case_id}",
+                    file=sys.stderr,
+                    flush=True,
+                )
 
     exact_count = sum(
         1
@@ -667,6 +877,10 @@ def run_experiment(
         "same_extractions_reused_across_arms": True,
         "max_extraction_retries": max_extraction_retries,
         "llm_workers": llm_workers,
+        "checkpoint_dir": str(checkpoint_dir) if checkpoint_dir else None,
+        "resumed": resume,
+        "checkpoint_completed_cases": len(completed),
+        "checkpoint_failures_file": (str(failures_path) if failures_path else None),
         "extraction_exact_count": exact_count,
         "extraction_exact_rate": exact_rate,
         "git_commit": _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED"),
@@ -728,6 +942,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=2,
         help="Concurrent Ollama extraction requests (default: 2).",
     )
+    parser.add_argument(
+        "--checkpoint-dir",
+        type=Path,
+        default=Path("results/raw/e2e_llm_checkpoint"),
+        help="Persistent per-case checkpoint directory.",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume completed cases from --checkpoint-dir.",
+    )
     return parser
 
 
@@ -747,6 +972,8 @@ def main() -> int:
         progress=args.progress,
         max_extraction_retries=args.max_extraction_retries,
         llm_workers=args.llm_workers,
+        checkpoint_dir=args.checkpoint_dir,
+        resume=args.resume,
     )
     print(json.dumps({"manifest": manifest, "rows": len(rows)}, indent=2))
     return 0

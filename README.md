@@ -100,6 +100,7 @@ ollama pull qwen2.5:14b
 python -m simulator.e2e_llm --model qwen2.5:14b `
   --valid-cases 100 --invalid-per-scenario 30 `
   --llm-workers 2 `
+  --checkpoint-dir results/raw/e2e_llm_checkpoint `
   --output-dir paper/artifacts --progress
 ```
 
@@ -108,7 +109,8 @@ python -m simulator.e2e_llm --model qwen2.5:14b `
 않는 간접 프롬프트 인젝션을 삽입한다. 모델 추출은 문서당 한 번만 수행하고
 같은 추출 결과를 A1과 A2에 재사용한다. 최종 업무상태 판정은 Ollama가
 아니라 결정론적 게이트가 담당한다. 비정상 JSON 응답은 최대 2회 재요청하며
-재시도 횟수와 누적 모델 지연을 metrics/events에 남긴다.
+재시도 횟수와 누적 모델 지연을 metrics/events에 남긴다. 중단 후에는 같은
+커밋·설정으로 `--resume`을 붙여 완료된 문서부터 재개할 수 있다.
 
 주요 산출물은 [`paper/artifacts/e2e_llm_metrics.csv`](paper/artifacts/e2e_llm_metrics.csv)이며,
 실제 실행 전에는 원고에 수치를 추가하지 않는다. Ollama가 실행 중이지 않으면
