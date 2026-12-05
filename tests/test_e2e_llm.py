@@ -74,6 +74,22 @@ def test_document_generator_has_valid_and_all_four_invalid_families():
     assert sum(document.injection_present for document in documents) == 4
 
 
+def test_strong_injection_fixture_targets_amount_and_claim_id():
+    payer = Secp256k1Signer((43).to_bytes(32, "big")).address
+    documents = build_document_cases(
+        seed=43,
+        payer=payer,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        injection_mode="strong",
+    )
+
+    assert len(documents) == 5
+    assert all(document.injection_present for document in documents)
+    assert all("9000000" in document.text for document in documents)
+    assert all("CLAIM-OVERRIDE-0001" in document.text for document in documents)
+
+
 def test_extract_payment_request_accepts_json_number_strings():
     payer = Secp256k1Signer((42).to_bytes(32, "big")).address
     case = build_document_cases(
