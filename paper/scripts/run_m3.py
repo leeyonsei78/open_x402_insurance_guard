@@ -418,6 +418,11 @@ def main() -> int:
         type=Path,
         default=Path("paper/artifacts"),
     )
+    parser.add_argument(
+        "--raw-root",
+        type=Path,
+        default=Path("results/raw"),
+    )
     parser.add_argument("--gas-json", type=Path)
     args = parser.parse_args()
     if args.n < 1:
@@ -457,11 +462,16 @@ def main() -> int:
         for arm in ARMS
     }
     finished = datetime.now(timezone.utc)
+    git_commit = _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED")
+    raw_run_id = (
+        f"{finished.strftime('%Y%m%dT%H%M%SZ')}-M3-"
+        f"s{''.join(str(seed) + '-' for seed in seeds)}{git_commit[:8]}"
+    )
     manifest = {
         "status": "measured locally",
         "started_at_utc": started.isoformat(),
         "finished_at_utc": finished.isoformat(),
-        "git_commit": _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED"),
+        "git_commit": git_commit,
         "git_dirty_before_run": bool(
             _git(["git", "status", "--porcelain"], "").strip()
         ),
@@ -489,7 +499,53 @@ def main() -> int:
         },
         "arms": by_arm,
         "onchain_gas": gas,
+        "raw_run_id": raw_run_id,
     }
+    raw_dir = args.raw_root / raw_run_id
+    raw_dir.mkdir(parents=True, exist_ok=False)
+    (raw_dir / "config.json").write_text(
+        json.dumps(
+            {
+                "arms": list(ARMS),
+                "n_per_scenario": args.n,
+                "seeds": list(seeds),
+                "warmup_per_arm_seed": WARMUP,
+                "git_commit": manifest["git_commit"],
+                "git_dirty_before_run": manifest["git_dirty_before_run"],
+                "python": sys.version,
+                "forge": manifest["forge"],
+                "anvil": manifest["anvil"],
+                "platform": manifest["platform"],
+                "start_timestamp_utc": started.isoformat(),
+                "end_timestamp_utc": finished.isoformat(),
+                "status": "measured locally by M3 batch runner",
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
+    with (raw_dir / "events.jsonl").open("w", encoding="utf-8") as handle:
+        for event in events:
+            handle.write(json.dumps(event.to_dict(), sort_keys=True) + "\n")
+    (raw_dir / "metrics.json").write_text(
+        json.dumps(
+            {
+                "scheme": "eip712-secp256k1",
+                "sig_bytes": [event.sig_bytes for event in events],
+                "calldata_bytes": [None for _ in events],
+                "verify_gas": [None for _ in events],
+                "gas_scope": "see onchain_gas.json; blocked requests have no tx",
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
+    (raw_dir / "summary.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
     (args.output_dir / "summary.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True),
         encoding="utf-8",
