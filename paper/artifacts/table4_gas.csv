@@ -1,2 +1,2 @@
 scope,n,mean_gas_used,stdev_gas_used,min_gas_used,max_gas_used,p50_gas_used,p95_gas_used,contract_address
-accepted InsuranceSettlement.settle transactions,5,114024.4,15293.366562009818,107170,141382,107182.0,107194.0,0xe7f1725e7734ce288f8367e1bb143e90bb3f0512
+accepted InsuranceSettlement.settle transactions,5,114022.0,15294.709673609368,107170,141382,107170.0,107194.0,0xe7f1725e7734ce288f8367e1bb143e90bb3f0512

@@ -16,8 +16,8 @@
   },
   "H4": {
     "criterion": "A2 gate p95 < 10000 us (10 ms)",
-    "observed_gate_p95_ms": 0.031,
-    "observed_gate_p95_us": 31.0,
+    "observed_gate_p95_ms": 0.03,
+    "observed_gate_p95_us": 30.0,
     "passed": true
   }
 }

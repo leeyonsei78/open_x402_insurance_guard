@@ -5,10 +5,11 @@
     "table2_latency.csv",
     "table3_reason_codes.csv",
     "table4_gas.csv (from onchain gas artifact)",
+    "table5_boundary.csv",
     "hypotheses.json",
     "fig2_br_fpr.svg"
   ],
-  "git_commit": "8e4a9584a8eac85eaa0dcac1601c2a868ee0d7f8",
+  "git_commit": "eab718745821dad33279703b7043cde379ed3d08",
   "measured_events": 15000,
   "n_per_scenario": 200,
   "seeds": [

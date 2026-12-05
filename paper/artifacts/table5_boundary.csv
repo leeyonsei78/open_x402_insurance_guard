@@ -1,0 +1,9 @@
+arm,boundary,scenario,mode,lag_ms,trials,workers,n_requests,accepted_total,blocked_total,mean_accepted_per_trial,double_pass_trials,double_pass_rate,block_rate_invalid,block_rate_wilson_low,block_rate_wilson_high,stale_allow_rate,observation_window_ms,elapsed_wall_ms
+A2,concurrency,duplicate_claim,lock_free,,200,8,1600,1600,0,8.0,200,1.0,0.0,2.168404344971009e-19,0.0023951611922532253,,,
+A2,concurrency,cumulative_limit_edge,lock_free,,200,8,1600,1600,0,8.0,200,1.0,0.0,2.168404344971009e-19,0.0023951611922532253,,,
+A2,concurrency,duplicate_claim,atomic_reserve_lock,,200,8,1600,200,1400,1.0,0,0.0,0.875,0.8578914014643971,0.8903122276414129,,,
+A2,concurrency,cumulative_limit_edge,atomic_reserve_lock,,200,8,1600,200,1400,1.0,0,0.0,0.875,0.8578914014643971,0.8903122276414129,,,
+A2,stale_ledger,S1_lapsed_policy,cached_ledger,0,1,,100,0,100,,,,1.0,0.9630065017930143,1.0,0.0,1000,1000.2037999993263
+A2,stale_ledger,S1_lapsed_policy,cached_ledger,10,1,,100,1,99,,,,0.99,0.9455138038212946,0.9982325679358593,0.01,1000,1000.2457999999024
+A2,stale_ledger,S1_lapsed_policy,cached_ledger,100,1,,100,10,90,,,,0.9,0.8256343384950865,0.9447708629393249,0.1,1000,1000.1364999998259
+A2,stale_ledger,S1_lapsed_policy,cached_ledger,500,1,,100,50,50,,,,0.5,0.4038315303659956,0.5961684696340044,0.5,1000,1000.5268999993859
