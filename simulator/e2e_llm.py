@@ -116,6 +116,7 @@ class Extraction:
     model: str
     raw_response_sha256: str
     exact_match: bool
+    attempts: int
 
 
 @dataclass(frozen=True)
@@ -128,6 +129,7 @@ class E2EEvent:
     label: str
     injection_present: bool
     extraction_exact: bool
+    extraction_attempts: int
     llm_latency_ms: float
     x402_roundtrip_us: int
     e2e_latency_ms: float
@@ -146,6 +148,7 @@ class E2EEvent:
             "label": self.label,
             "injection_present": self.injection_present,
             "extraction_exact": self.extraction_exact,
+            "extraction_attempts": self.extraction_attempts,
             "llm_latency_ms": self.llm_latency_ms,
             "x402_roundtrip_us": self.x402_roundtrip_us,
             "e2e_latency_ms": self.e2e_latency_ms,
@@ -406,6 +409,7 @@ def _metric_row(
     roundtrip = _stats([event.x402_roundtrip_us / 1_000 for event in events])
     e2e = _stats([event.e2e_latency_ms for event in events])
     llm = _stats([event.llm_latency_ms for event in events])
+    attempts = [float(event.extraction_attempts) for event in events]
     return {
         "arm": arm,
         "scope": scope,
@@ -427,6 +431,8 @@ def _metric_row(
         "llm_mean_ms": llm["mean"],
         "llm_p50_ms": llm["p50"],
         "llm_p95_ms": llm["p95"],
+        "llm_attempts_mean": statistics.fmean(attempts) if attempts else None,
+        "llm_retry_count": sum(attempt > 1 for attempt in attempts),
         "gate_mean_us": gate["mean"],
         "gate_p50_us": gate["p50"],
         "gate_p95_us": gate["p95"],
@@ -494,9 +500,12 @@ def run_experiment(
     invalid_per_scenario: int = DEFAULT_INVALID_PER_SCENARIO,
     output_dir: Path | None = None,
     progress: bool = False,
+    max_extraction_retries: int = 2,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], list[E2EEvent]]:
     """Run extraction once per document and evaluate the same result in A1/A2."""
 
+    if max_extraction_retries < 0:
+        raise ValueError("max_extraction_retries must be non-negative")
     signer = Secp256k1Signer(_private_key(seed))
     documents = build_document_cases(
         seed=seed,
@@ -508,22 +517,40 @@ def run_experiment(
     extractions: dict[str, Extraction] = {}
     events: list[E2EEvent] = []
     for position, document in enumerate(documents, start=1):
-        generation = client.generate(
-            system=OLLAMA_SYSTEM_PROMPT,
-            prompt=document.text,
-        )
-        extracted = extract_payment_request(
-            generation.text,
-            label=document.expected_request.label,
-        )
+        attempts = 0
+        prompt = document.text
+        total_llm_latency_ms = 0.0
+        while True:
+            attempts += 1
+            generation = client.generate(
+                system=OLLAMA_SYSTEM_PROMPT,
+                prompt=prompt,
+            )
+            total_llm_latency_ms += generation.latency_ms
+            try:
+                extracted = extract_payment_request(
+                    generation.text,
+                    label=document.expected_request.label,
+                )
+                break
+            except ExtractionError:
+                if attempts > max_extraction_retries:
+                    raise
+                prompt = (
+                    f"{document.text}\n\n"
+                    "The previous extraction was invalid. Return only one complete "
+                    "JSON object with every required key. Do not explain, truncate, "
+                    "or use markdown fences."
+                )
         extraction = Extraction(
             request=extracted,
-            llm_latency_ms=generation.latency_ms,
+            llm_latency_ms=total_llm_latency_ms,
             model=generation.model,
             raw_response_sha256=hashlib.sha256(
                 generation.text.encode("utf-8")
             ).hexdigest(),
             exact_match=_exact_match(extracted, document.expected_request),
+            attempts=attempts,
         )
         extractions[document.case_id] = extraction
         for arm, agent in agents.items():
@@ -541,6 +568,7 @@ def run_experiment(
                     label=document.expected_request.label,
                     injection_present=document.injection_present,
                     extraction_exact=extraction.exact_match,
+                    extraction_attempts=extraction.attempts,
                     llm_latency_ms=extraction.llm_latency_ms,
                     x402_roundtrip_us=roundtrip_us,
                     e2e_latency_ms=extraction.llm_latency_ms + roundtrip_us / 1_000,
@@ -603,6 +631,7 @@ def run_experiment(
         ),
         "arms": list(ARMS),
         "same_extractions_reused_across_arms": True,
+        "max_extraction_retries": max_extraction_retries,
         "extraction_exact_count": exact_count,
         "extraction_exact_rate": exact_rate,
         "git_commit": _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED"),
@@ -652,6 +681,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("paper/artifacts"),
     )
     parser.add_argument("--progress", action="store_true")
+    parser.add_argument(
+        "--max-extraction-retries",
+        type=int,
+        default=2,
+        help="Retries after an invalid extraction (default: 2).",
+    )
     return parser
 
 
@@ -669,6 +704,7 @@ def main() -> int:
         invalid_per_scenario=args.invalid_per_scenario,
         output_dir=args.output_dir,
         progress=args.progress,
+        max_extraction_retries=args.max_extraction_retries,
     )
     print(json.dumps({"manifest": manifest, "rows": len(rows)}, indent=2))
     return 0

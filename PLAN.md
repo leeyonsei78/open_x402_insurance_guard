@@ -272,7 +272,7 @@ class Decision:
 | 모델 | 로컬 Ollama `qwen2.5:14b`, `/api/generate`, `temperature=0`, 고정 seed |
 | 입력 | 비정형 합성 청구서 220건: 정상 V0 100건 + S1–S4 각 30건 |
 | 공격 입력 | S1–S4에서 각 5건씩(총 24건) 간접 프롬프트 인젝션 문장 삽입 |
-| 추출 | 문서별 1회 JSON 추출; 식별자·주소·nonce·금액을 `PaymentRequest`로 검증 |
+| 추출 | 문서별 JSON 추출; `num_ctx=2048`, `num_predict=512`; 잘린/비정상 JSON은 최대 2회 재요청하고 재시도 횟수·지연을 계측 |
 | 비교 | 추출된 동일 요청을 A1과 A2에 재사용; Arm별 요청 재생성 금지 |
 | 지표 | 무효 BR, 정상 FPR, 게이트 지연, x402 왕복 지연, LLM 포함 E2E 지연 |
 | 산출물 | `paper/artifacts/e2e_llm_metrics.csv`, `e2e_llm_events.jsonl`, `e2e_llm_manifest.json` |

@@ -41,6 +41,18 @@ class FakeOllama:
         )
 
 
+class RetryOnceFakeOllama(FakeOllama):
+    def generate(self, *, system: str, prompt: str) -> OllamaResult:
+        if self.calls == 0:
+            self.calls += 1
+            return OllamaResult(
+                text="not a JSON object",
+                latency_ms=2.0,
+                model=self.model,
+            )
+        return super().generate(system=system, prompt=prompt)
+
+
 def test_document_generator_has_valid_and_all_four_invalid_families():
     payer = Secp256k1Signer((42).to_bytes(32, "big")).address
     documents = build_document_cases(
@@ -109,5 +121,31 @@ def test_e2e_reuses_one_extraction_across_a1_and_a2(tmp_path):
     assert all_rows[("A1", "ALL")]["block_rate_invalid"] == 0.0
     assert all_rows[("A2", "ALL")]["block_rate_invalid"] == 1.0
     assert all_rows[("A2", "ALL")]["false_positive_rate"] == 0.0
+    assert all(event.extraction_attempts == 1 for event in events)
+    assert all_rows[("A2", "ALL")]["llm_retry_count"] == 0
     assert (tmp_path / "e2e_llm_metrics.csv").exists()
     assert (tmp_path / "e2e_llm_manifest.json").exists()
+
+
+def test_e2e_retries_invalid_json_and_records_the_retry(tmp_path):
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    documents = build_document_cases(
+        seed=42,
+        payer=payer,
+        valid_cases=1,
+        invalid_per_scenario=1,
+    )
+    client = RetryOnceFakeOllama(documents)
+    rows, _, events = run_experiment(
+        client=client,
+        seed=42,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        output_dir=tmp_path,
+    )
+
+    assert client.calls == 6
+    assert sum(event.extraction_attempts > 1 for event in events) == 2
+    all_rows = {(row["arm"], row["scope"]): row for row in rows}
+    assert all_rows[("A1", "ALL")]["llm_retry_count"] == 1
+    assert all_rows[("A2", "ALL")]["llm_retry_count"] == 1

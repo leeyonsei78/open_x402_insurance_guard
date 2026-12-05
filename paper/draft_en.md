@@ -336,7 +336,10 @@ Each document is sent to the model once; the extracted candidate, including
 any model-induced field changes, is reused unchanged in A1 and A2. The
 experiment records model generation latency, gate latency, x402-shaped
 round-trip latency, end-to-end latency, extraction exact-match rate, and the
-BR/FPR confusion statistics. The reproducible outputs are
+BR/FPR confusion statistics. Ollama JSON mode uses `num_ctx=2048` and
+`num_predict=512`; a malformed or truncated extraction is retried at most
+twice, with retry count and cumulative model latency recorded. The
+reproducible outputs are
 `paper/artifacts/e2e_llm_metrics.csv`,
 `paper/artifacts/e2e_llm_events.jsonl`, and
 `paper/artifacts/e2e_llm_manifest.json`.
