@@ -87,6 +87,27 @@ def _git(command: list[str], fallback: str) -> str:
         return fallback
 
 
+def _source_tree_dirty() -> bool:
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+                "--",
+                ".",
+                ":(exclude)paper/artifacts",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return bool(result.stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return True
+
+
 def _wilson(successes: int, total: int) -> tuple[float | None, float | None]:
     if total == 0:
         return None, None
@@ -471,6 +492,8 @@ def main() -> int:
         raise SystemExit("--seeds must not be empty")
 
     started = datetime.now(timezone.utc)
+    git_commit = _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED")
+    git_dirty_before_run = _source_tree_dirty()
     events = _measure(ARMS, seeds, args.n)
     _validate_design(events, args.n, seeds)
     boundary_rows, boundary_summary = run_boundary_experiments(
@@ -513,7 +536,6 @@ def main() -> int:
         encoding="utf-8",
     )
     finished = datetime.now(timezone.utc)
-    git_commit = _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED")
     raw_run_id = (
         f"{finished.strftime('%Y%m%dT%H%M%SZ')}-M3-"
         f"s{''.join(str(seed) + '-' for seed in seeds)}{git_commit[:8]}"
@@ -523,9 +545,8 @@ def main() -> int:
         "started_at_utc": started.isoformat(),
         "finished_at_utc": finished.isoformat(),
         "git_commit": git_commit,
-        "git_dirty_before_run": bool(
-            _git(["git", "status", "--porcelain"], "").strip()
-        ),
+        "git_dirty_before_run": git_dirty_before_run,
+        "git_dirty_scope": "source tree excluding generated paper/artifacts",
         "python": sys.version,
         "platform": platform.platform(),
         "forge": _git(["forge", "--version"], "not-installed"),
@@ -566,6 +587,7 @@ def main() -> int:
                 "boundary": boundary_summary["protocol"],
                 "git_commit": manifest["git_commit"],
                 "git_dirty_before_run": manifest["git_dirty_before_run"],
+                "git_dirty_scope": manifest["git_dirty_scope"],
                 "python": sys.version,
                 "forge": manifest["forge"],
                 "anvil": manifest["anvil"],
