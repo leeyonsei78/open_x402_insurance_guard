@@ -725,9 +725,11 @@ def _checkpoint_record(
     events: list[E2EEvent],
     *,
     case_id: str,
+    document_prompt: str,
 ) -> dict[str, Any]:
     return {
         "case_id": case_id,
+        "document_prompt": document_prompt,
         "extraction": {
             "request": extraction.request.to_dict(),
             "llm_latency_ms": extraction.llm_latency_ms,
@@ -787,9 +789,17 @@ def run_experiment(
         document = documents_by_id.get(case_id)
         if document is None:
             raise ValueError(f"checkpoint contains unknown case: {case_id}")
+        expected_request = document.expected_request
+        if "document_prompt" in record:
+            expected_request = PaymentRequest(
+                **{
+                    **expected_request.to_dict(),
+                    "prompt": str(record["document_prompt"]),
+                }
+            )
         extraction = _extraction_from_dict(
             record["extraction"],
-            expected_request=document.expected_request,
+            expected_request=expected_request,
         )
         if extraction.request.label != document.expected_request.label:
             raise ValueError(f"checkpoint label mismatch: {case_id}")
@@ -879,6 +889,7 @@ def run_experiment(
                 extraction,
                 document_events,
                 case_id=document.case_id,
+                document_prompt=document.expected_request.prompt,
             )
             _append_checkpoint(checkpoint_path, completed[document.case_id])
             if progress:
