@@ -291,6 +291,39 @@ def _reason_rows(events: list[Event]) -> list[dict[str, Any]]:
     ]
 
 
+def _hypotheses(by_arm: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    a1_confusion = by_arm["A1"]["confusion"]
+    a2_confusion = by_arm["A2"]["confusion"]
+    a2_latency = by_arm["A2"]["latency"]
+    a1_br = a1_confusion["block_rate_invalid"]
+    a2_br = a2_confusion["block_rate_invalid"]
+    a2_fpr = a2_confusion["false_positive_rate"]
+    a2_p95_us = a2_latency["gate_p95_us"]
+    return {
+        "H1": {
+            "criterion": "BR(A1) < 0.20",
+            "observed": a1_br,
+            "passed": a1_br < 0.20,
+        },
+        "H2": {
+            "criterion": "BR(A2) - BR(A1) >= 0.90",
+            "observed": a2_br - a1_br,
+            "passed": a2_br - a1_br >= 0.90,
+        },
+        "H3": {
+            "criterion": "FPR(A2) <= 0.01",
+            "observed": a2_fpr,
+            "passed": a2_fpr <= 0.01,
+        },
+        "H4": {
+            "criterion": "A2 gate p95 < 10000 us (10 ms)",
+            "observed_gate_p95_us": a2_p95_us,
+            "observed_gate_p95_ms": a2_p95_us / 1_000,
+            "passed": a2_p95_us < 10_000,
+        },
+    }
+
+
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     if not rows:
         path.write_text("", encoding="utf-8")
@@ -461,6 +494,11 @@ def main() -> int:
         }
         for arm in ARMS
     }
+    hypotheses = _hypotheses(by_arm)
+    (args.output_dir / "hypotheses.json").write_text(
+        json.dumps(hypotheses, indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
     finished = datetime.now(timezone.utc)
     git_commit = _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED")
     raw_run_id = (
@@ -498,6 +536,7 @@ def main() -> int:
             "latency_warmup_excluded": True,
         },
         "arms": by_arm,
+        "hypotheses": hypotheses,
         "onchain_gas": gas,
         "raw_run_id": raw_run_id,
     }
@@ -564,6 +603,7 @@ def main() -> int:
                     "table2_latency.csv",
                     "table3_reason_codes.csv",
                     "table4_gas.csv (from onchain gas artifact)",
+                    "hypotheses.json",
                     "fig2_br_fpr.svg",
                 ],
             },
