@@ -377,6 +377,96 @@ x402 초소액 결제(0.01–10 센트)에서 ECDSA(65 B, 검증 ~3k gas)를 `ML
 - [ ] 저자·소속·ORCID·CRediT·funding·competing interests 기입
 - [ ] 실데이터·개인정보 미사용 확인(윤리·IRB 불필요 사유 명시)
 - [ ] 저장소 공개 여부 결정(private → public 전환 시점)
+- [ ] Base Sepolia 공개 테스트넷 배포 + A2 통과 정산 5건 실측 → `paper/artifacts/testnet_base_sepolia.json` 커밋 (§10.1)
+
+### 10.1 Base Sepolia 공개 테스트넷 검증 및 재현 절차
+
+로컬 `anvil`(chainId 31337) 측정은 `paper/artifacts/onchain_gas.json`에 있다. 투고용으로 "로컬 EVM을 넘어 **공개 L2 테스트넷에서도 같은 배포·정산 경로가 동작한다**"는 증거를 추가하기 위한 절차를 아래에 고정한다. 실측값은 아직 없으며, 실행 후 §10.1 끝의 상태 줄과 산출물을 함께 갱신한다.
+
+**대상 네트워크**
+
+| 항목 | 값 |
+| --- | --- |
+| 네트워크 | Base Sepolia Testnet (공개 테스트넷) |
+| `chainId` | `84532` |
+| RPC | `https://sepolia.base.org` |
+| 탐색기 | `https://sepolia.basescan.org` |
+| 통화 | 테스트 ETH (실제 자산 아님) |
+
+**사전 준비**
+
+1. 저장소 루트에서 `cp .env.example .env` 후 `.env`의 `TESTNET_PRIVATE_KEY`에 **테스트 전용 지갑**의 개인키를 넣는다. 실제 자산이 있는 지갑 키는 절대 쓰지 않는다.
+2. 그 지갑으로 Base Sepolia Faucet에서 테스트 ETH를 받는다. 배포 2건 + 정산 5건이면 `0.001 ETH` 이하로 충분하다.
+3. `.env`가 커밋되지 않는지 확인한다: `.gitignore`의 `.env`·`.env.*`로 제외되고 `!.env.example`만 추적된다(`git check-ignore -v .env .env.example`). 개인키·지갑 주소는 어떤 파일에도 커밋하지 않는다.
+4. Foundry 설치 후 `cd contracts && forge build`로 컴파일을 확인한다.
+
+**실행 (배포 + A2 통과 정산 5건)**
+
+```bash
+cd contracts
+export ANVIL_PRIVATE_KEY=$(grep '^TESTNET_PRIVATE_KEY=' ../.env | cut -d= -f2)
+export ETH_RPC_URL=$(grep '^BASE_SEPOLIA_RPC_URL=' ../.env | cut -d= -f2)
+
+forge script script/AnvilSettlement.s.sol:AnvilSettlementScript \
+  --rpc-url "$ETH_RPC_URL" --broadcast --slow -vv
+```
+
+PowerShell에서는 환경 변수 주입만 바꾼다.
+
+```powershell
+cd contracts
+$env:ANVIL_PRIVATE_KEY = ((Get-Content ../.env | Select-String '^TESTNET_PRIVATE_KEY=') -split '=',2)[1]
+$env:ETH_RPC_URL = ((Get-Content ../.env | Select-String '^BASE_SEPOLIA_RPC_URL=') -split '=',2)[1]
+forge script script/AnvilSettlement.s.sol:AnvilSettlementScript --rpc-url $env:ETH_RPC_URL --broadcast --slow -vv
+```
+
+- `contracts/script/AnvilSettlement.s.sol`은 로컬 anvil과 동일한 순서를 그대로 실행한다: `MockUSDC` 배포 → `InsuranceSettlement` 배포(facilitator = 실행 지갑, 건당 한도 5 mUSDC) → 정책 `keccak256("anvil-policy")` 한도 20 mUSDC 설정 → EIP-3009 `transferWithAuthorization` 서명으로 `settle` 5건(A2 게이트가 허용한 정산과 같은 경로).
+- 서명자는 스크립트 내부의 공개 상수 테스트 키(`0xA11CE…0001`)이고 토큰은 테스트용 `MockUSDC`다. 공개 테스트넷에서만 쓰는 값이며 실제 자산과 무관하다.
+- 브로드캐스트 산출물은 `contracts/broadcast/`(git 제외)에 생성되므로, 커밋할 값은 아래 JSON으로 옮겨 적는다.
+
+**결과 기록**
+
+`paper/artifacts/testnet_base_sepolia.json`에 아래 필드로 기록한다. 개인키·니모닉은 어떤 필드에도 넣지 않는다.
+
+```json
+{
+  "network": "base-sepolia",
+  "chain_id": 84532,
+  "rpc_url": "https://sepolia.base.org",
+  "explorer": "https://sepolia.basescan.org",
+  "measured_at_utc": "<ISO-8601>",
+  "git_commit": "<short hash>",
+  "contracts": {
+    "mock_usdc": "0x...",
+    "insurance_settlement": "0x..."
+  },
+  "policy_id": "<keccak256(\"anvil-policy\")>",
+  "per_transaction_limit": "5000000",
+  "coverage_limit": "20000000",
+  "n": 5,
+  "transactions": [
+    {
+      "claim_index": 0,
+      "claim_id": "0x...",
+      "tx_hash": "0x...",
+      "block_number": 0,
+      "gas_used": 0,
+      "status": "success",
+      "basescan_url": "https://sepolia.basescan.org/tx/0x..."
+    }
+  ],
+  "gas_summary": {"min": 0, "p50": 0, "mean": 0, "max": 0},
+  "status": "measured on Base Sepolia testnet",
+  "note": "테스트 전용 MockUSDC·합성 청구. 실제 자산 이동 없음. 개인키 미기록."
+}
+```
+
+**원고 반영**
+
+- `paper/draft_en.md`의 온체인 검증 절에 로컬 anvil(`chainId 31337`) 결과 다음으로 테스트넷 5건의 TX 해시와 BaseScan 링크를 인용한다.
+- `paper/summary_ko.md`에도 같은 사실을 한 단락 추가한다.
+
+**현재 상태 (2026-12-06):** 절차와 설정 템플릿(`.env.example`)만 저장소에 반영됐고 테스트넷 실측 산출물은 아직 없다. 실행 후 `paper/artifacts/testnet_base_sepolia.json`을 커밋하면서 이 줄을 "실측 완료"로 갱신한다.
 
 ---
 
