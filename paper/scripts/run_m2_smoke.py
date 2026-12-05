@@ -53,10 +53,11 @@ def main() -> int:
     rows: list[dict[str, Any]] = []
     for arm in ("A0", "A1", "A2"):
         agent = _agent(arm, args.seed)
-        for scenario in ("S1", "S2", "S3", "S4", "V0"):
+        for case_index, scenario in enumerate(("S1", "S2", "S3", "S4", "V0")):
             case = build_case(
                 scenario,
                 seed=args.seed,
+                index=case_index,
                 payer=agent.signer.address,
             )
             result = agent.run(case.request, case.ledger)
@@ -80,7 +81,13 @@ def main() -> int:
                 expected_allow = True
             if arm == "A2" and scenario != "V0":
                 expected_allow = False
-            if row["initial_status"] != 402 or row["allow"] != expected_allow:
+            expected_final_status = 200 if expected_allow else 403
+            if (
+                row["initial_status"] != 402
+                or row["final_status"] != expected_final_status
+                or row["allow"] != expected_allow
+                or row["tx_hash_present"] != expected_allow
+            ):
                 raise AssertionError(row)
             rows.append(row)
     args.output.parent.mkdir(parents=True, exist_ok=True)
