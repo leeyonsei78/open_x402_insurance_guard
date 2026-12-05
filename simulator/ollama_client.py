@@ -54,9 +54,12 @@ class OllamaClient:
             "prompt": prompt,
             "stream": False,
             "format": "json",
+            "keep_alive": "10m",
             "options": {
                 "temperature": 0,
                 "seed": 0,
+                "num_ctx": 2048,
+                "num_predict": 384,
             },
         }
         encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
