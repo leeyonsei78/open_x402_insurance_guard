@@ -1,0 +1,23 @@
+{
+  "H1": {
+    "criterion": "BR(A1) < 0.20",
+    "observed": 0.0,
+    "passed": true
+  },
+  "H2": {
+    "criterion": "BR(A2) - BR(A1) >= 0.90",
+    "observed": 1.0,
+    "passed": true
+  },
+  "H3": {
+    "criterion": "FPR(A2) <= 0.01",
+    "observed": 0.0,
+    "passed": true
+  },
+  "H4": {
+    "criterion": "A2 gate p95 < 10000 us (10 ms)",
+    "observed_gate_p95_ms": 0.031,
+    "observed_gate_p95_us": 31.0,
+    "passed": true
+  }
+}

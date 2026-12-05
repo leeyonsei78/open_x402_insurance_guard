@@ -1,0 +1,69 @@
+{
+  "anvil": "anvil Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+  "chain_id": 31337,
+  "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "gas_summary": {
+    "max": 141382,
+    "mean": 114024.4,
+    "min": 107170,
+    "p50": 107182.0,
+    "p95": 107194.0,
+    "stdev": 15293.366562009818
+  },
+  "gas_used": [
+    141382,
+    107194,
+    107170,
+    107194,
+    107182
+  ],
+  "measured_at_utc": "2026-12-05T00:46:29.842688+00:00",
+  "n": 5,
+  "note": "Gas is measured only when a policy arm allows a request to reach the settlement contract. Blocked requests have no on-chain tx.",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "scope": "accepted InsuranceSettlement.settle transactions",
+  "source_broadcast": "contracts\\broadcast\\AnvilSettlement.s.sol\\31337\\run-latest.json",
+  "status": "measured on local Anvil",
+  "transactions": [
+    {
+      "block_number": 3,
+      "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+      "gas_used": 141382,
+      "status": 1,
+      "tx_hash": "0xbd43878eec25ede0d502f2a7b2fda6626b960516c949b449a398457dc35fb277"
+    },
+    {
+      "block_number": 3,
+      "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+      "gas_used": 107194,
+      "status": 1,
+      "tx_hash": "0x393d61159677a6e97f4de844116571a6b79b6f79e15ccd8de8b67ad85b45af87"
+    },
+    {
+      "block_number": 3,
+      "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+      "gas_used": 107170,
+      "status": 1,
+      "tx_hash": "0x406f85915851ded0c5b43b93890fa53b4db0f3f3b94f1eb3b4a77dd2e090e163"
+    },
+    {
+      "block_number": 3,
+      "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+      "gas_used": 107194,
+      "status": 1,
+      "tx_hash": "0xe84d71b95e94c5bd478aa87bbfaa239c2c2816a1db74745e1697d35acc7de83d"
+    },
+    {
+      "block_number": 3,
+      "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+      "gas_used": 107182,
+      "status": 1,
+      "tx_hash": "0xadb8b71675bae54618814eebb9a8b8235126d6575fb5e1f0278d5a29eae711f0"
+    }
+  ]
+}

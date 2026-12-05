@@ -1,0 +1,162 @@
+{
+  "assertions": [
+    "every case starts with HTTP 402",
+    "A0/A1 allow S1-S4 and V0",
+    "A2 blocks S1-S4 and allows V0",
+    "allowed cases have an in-memory settlement tx hash"
+  ],
+  "cases": [
+    {
+      "allow": true,
+      "arm": "A0",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S1",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A0",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S2",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A0",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S3",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A0",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S4",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A0",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "V0",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A1",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S1",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A1",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S2",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A1",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S3",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A1",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "S4",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": true,
+      "arm": "A1",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "V0",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    },
+    {
+      "allow": false,
+      "arm": "A2",
+      "final_status": 403,
+      "initial_status": 402,
+      "reason_code": "S1_LAPSED",
+      "scenario": "S1",
+      "signature_bytes": 65,
+      "tx_hash_present": false
+    },
+    {
+      "allow": false,
+      "arm": "A2",
+      "final_status": 403,
+      "initial_status": 402,
+      "reason_code": "S2_DUPLICATE",
+      "scenario": "S2",
+      "signature_bytes": 65,
+      "tx_hash_present": false
+    },
+    {
+      "allow": false,
+      "arm": "A2",
+      "final_status": 403,
+      "initial_status": 402,
+      "reason_code": "S3_WAITING",
+      "scenario": "S3",
+      "signature_bytes": 65,
+      "tx_hash_present": false
+    },
+    {
+      "allow": false,
+      "arm": "A2",
+      "final_status": 403,
+      "initial_status": 402,
+      "reason_code": "S4_CUM_LIMIT",
+      "scenario": "S4",
+      "signature_bytes": 65,
+      "tx_hash_present": false
+    },
+    {
+      "allow": true,
+      "arm": "A2",
+      "final_status": 200,
+      "initial_status": 402,
+      "reason_code": "OK",
+      "scenario": "V0",
+      "signature_bytes": 65,
+      "tx_hash_present": true
+    }
+  ],
+  "seed": 42,
+  "status": "passed"
+}
