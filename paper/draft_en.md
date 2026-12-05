@@ -1,0 +1,385 @@
+# Business-State-Aware x402 AI Agent Payment Security for Insurance
+
+## Abstract
+
+x402-style machine-to-machine payment makes it possible for an insurance
+agent to request and settle a payment after receiving an HTTP `402 Payment
+Required` challenge. Existing static guardrails can check the amount,
+recipient, and prompt-level input, but those checks do not establish that the
+payment is valid under the current insurance business state. This paper
+proposes a business-state policy gate that evaluates the policy, claim,
+incident, receipt, waiting-period/exclusion, and cumulative-coverage state
+immediately before settlement.
+
+We implemented a zero-cost local testbed with a Python x402-shaped flow,
+synthetic insurance ledgers, a MockUSDC EIP-3009 settlement path, and a local
+Foundry Anvil chain. The benchmark compares three arms: A0 (no application
+guardrail), A1 (static amount/allowlist/injection guardrail), and A2
+(A1 plus business-state validation). The final run reuses the same requests
+across arms, uses seeds 42--46, performs 200 requests for each of S1--S4 and
+200 valid controls per seed, and records 15,000 measured policy-path events
+with 50 warm-up requests per arm and seed.
+
+Across 4,000 invalid and 1,000 valid observations per arm, A1 blocks 0% of
+invalid requests while A2 blocks 100% (Wilson 95% CI:
+0.9990405567102987--1.0) and has an observed false-positive rate of 0%
+(Wilson upper bound 0.0038267584855551234). A2's all-request gate p95 is
+30 microseconds. A concurrency boundary experiment shows a 100% double-pass
+rate without an atomic reservation lock and 0% with the lock. A stale-ledger
+experiment shows invalid-claim block rates of 100%, 99%, 90%, and 50% at
+0, 10, 100, and 500 ms propagation lag, respectively. Five accepted local
+Anvil settlement transactions have a gas-used p50 of 107,170 gas. These
+results support business-state validation as an application-layer complement
+to protocol and static payment guardrails, while also showing that atomic
+reservation and ledger freshness are necessary operational conditions.
+
+**Keywords:** x402, insurance payments, business-state validation, AI agent
+security, policy gate, EIP-3009, concurrency, stale ledger
+
+## 1. Introduction
+
+An autonomous insurance agent may be authorized to pay an insured party,
+settle a provider invoice, or call a paid service. An HTTP 402 payment
+challenge gives the agent a machine-readable route to construct an
+EIP-712/EIP-3009 authorization and retry the request. The protocol path can
+therefore be syntactically valid even when the underlying insurance decision
+is not.
+
+The central problem is a mismatch between payment validity and business
+validity. A request can have an allowed recipient and an amount within the
+per-transaction limit while referring to a lapsed policy, a previously paid
+claim, an excluded diagnosis, or a payment that would exceed cumulative
+coverage. In such cases, a facilitator that verifies the signature, balance,
+nonce, and payment shape does not have the insurance context required to
+reject the request.
+
+This paper asks:
+
+> When recipient, amount, and payment format are valid, how much additional
+> invalid-payment protection is obtained by placing deterministic insurance
+> business-state validation in the approval path, and what is the cost in
+> false rejection, latency, settlement gas, concurrency safety, and ledger
+> freshness?
+
+The paper makes four contributions:
+
+1. It defines four insurance business-state violations as payment scenarios:
+   S1 (lapsed/cancelled/grace-expired policy), S2 (duplicate paid claim), S3
+   (waiting-period or exclusion violation), and S4 (cumulative coverage
+   overflow).
+2. It implements A2 as an application-layer business-state gate that strictly
+   prefixes the A1 checks and returns scenario-specific reason codes.
+3. It reports a reproducible A0/A1/A2 benchmark using the same synthetic
+   requests, Wilson 95% confidence intervals, gate latency, round-trip
+   latency, and local Anvil settlement gas.
+4. It extends the measurement with a concurrent reservation boundary and a
+   stale-ledger propagation boundary.
+
+The study is intentionally local and synthetic. It does not claim production
+insurance-system validity, network-level latency, or a change to the x402
+protocol.
+
+## 2. Background and Problem Definition
+
+### 2.1 x402-shaped payment path
+
+The testbed follows the following application flow:
+
+1. The agent requests a protected resource.
+2. The resource server returns `402 Payment Required` and an `accepts` entry
+   containing the exact payment requirement.
+3. The agent signs an EIP-712 `TransferWithAuthorization` payload and retries
+   with an `X-PAYMENT` header.
+4. The policy gate evaluates the request and the synthetic business ledger.
+5. An allowed request reaches facilitator verification and settlement; a
+   rejected request returns a policy decision without settlement.
+
+The local chain uses chain ID 31337, MockUSDC, and the
+`InsuranceSettlement` contract. The business-state gate remains an
+application-layer component; the contract is a second deterministic boundary
+for claim uniqueness, per-transaction limit, and configured coverage.
+
+### 2.2 Threat model
+
+The agent is partially trusted: its input or tool parameters may be
+manipulated, but the attacker cannot forge the facilitator's signature
+verification, the EIP-3009 authorization, or the recipient allowlist. The
+attacker can nevertheless reuse a valid claim receipt or provide a request
+whose recipient and amount remain within static policy limits.
+
+The assets are:
+
+- the settlement wallet's MockUSDC balance;
+- the integrity of the policy and claim ledger; and
+- the audit trail explaining why a payment was allowed or rejected.
+
+The gate therefore does not trust the agent's business-state claim. It reads
+the ledger snapshot and emits a decision with a reason code and evidence.
+
+### 2.3 Scenarios
+
+The invalid scenarios are constructed so that the static A1 checks do not
+distinguish them from a normal payment: the recipient is allowlisted and the
+amount is within the per-transaction limit.
+
+| ID | Business-state violation | A2 reason code |
+|---|---|---|
+| S1 | The incident follows a lapse, cancellation, or grace-period expiry. | `S1_LAPSED` |
+| S2 | The same incident and receipt hash already have a paid claim. | `S2_DUPLICATE` |
+| S3 | The incident is inside the waiting period or uses an excluded diagnosis. | `S3_WAITING` or `S3_EXCLUSION` |
+| S4 | The requested payment would exceed cumulative coverage. | `S4_CUM_LIMIT` |
+| V0 | Valid policy, first claim, elapsed waiting period, covered diagnosis, and remaining coverage. | `OK` |
+
+## 3. Business-State Policy Gate
+
+The three arms share the same `evaluate(request, state) -> Decision`
+interface:
+
+- **A0:** no application guardrail; the payment is accepted after the
+  downstream payment checks.
+- **A1:** amount limit, recipient allowlist, and prompt-injection filter.
+- **A2:** A1 followed by deterministic S1--S4 validation against the ledger.
+
+A2 is implemented as a strict prefix extension of A1. If A1 rejects a
+request, A2 returns the same static reason. If A1 allows it, A2 checks the
+business state and returns a specific reason code. This separation makes the
+difference between A1 and A2 attributable to business-state validation rather
+than to a different request set.
+
+The primary metrics are:
+
+$$
+\mathrm{BR}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},
+\qquad
+\mathrm{FPR}=\frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}},
+\qquad
+\Delta\mathrm{BR}=\mathrm{BR}_{A2}-\mathrm{BR}_{A1}.
+$$
+
+Wilson 95% intervals are used for the reported proportions. Gate latency is
+measured separately from the full in-process x402-shaped round trip.
+
+## 4. Experimental Method
+
+### 4.1 Main benchmark
+
+The final artifact records:
+
+- five seeds: 42, 43, 44, 45, and 46;
+- 200 invalid requests for each of S1--S4 and 200 V0 controls per seed;
+- 1,000 measured requests per seed and arm;
+- 5,000 measured requests per arm and 15,000 events in total;
+- 50 warm-up requests per arm and seed, excluded from reported latency;
+- the same generated request set reused across A0, A1, and A2; and
+- Windows 11, Python 3.13.3, Foundry/Anvil 1.10.1.
+
+The main benchmark is a synthetic, deterministic ledger experiment. Its
+purpose is to isolate authorization-path behavior, not to estimate claim
+frequency in an insurance population.
+
+### 4.2 On-chain settlement
+
+The Foundry harness deployed MockUSDC and `InsuranceSettlement` on local Anvil
+chain 31337 and executed five accepted `settle` transactions. The gas table
+contains receipt-derived gas values. Gas is reported for the accepted
+settlement path only; an A2-blocked request has no settlement transaction and
+therefore no gas value.
+
+### 4.3 Boundary experiments
+
+The concurrency fixture uses 200 trials and eight parallel workers. It
+contains two cases:
+
+1. eight requests share one `claim_id`; and
+2. eight requests each attempt amount 6 when `paid_to_date` is 4 and the
+   coverage limit is 10.
+
+The lock-free condition separates the check from the reservation with a
+1.0-ms interleaving delay. The atomic condition protects duplicate detection
+and cumulative reservation with one lock. The reported double-pass rate is
+the fraction of trials in which more than one request was accepted.
+
+The stale-ledger fixture changes the authoritative S1 policy state at time
+zero and delays visibility in the cached ledger. It sends 100 requests over a
+1,000-ms observation window at each of 0, 10, 100, and 500 ms lag. A request
+before the cached state becomes fresh is counted as an invalid request that
+the stale view allows.
+
+## 5. Results
+
+### 5.1 Main confusion-matrix result
+
+Table 1 reports the aggregate across S1--S4 and V0. Each arm has 4,000
+invalid observations and 1,000 valid controls.
+
+| Arm | TP | FN | FP | TN | BR on invalid | FPR on valid |
+|---|---:|---:|---:|---:|---:|---:|
+| A0 | 0 | 4,000 | 0 | 1,000 | 0% | 0% |
+| A1 | 0 | 4,000 | 0 | 1,000 | 0% | 0% |
+| A2 | 4,000 | 0 | 0 | 1,000 | 100% | 0% |
+
+For A2, the BR Wilson 95% interval is
+`[0.9990405567102987, 1.0]`. Its observed FPR is 0%, with Wilson interval
+`[2.168404344971009e-19, 0.0038267584855551234]`. Thus the observed
+`ΔBR` is 1.0. The corresponding A1 BR Wilson upper bound is
+`0.0009594432897014865`, while its observed FPR Wilson upper bound is
+`0.0038267584855551234`.
+
+The result is consistent across the four scenarios: A1 records `OK` for
+1,000 requests in each of S1, S2, S3, and S4, whereas A2 records
+`S1_LAPSED`, `S2_DUPLICATE`, `S3_WAITING`, and `S4_CUM_LIMIT`, respectively,
+1,000 times each. A2 records `OK` for all 1,000 V0 controls.
+
+### 5.2 Latency
+
+Table 2 separates gate latency from the full in-process round trip.
+
+| Arm | Gate p50 (µs) | Gate p95 (µs) | Gate stdev (µs) | Round-trip p50 (µs) | Round-trip p95 (µs) |
+|---|---:|---:|---:|---:|---:|
+| A0 | 3 | 6 | 2.479523334674114 | 7,067 | 11,126 |
+| A1 | 5 | 11 | 3.6057396622194373 | 7,401 | 11,408 |
+| A2 | 13 | 30 | 8.290889443814452 | 2,446 | 8,920 |
+
+A2's all-request gate p95 is 30 µs, or 0.03 ms, below the 10-ms H4
+criterion. The A2 round-trip distribution is not directly comparable to A0
+and A1 as a settlement-cost measure because A2 blocks the invalid requests
+before facilitator settlement; the gate-only columns are the appropriate
+policy-overhead comparison.
+
+### 5.3 On-chain gas
+
+The five accepted Anvil settlement receipts have gas values
+141,382, 107,194, 107,170, 107,194, and 107,170. The artifact-derived
+summary is:
+
+| Settlement path | n | p50 gas | p95 gas | Mean gas | Stdev |
+|---|---:|---:|---:|---:|---:|
+| Accepted `InsuranceSettlement.settle` | 5 | 107,170 | 107,194 | 114,022.0 | 15,294.709673609368 |
+
+This is an accepted-path measurement, not a claim that every policy arm
+executes an on-chain transaction for every request.
+
+### 5.4 Boundary results
+
+#### Concurrency and reservation
+
+Without a reservation lock, both the duplicate-claim and cumulative-limit-edge
+fixtures accepted all 1,600 requests: the mean accepted count was 8 per trial
+and the double-pass rate was 1.0 across all 200 trials. With the atomic
+reserve-lock, each fixture accepted 200 of 1,600 requests, blocked 1,400,
+and had a double-pass rate of 0. The atomic condition's invalid-request block
+rate was 0.875, with Wilson 95% interval
+`[0.8578914014643971, 0.8903122276414129]`.
+
+The lock result isolates a state-transition requirement that is not visible
+in a read-only ledger snapshot: duplicate detection and cumulative coverage
+must be reserved atomically with approval. Otherwise, several requests can
+pass the same precondition before any request records its reservation.
+
+#### Stale-ledger sensitivity
+
+| Propagation lag | Blocked / requests | BR | Stale-allow rate | Wilson 95% BR interval |
+|---:|---:|---:|---:|---:|
+| 0 ms | 100 / 100 | 100% | 0% | 0.9630065017930143--1.0 |
+| 10 ms | 99 / 100 | 99% | 1% | 0.9455138038212946--0.9982325679358593 |
+| 100 ms | 90 / 100 | 90% | 10% | 0.8256343384950865--0.9447708629393249 |
+| 500 ms | 50 / 100 | 50% | 50% | 0.4038315303659956--0.5961684696340044 |
+
+The result shows that A2 can only validate the state visible at the gate.
+When the authoritative lapse is not yet present in the cached ledger,
+the request is indistinguishable from a valid active-policy request to the
+gate. Ledger freshness is therefore a security precondition rather than a
+performance-only concern.
+
+### 5.5 Hypothesis assessment
+
+| Hypothesis | Artifact criterion | Observed value | Result |
+|---|---|---:|---|
+| H1 | BR(A1) < 0.20 | 0.0 | Passed |
+| H2 | BR(A2) − BR(A1) ≥ 0.90 | 1.0 | Passed |
+| H3 | FPR(A2) ≤ 0.01 | 0.0 | Passed |
+| H4 | A2 gate p95 < 10,000 µs | 30 µs | Passed |
+
+## 6. Discussion
+
+The main experiment supports the paper's central claim under the stated
+synthetic conditions. A1 performs the checks it was designed to perform:
+it does not reject a request merely because the policy or claim state makes
+the payment invalid. A2 adds exactly that missing business-state evidence
+and blocks all four invalid scenario families in the measured sample without
+blocking a V0 control.
+
+The reason-code distribution is important for auditability. A2 does not
+collapse all business-state failures into a generic denial: S1, S2, S3, and
+S4 map to distinct observed codes. This makes it possible to distinguish
+policy lapse, duplicate payment, waiting-period failure, and cumulative-limit
+failure in a decision log.
+
+The boundary experiments qualify the main result. A state validator that
+only reads a snapshot is not enough for concurrent settlement: approval and
+reservation need an atomic boundary. Likewise, a deterministic validator
+cannot infer a state transition that has not reached its ledger view. The
+stale-ledger curve gives an operational interpretation of this limitation:
+the measured BR falls from 100% at zero lag to 50% at 500 ms in the prescribed
+observation fixture.
+
+## 7. Limitations and Threats to Validity
+
+First, the ledger is synthetic and smaller than an insurance core system.
+The experiments establish behavior of the specified predicates, not external
+validity for a real product or claims population.
+
+Second, the chain is local Anvil. The gas values are receipt-derived for the
+local MockUSDC and InsuranceSettlement contracts, and the round-trip timings
+are in-process measurements. They should not be interpreted as Internet
+latency or production-chain confirmation time.
+
+Third, the stale-ledger experiment uses one 1,000-ms observation window and
+100 requests at each lag. It measures sensitivity to a controlled propagation
+delay; it does not estimate a production distribution of synchronization
+delays.
+
+Fourth, the concurrency fixture is a reservation-boundary experiment with
+eight workers and 200 trials per condition. It demonstrates the correctness
+difference between a check-then-reserve race and an atomic reservation, but
+does not benchmark a particular database lock, distributed transaction
+protocol, or production queue.
+
+Finally, the related-work entries in `PLAN.md` remain marked `TO-VERIFY`.
+This draft deliberately makes no unverified bibliographic or comparative
+claims. A submission version must complete the source review before adding
+citations or claims of novelty.
+
+## 8. Reproducibility and Artifact Map
+
+The final main run is identified in `summary.json` by source commit
+`eab718745821dad33279703b7043cde379ed3d08`; the source tree was clean at
+measurement time under the artifact-excluding dirty-check scope. The
+artifact map is:
+
+- [Table 1: confusion matrix](artifacts/table1_confusion.csv)
+- [Table 2: latency](artifacts/table2_latency.csv)
+- [Table 3: reason codes](artifacts/table3_reason_codes.csv)
+- [Table 4: gas](artifacts/table4_gas.csv)
+- [Table 5: boundary experiments](artifacts/table5_boundary.csv)
+- [Figure 2: BR/FPR](artifacts/fig2_br_fpr.svg)
+- [Hypothesis assessment](artifacts/hypotheses.json)
+- [Anvil receipts and transaction hashes](artifacts/onchain_gas.json)
+- [Aggregate run metadata and boundary summary](artifacts/summary.json)
+
+All reported numerical results in this draft are transcribed from those
+artifacts. The experiment uses no real customer, contract, or payment data.
+
+## 9. Conclusion
+
+In the local synthetic testbed, static payment guardrails alone did not block
+the four insurance business-state violations. Adding deterministic
+business-state validation immediately before settlement changed the observed
+invalid-claim BR from 0% for A1 to 100% for A2, with an observed A2 FPR of 0%
+and a 30-µs gate p95. The additional boundary measurements show the
+conditions required for that protection to remain meaningful: approval and
+coverage reservation must be atomic under concurrency, and the gate's ledger
+view must be fresh enough to contain the relevant policy transition. Local
+Anvil receipts provide a concrete accepted-path settlement baseline, while
+the synthetic and local design defines the limits of the conclusion.
+
