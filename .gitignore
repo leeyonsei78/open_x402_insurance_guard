@@ -36,6 +36,8 @@ cache/
 broadcast/
 cache_hardhat/
 artifacts/
+!paper/artifacts/
+!paper/artifacts/**
 typechain-types/
 node_modules/
 coverage/
