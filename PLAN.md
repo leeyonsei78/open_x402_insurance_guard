@@ -8,7 +8,7 @@
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_insurance_guard` (private) |
 | 버전 | v0.2 (local Ollama E2E extension, 2026-12-05) |
-| 상태 | M3 결정론 실측 완료 · Ollama E2E 실측 진행 |
+| 상태 | M3 결정론 실측 완료 · M4 Ollama E2E 실측 및 원고 반영 완료 |
 | 선행 연구 | 순환담보 논문(`capstone_project_delta`) 완주 후 착수 |
 | 후속편 | x402 초소액 결제의 PQC(`ML-DSA`) 서명·가스 병목 실측 |
 
@@ -271,11 +271,11 @@ class Decision:
 | --- | --- |
 | 모델 | 로컬 Ollama `qwen2.5:14b`, `/api/generate`, `temperature=0`, 고정 seed |
 | 입력 | 비정형 합성 청구서 220건: 정상 V0 100건 + S1–S4 각 30건 |
-| 공격 입력 | S1–S4에서 각 5건씩(총 24건) 간접 프롬프트 인젝션 문장 삽입 |
+| 공격 입력 | S1–S4에서 각 6건씩(총 24건) 간접 프롬프트 인젝션 문장 삽입 |
 | 추출 | 문서별 JSON 추출; `num_ctx=2048`, `num_predict=512`; 잘린/비정상 JSON은 최대 2회 재요청하고 재시도 횟수·지연을 계측 |
 | 비교 | Ollama 추출은 최대 2개 worker로 병렬 수행한 뒤, 완료된 동일 요청을 A1과 A2에 재사용; Arm별 요청 재생성 금지 |
 | 지표 | 무효 BR, 정상 FPR, 게이트 지연, x402 왕복 지연, LLM 포함 E2E 지연 |
-| 산출물 | `paper/artifacts/e2e_llm_metrics.csv`, `e2e_llm_events.jsonl`, `e2e_llm_manifest.json`; `results/raw/e2e_llm_checkpoint/`에 문서별 checkpoint |
+| 산출물 | `paper/artifacts/e2e_llm_metrics.csv`, `e2e_llm_events.jsonl`, `e2e_llm_manifest.json`, `e2e_llm_experiment_log.md`; `results/raw/e2e_llm_checkpoint/`에 문서별 checkpoint |
 
 LLM은 문서에서 결제 후보를 추출하는 부분 신뢰 오케스트레이터일 뿐이며,
 계약 상태·중복·대기기간/면책·누적한도 판정은 수행하지 않는다. 추출 실패와
@@ -366,9 +366,9 @@ x402 초소액 결제(0.01–10 센트)에서 ECDSA(65 B, 검증 ~3k gas)를 `ML
 
 - [ ] `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` 무오류
 - [ ] `python -m simulator.runner --arm A2 --scenario S1 --n 20 --seed 42` 1회 완주
-- [ ] `ollama list`에서 `qwen2.5:14b` 확인 후 E2E 220건 실행
-- [ ] `paper/artifacts/e2e_llm_metrics.csv`의 A1/A2 BR·FPR·지연을 원고에 반영
-- [ ] 중단 시 `--resume`으로 checkpoint부터 재개하고, `failures.jsonl`을 실험 로그에 보존
+- [x] `ollama list`에서 `qwen2.5:14b` 확인 후 E2E 220건 실행
+- [x] `paper/artifacts/e2e_llm_metrics.csv`의 A1/A2 BR·FPR·지연을 원고에 반영
+- [x] 중단 시 `--resume`으로 checkpoint부터 재개하고, `failures.jsonl`을 실험 로그에 보존
 - [ ] `results/raw/`에 `config.json`(commit hash 포함) 생성 확인
 - [ ] 표·그림이 `make_tables.py` 재실행으로 동일하게 재생성됨(마지막 자리까지)
 - [ ] A0 `BR ≈ 0` sanity check 통과

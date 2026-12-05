@@ -112,7 +112,10 @@ python -m simulator.e2e_llm --model qwen2.5:14b `
 재시도 횟수와 누적 모델 지연을 metrics/events에 남긴다. 중단 후에는 같은
 커밋·설정으로 `--resume`을 붙여 완료된 문서부터 재개할 수 있다.
 
-주요 산출물은 [`paper/artifacts/e2e_llm_metrics.csv`](paper/artifacts/e2e_llm_metrics.csv)이며,
+주요 산출물은 [`paper/artifacts/e2e_llm_metrics.csv`](paper/artifacts/e2e_llm_metrics.csv),
+[`e2e_llm_events.jsonl`](paper/artifacts/e2e_llm_events.jsonl),
+[`e2e_llm_manifest.json`](paper/artifacts/e2e_llm_manifest.json) 및
+[`e2e_llm_experiment_log.md`](paper/artifacts/e2e_llm_experiment_log.md)이며,
 실제 실행 전에는 원고에 수치를 추가하지 않는다. Ollama가 실행 중이지 않으면
 `http://127.0.0.1:11434`를 확인하고, 호출 timeout 기본값은 1,800초(30분)다.
 더 긴 추론에는 `--timeout-s 3600`처럼 늘릴 수 있다. 네트워크 모델이나 외부
@@ -133,9 +136,9 @@ facilitator는 사용하지 않는다.
 - [x] 저장소 생성 및 뼈대(`README`, `PLAN`, `AGENTS`, `CLAUDE`, 4개 디렉터리)
 - [x] M1 구현 — `MockUSDC`(EIP-3009)·`InsuranceSettlement`·Foundry 테스트 소스
 - [x] M2 핵심 구현 — Python 402 왕복·합성 원장·A0/A1/A2 가드레일·결정 로그 러너
-- [ ] M1 종료 검증 — Foundry `forge test` 및 Anvil 정산 실행 (현재 환경에 Foundry 미설치)
-- [ ] M3 — 4개 시나리오 × N회 반복 실측, 표·그림 생성
-- [ ] M4 — 로컬 Ollama E2E 에이전트 실험 및 원고 초고(`paper/draft_en.md`) 반영
+- [x] M1 종료 검증 — Foundry `forge test` 통과 및 로컬 Anvil 정산 artifact 확인
+- [x] M3 — 4개 시나리오 × N회 반복 실측, 표·그림 생성
+- [x] M4 — 로컬 Ollama E2E 에이전트 실험 및 원고 초고(`paper/draft_en.md`) 반영
 - [ ] 후속편 — PQC(`ML-DSA`) 서명 모듈 교체, 가스·지연 병목 측정
 
 ## 7. English summary

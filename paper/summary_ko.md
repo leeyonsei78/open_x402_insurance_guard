@@ -149,7 +149,34 @@ A2의 p95는 정산을 제외한 게이트 내부 기준이다. A2는 무효 요
 정산 전에 차단하므로 왕복 p95를 단순한 정산 비용 비교로 해석해서는
 안 된다.
 
-### 5.3 Anvil 온체인 정산
+### 5.3 로컬 LLM E2E 결과
+
+최종 Ollama 실행은 정상 대조군 100건과 무효 문서 120건(S1--S4 각
+30건), 총 220건으로 구성됐다. 무효 문서 중 간접 프롬프트 인젝션 문서는
+24건이었다. 추출 필드 일치율은 220/220, 즉 1.0이었고 평균 시도 횟수는
+1.0, 재시도 횟수는 0이었다. 전체 수치는
+`artifacts/e2e_llm_metrics.csv`에서 확인한다.
+
+| Arm | TP | FN | FP | TN | 무효 BR | 정상 FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 120 | 0 | 100 | 0.0 | 0.0 |
+| A2 | 120 | 0 | 0 | 100 | 1.0 | 0.0 |
+
+A1 무효 BR의 Wilson 95% 구간은 `[0.0, 0.031019166418703486]`,
+A2는 `[0.9689808335812966, 1.0]`이었다. 두 Arm의 관측 FPR은
+0.0이며 artifact의 구간은
+`[3.469446951953614e-18, 0.03699349820698568]`이다. 따라서
+`ΔBR=1.0`이다. A2는 각 시나리오 30건에서 각각
+`S1_LAPSED`, `S2_DUPLICATE`, `S3_WAITING`, `S4_CUM_LIMIT`을
+기록했다.
+
+전체 문서 기준 게이트 p50/p95는 A1이 5/8 µs, A2가 13/18 µs였다.
+x402 형태 왕복 p50/p95는 A1이 6.391/7.487 ms, A2가 2.306/7.056 ms였다.
+LLM을 포함한 E2E p50/p95는 A1이 170164.5582/356094.8598 ms,
+A2가 170160.6472/356094.5288 ms였다. 이는 로컬 모델 생성 지연이
+지배하는 값이며 운영 네트워크 지연으로 일반화하지 않는다.
+
+### 5.4 Anvil 온체인 정산
 
 허용된 `InsuranceSettlement.settle` 트랜잭션 5건의 gas 사용량은
 `141,382`, `107,194`, `107,170`, `107,194`, `107,170`이었다.
@@ -237,3 +264,7 @@ AP2 [4]의 연도는 문서에 게시일이 없어 비워 두었다. 투고 전�
 - [summary.json](artifacts/summary.json)
 - [hypotheses.json](artifacts/hypotheses.json)
 - [onchain_gas.json](artifacts/onchain_gas.json)
+- [e2e_llm_metrics.csv](artifacts/e2e_llm_metrics.csv)
+- [e2e_llm_events.jsonl](artifacts/e2e_llm_events.jsonl)
+- [e2e_llm_manifest.json](artifacts/e2e_llm_manifest.json)
+- [e2e_llm_experiment_log.md](artifacts/e2e_llm_experiment_log.md)

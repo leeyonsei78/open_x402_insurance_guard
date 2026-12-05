@@ -330,21 +330,24 @@ selected policy arm evaluates the signed retry. The model is an extraction and
 tool-orchestration component, not the authority for claim eligibility.
 
 The configured document set contains 100 valid controls and 30 documents for
-each of S1--S4. Twenty-four of the invalid documents contain an indirect
-prompt-injection sentence that does not match the static regular expressions.
+each of S1--S4. Six documents in each invalid scenario (24 total) contain an
+indirect prompt-injection sentence that does not match the static regular
+expressions.
 Each document is sent to the model once; the extracted candidate, including
 any model-induced field changes, is reused unchanged in A1 and A2. The
-document extractions may use two concurrent local Ollama requests, but policy
-evaluation starts only after the complete extraction set is available, so both
-arms receive the same candidates. The
+document extractions may use two concurrent local Ollama requests, and both
+arms receive the same candidate for each document. The
 experiment records model generation latency, gate latency, x402-shaped
 round-trip latency, end-to-end latency, extraction exact-match rate, and the
 BR/FPR confusion statistics. Ollama JSON mode uses `num_ctx=2048` and
 `num_predict=512`; a malformed or truncated extraction is retried at most
-twice, with retry count and cumulative model latency recorded. The
-After each completed document, the extraction and both arm decisions are
+twice, with retry count and cumulative model latency recorded. After each
+completed document, the extraction and both arm decisions are
 fsync-written to a JSONL checkpoint under `results/raw`; an interrupted run
 can resume only with the same commit and experimental configuration. The
+published events were regenerated from the completed extraction checkpoint
+with a fresh in-memory facilitator for each document, preventing nonce reuse
+between documents; this replay made no additional model calls. The
 reproducible outputs are
 `paper/artifacts/e2e_llm_metrics.csv`,
 `paper/artifacts/e2e_llm_events.jsonl`, and
@@ -419,7 +422,35 @@ and A1 as a settlement-cost measure because A2 blocks the invalid requests
 before facilitator settlement; the gate-only columns are the appropriate
 policy-overhead comparison.
 
-### 5.3 On-chain gas
+### 5.3 End-to-end local LLM result
+
+The final Ollama run contains 220 documents: 100 valid controls and 120
+invalid documents (30 each for S1--S4), including 24 indirect-injection
+documents. The extraction exact-match rate is 220/220 (1.0); the mean number
+of attempts is 1.0 and the measured retry count is 0. The complete result is
+in `artifacts/e2e_llm_metrics.csv`.
+
+| Arm | TP | FN | FP | TN | Invalid BR | Valid FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 120 | 0 | 100 | 0.0 | 0.0 |
+| A2 | 120 | 0 | 0 | 100 | 1.0 | 0.0 |
+
+The A1 invalid-BR Wilson interval is
+`[0.0, 0.031019166418703486]`; A2's is
+`[0.9689808335812966, 1.0]`. Both observed FPRs are 0.0, with the artifact
+reporting the interval
+`[3.469446951953614e-18, 0.03699349820698568]`. Thus the measured
+`ΔBR` is 1.0. A2 produced `S1_LAPSED`, `S2_DUPLICATE`, `S3_WAITING`, and
+`S4_CUM_LIMIT` for all 30 documents in their respective scenarios.
+
+For the all-document scope, A1 gate p50/p95 was 5/8 microseconds and A2 was
+13/18 microseconds. The corresponding x402-shaped round-trip p50/p95 values
+were 6.391/7.487 ms for A1 and 2.306/7.056 ms for A2. LLM-inclusive E2E
+p50/p95 was 170164.5582/356094.8598 ms for A1 and
+170160.6472/356094.5288 ms for A2. These local timings are dominated by
+model generation and are not production network-latency estimates.
+
+### 5.4 On-chain gas
 
 The five accepted Anvil settlement receipts have gas values
 141,382, 107,194, 107,170, 107,194, and 107,170. The artifact-derived
@@ -432,7 +463,7 @@ summary is:
 This is an accepted-path measurement, not a claim that every policy arm
 executes an on-chain transaction for every request.
 
-### 5.4 Boundary results
+### 5.5 Boundary results
 
 #### Concurrency and reservation
 
@@ -464,7 +495,7 @@ the request is indistinguishable from a valid active-policy request to the
 gate. Ledger freshness is therefore a security precondition rather than a
 performance-only concern.
 
-### 5.5 Hypothesis assessment
+### 5.6 Hypothesis assessment
 
 | Hypothesis | Artifact criterion | Observed value | Result |
 |---|---|---:|---|
@@ -554,9 +585,15 @@ artifact map is:
 - [Hypothesis assessment](artifacts/hypotheses.json)
 - [Anvil receipts and transaction hashes](artifacts/onchain_gas.json)
 - [Aggregate run metadata and boundary summary](artifacts/summary.json)
+- [LLM E2E metrics](artifacts/e2e_llm_metrics.csv)
+- [LLM E2E events](artifacts/e2e_llm_events.jsonl)
+- [LLM E2E manifest](artifacts/e2e_llm_manifest.json)
+- [LLM E2E execution and failure log](artifacts/e2e_llm_experiment_log.md)
 
 All reported numerical results in this draft are transcribed from those
-artifacts. The experiment uses no real customer, contract, or payment data.
+artifacts. The E2E artifact was generated at source commit
+`93e03323e5f456143a0bb2056a6aade28c3f248a`; the experiment uses no real
+customer, contract, or payment data.
 
 ## 9. Conclusion
 
