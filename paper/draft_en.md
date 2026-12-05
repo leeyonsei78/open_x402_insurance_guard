@@ -11,6 +11,11 @@ proposes a business-state policy gate that evaluates the policy, claim,
 incident, receipt, waiting-period/exclusion, and cumulative-coverage state
 immediately before settlement.
 
+The agent may use an LLM to interpret inputs, select tools, and prepare a
+candidate payment, but the LLM is not the authority for business validity.
+The final decision is made by a deterministic gate that independently reads
+the ledger and records evidence.
+
 We implemented a zero-cost local testbed with a Python x402-shaped flow,
 synthetic insurance ledgers, a MockUSDC EIP-3009 settlement path, and a local
 Foundry Anvil chain. The benchmark compares three arms: A0 (no application
@@ -79,9 +84,18 @@ The study is intentionally local and synthetic. It does not claim production
 insurance-system validity, network-level latency, or a change to the x402
 protocol.
 
-## 2. Background and Problem Definition
+## 2. Background, Related Work, and Problem Definition
 
 ### 2.1 x402-shaped payment path
+
+HTTP Semantics reserves status `402 (Payment Required)` without defining a
+payment protocol or the meaning of a legitimate payment [1]. The testbed
+therefore follows the role separation and request sequence of x402
+Specification v2 [3], but uses an intentionally simplified, x402-shaped
+local flow rather than claiming wire-level conformance to every v2 header.
+EIP-712 supplies typed structured-data signing [28], while ERC-3009 supplies
+the authorization-based token transfer and nonce/validity fields used by the
+MockUSDC path [29].
 
 The testbed follows the following application flow:
 
@@ -98,6 +112,8 @@ The local chain uses chain ID 31337, MockUSDC, and the
 `InsuranceSettlement` contract. The business-state gate remains an
 application-layer component; the contract is a second deterministic boundary
 for claim uniqueness, per-transaction limit, and configured coverage.
+The experiment does not model intermediary caching; payment responses would
+need appropriate cache controls under HTTP caching semantics [2].
 
 ### 2.2 Threat model
 
@@ -106,6 +122,10 @@ manipulated, but the attacker cannot forge the facilitator's signature
 verification, the EIP-3009 authorization, or the recipient allowlist. The
 attacker can nevertheless reuse a valid claim receipt or provide a request
 whose recipient and amount remain within static policy limits.
+This assumption is consistent with the indirect-prompt-injection and
+tool-integrated-agent attack surfaces studied in [17--20]. Those works
+motivate treating the agent as partially trusted; they are not used as a
+claim that the present gate solves prompt injection.
 
 The assets are:
 
@@ -116,7 +136,118 @@ The assets are:
 The gate therefore does not trust the agent's business-state claim. It reads
 the ledger snapshot and emits a decision with a reason code and evidence.
 
-### 2.3 Scenarios
+### 2.3 Related Work
+
+#### Payment semantics and agentic payment protocols
+
+The HTTP and settlement standards define transport semantics and signed
+authorization primitives, not insurance eligibility. x402 v2 specifies a
+resource-server/client/facilitator flow with verification and settlement [3].
+AP2 uses signed checkout and payment mandates to express delegated authority
+[4]; ACP organizes agentic commerce around checkout sessions and shared
+payment tokens [5]; and the MPP HTTP authentication scheme binds a payment
+challenge and credential to an HTTP exchange [6]. These protocols help make
+an agent payment attributable and structurally valid. They do not, by
+themselves, answer whether a policy was active for the incident, whether the
+claim was already paid, or whether cumulative coverage remains. The present
+work is therefore complementary to, rather than a replacement for, those
+protocol layers.
+
+#### Protocol, cross-layer, and agent-payment security
+
+Five Attacks on x402 identifies protocol and implementation failures such as
+replay/idempotency, resource binding, settlement ordering, and proxy or
+cache confusion [7]. A formal analysis of agent payment protocols similarly
+finds security properties that can fail across x402, MPP, ACP, and AP2
+stages [8]. These studies establish why a locally valid authorization is not
+necessarily globally valid, but their predicates remain at the protocol
+boundary. Our gate adds an application-domain predicate after those checks:
+the insurance policy, incident, claim, receipt, and cumulative-coverage
+state must also be valid.
+
+The closest competitor is CLB-ACEL, which combines identity, mandates, and
+x402 settlement with predicate-constrained, deterministic, LLM-free
+verification [9]. We do not claim novelty for deterministic verification in
+general. Instead, the contribution is narrowed to three measured
+boundaries: (i) insurance-specific state predicates for lapse/cancellation,
+duplicate claims, waiting-period or exclusion violations, and cumulative
+coverage; (ii) an atomic reservation boundary whose double-pass rate changes
+from 100% to 0% in the controlled fixture; and (iii) sensitivity to ledger
+freshness, where the measured invalid-request block rate changes across
+0/10/100/500 ms propagation lag. These are application-state and operational
+measurements, not a claim that the underlying predicate-gate pattern is new.
+
+AgentBank focuses on mandate-based payment authority, per-payment and
+cumulative limits, and state updates before token transfer [10]. Those
+controls correspond closely to the static amount and authorization layer
+represented by A1; they do not instantiate the insurance claim predicates
+S1--S4. Holding Agents Accountable with Verifiable Agent Insurance uses
+insurance terminology for a post-execution accountability and compensation
+layer [11]. It is distinct from this paper's pre-settlement insurance
+business-state gate and is not a competing insurance-claims adjudication
+system.
+
+#### Guardrails, runtime enforcement, and payment-safety benchmarks
+
+The x402-spendguard and spend-guard projects are useful implementation
+references for amount limits, recipient allowlists, human approval, and
+serialization, but they are software artifacts rather than peer-reviewed
+evidence [12, 13]. The x402 Agent Safety Bench is an industry benchmark,
+not a peer-reviewed study, and evaluates seller, price, recipient, and
+agent-behavior traps rather than insurance ledger state [16]. We use these
+three sources only to characterize practical guardrails and benchmark
+coverage, not as theoretical evidence.
+
+NeMo Guardrails provides programmable runtime rails for controllable LLM
+applications [14], while AgentSpec provides a trigger/check/enforce model
+for runtime policy enforcement [15]. They motivate the use of explicit
+runtime policies. Their objectives and evaluation settings differ from the
+present payment gate. In particular, we make no direct latency comparison
+between AgentSpec's reported millisecond-scale measurements and this
+artifact's 30-microsecond A2 gate p95 because the hardware, workload, and
+measurement paths differ.
+
+#### Prompt injection, smart-contract safety, and insurance verification
+
+Indirect prompt injection and tool-use benchmarks show why the agent's
+instructions and tool parameters cannot be treated as authoritative [17--20].
+CaMeL's information-flow defense is an input-side or control-flow defense;
+it is complementary to, and does not replace, the payment-side business
+predicate evaluated here [20].
+
+Smart-contract security research covers re-entrancy and other execution
+vulnerabilities [21, 22]. TOCTOU research gives the correct name to the
+check-then-use race that motivates atomic reservation [24], while empirical
+work cautions that a vulnerability finding is not equivalent to an observed
+exploit in the field [23]. Our reservation experiment transfers that
+distinction to the off-chain approval path: a read-only predicate result is
+not sufficient unless the state transition is reserved atomically.
+
+Insurance-claims fraud-detection research is predominantly retrospective,
+batch, and statistical, with known label and data-distribution limitations
+[25]. Blockchain-enabled parametric-insurance work addresses oracle
+provenance and multiple sources of truth [26], and privacy-preserving
+parametric insurance addresses verifiable claim data and privacy [27].
+These are complementary to the present focus on inline, deterministic
+authorization of a payment against policy and claim state. The present
+paper does not claim to replace fraud models, oracle controls, or privacy
+mechanisms.
+
+#### LLM and deterministic-gate roles
+
+The LLM is an orchestration component, not an adjudicator. It may summarize
+documents, extract candidate identifiers, choose a payment tool, and
+construct a request after the 402 challenge. It may not decide that a
+policy is active, that a receipt is novel, that a diagnosis is covered, or
+that the cumulative limit permits payment. The gate canonicalizes the
+request, reads the ledger independently, evaluates closed-form S1--S4
+predicates, and emits the allow/deny decision, reason code, and evidence.
+A1's prompt-injection filter is consequently an upstream static defense;
+A2's deterministic business-state evaluation is the authoritative payment
+decision. The benchmark uses deterministic request generation so that model
+variance is not confused with gate behavior.
+
+### 2.4 Scenarios
 
 The invalid scenarios are constructed so that the static A1 checks do not
 distinguish them from a normal payment: the recipient is allowlisted and the
@@ -145,6 +276,14 @@ request, A2 returns the same static reason. If A1 allows it, A2 checks the
 business state and returns a specific reason code. This separation makes the
 difference between A1 and A2 attributable to business-state validation rather
 than to a different request set.
+
+The implementation keeps the LLM outside this authority boundary. An LLM
+agent can parse an incoming document, select the resource tool, and propose
+request fields, but it cannot approve a policy, clear a duplicate, interpret
+an exclusion, or reserve cumulative coverage. The gate re-reads the
+canonical request and ledger state without accepting a free-form model
+judgment. This makes the LLM a potentially fallible caller and the
+deterministic gate the enforcement point.
 
 The primary metrics are:
 
@@ -176,6 +315,9 @@ The final artifact records:
 The main benchmark is a synthetic, deterministic ledger experiment. Its
 purpose is to isolate authorization-path behavior, not to estimate claim
 frequency in an insurance population.
+The request generator does not sample model outputs; this is deliberate so
+that the measured A1--A2 difference is attributable to policy evaluation
+rather than LLM variability.
 
 ### 4.2 On-chain settlement
 
@@ -323,6 +465,15 @@ stale-ledger curve gives an operational interpretation of this limitation:
 the measured BR falls from 100% at zero lag to 50% at 500 ms in the prescribed
 observation fixture.
 
+These results position the work as a domain and operations complement to
+cross-layer predicate systems such as CLB-ACEL [9], mandate and limit
+systems such as AgentBank [10], and post-execution accountability such as
+Verifiable Agent Insurance (VAI) [11]. The paper does not claim that its
+deterministic gate architecture is new in the abstract. Its narrower claim
+is that insurance policy and claim state, atomic reservation, and ledger
+freshness must be measured together when a payment gate is used for
+automated insurance settlement.
+
 ## 7. Limitations and Threats to Validity
 
 First, the ledger is synthetic and smaller than an insurance core system.
@@ -345,10 +496,16 @@ difference between a check-then-reserve race and an atomic reservation, but
 does not benchmark a particular database lock, distributed transaction
 protocol, or production queue.
 
-Finally, the related-work entries in `PLAN.md` remain marked `TO-VERIFY`.
-This draft deliberately makes no unverified bibliographic or comparative
-claims. A submission version must complete the source review before adding
-citations or claims of novelty.
+Finally, the 29 references used in this draft were source-checked and are
+documented in `paper/references_verified.md`. The list deliberately
+distinguishes standards, specifications, peer-reviewed work, preprints,
+software, and benchmarks. In particular, x402-spendguard, spend-guard, and
+the x402 Agent Safety Bench [12, 13, 16] are used only as implementation or
+industry-benchmark evidence, not as peer-reviewed theoretical support.
+AP2 [4] is cited without asserting a publication year because the verified
+specification page does not state one. A submission should still re-check
+post-2026 literature and the exact protocol version before publication; no
+unverified novelty claim is made here.
 
 ## 8. Reproducibility and Artifact Map
 
@@ -383,3 +540,123 @@ view must be fresh enough to contain the relevant policy transition. Local
 Anvil receipts provide a concrete accepted-path settlement baseline, while
 the synthetic and local design defines the limits of the conclusion.
 
+## 10. References
+
+[1] Fielding, R. (Ed.), Nottingham, M. (Ed.), & Reschke, J. (Ed.). (2022,
+June). *RFC 9110: HTTP Semantics* (STD 97). Internet Engineering Task Force.
+https://www.rfc-editor.org/rfc/rfc9110.html
+
+[2] Fielding, R. (Ed.), Nottingham, M. (Ed.), & Reschke, J. (Ed.). (2022,
+June). *RFC 9111: HTTP Caching* (STD 98). Internet Engineering Task Force.
+https://www.rfc-editor.org/rfc/rfc9111.html
+
+[3] x402 Foundation. *x402 Specification v2*. GitHub.
+https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md
+
+[4] Google. *Agentic Payment Protocol (AP2), v0.2* — Specification. Accessed
+2026-12-05. https://ap2-protocol.org/ap2/specification/
+
+[5] OpenAI & Stripe. (2026). *Agentic Commerce Protocol (ACP)*, specification
+`2026-04-17` (beta). https://github.com/agentic-commerce-protocol/agentic-commerce-protocol
+
+[6] Ryan, B., Moxey, J., Meagher, T., Weinstein, J., & Kaliski, S. (2026,
+September 9). *The "Payment" HTTP Authentication Scheme*. Internet-Draft
+`draft-httpauth-payment-01`. IETF.
+https://datatracker.ietf.org/doc/html/draft-httpauth-payment-01
+
+[7] Li, Z., Wang, Q., & Wang, Z. (2026). *Five Attacks on x402 Agentic
+Payment Protocol*. arXiv:2605.11781. https://arxiv.org/abs/2605.11781
+
+[8] Jiang, K., Yu, M., Chang, Y., Jangid, M. K., Niu, J., Wang, C., & Zhang,
+Y. (2026). *A Formal Analysis of Agent Payment Protocols*. arXiv:2609.00060.
+https://arxiv.org/abs/2609.00060
+
+[9] Al Amin, M., Rabbi, M. F., Jaif, H. R., & Reno, S. (2026). Compositional
+Security for Blockchain-Based Agentic Commerce: Cross-Layer Binding,
+Predicate-Constrained Settlement, and Evidence-Linked Verification in
+AI-Agent Payments. *Engineering Reports*. DOI:
+https://doi.org/10.1002/eng2.71062
+
+[10] Xiang, Y., Perešíni, M., Lei, Y., Li, Y., Zhang, Y., Deppeler, A., Yuen,
+T. H., Chen, S., Wang, Q., & Stiller, B. (2026). *AgentBank: Banking on
+Blockchain Agentic Payments*. arXiv:2611.32389.
+https://arxiv.org/abs/2611.32389
+
+[11] Hua, C., Tsuchiya, T., Christin, N., & Fanti, G. (2026). *Holding Agents
+Accountable with Verifiable Agent Insurance*. arXiv:2610.18230.
+https://arxiv.org/abs/2610.18230
+
+[12] x402spendguard project. (2026). *x402-spendguard* [Computer software].
+GitHub. https://github.com/x402spendguard/x402-spendguard
+
+[13] vulinh1704. (2026). *spend-guard* [Computer software]. GitHub.
+https://github.com/vulinh1704/spend-guard
+
+[14] Rebedea, T., Dinu, R., Sreedhar, M., Parisien, C., & Cohen, J. (2023).
+*NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with
+Programmable Rails*. arXiv:2310.10501. https://arxiv.org/abs/2310.10501
+
+[15] Wang, H., Poskitt, C. M., & Sun, J. (2026). *AgentSpec: Customizable
+Runtime Enforcement for Safe and Reliable LLM Agents*. ICSE '26.
+arXiv:2503.18666. https://arxiv.org/abs/2503.18666
+
+[16] Fizzl. (2026). *x402 Agent Safety Bench* [Benchmark].
+https://fizzl.eu/bench/
+
+[17] Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz,
+M. (2023). *Not what you've signed up for: Compromising Real-World
+LLM-Integrated Applications with Indirect Prompt Injection*. arXiv:2302.12173.
+https://arxiv.org/abs/2302.12173
+
+[18] Zhan, Q., Liang, Z., Ying, Z., & Kang, D. (2024). *InjecAgent:
+Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language
+Model Agents*. arXiv:2403.02691. https://arxiv.org/abs/2403.02691
+
+[19] Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer,
+M., & Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate
+Prompt Injection Attacks and Defenses for LLM Agents*. arXiv:2406.13352.
+https://arxiv.org/abs/2406.13352
+
+[20] Debenedetti, E., Shumailov, I., Fan, T., Hayes, J., Carlini, N., Fabian,
+D., Kern, C., Shi, C., Terzis, A., & Tramèr, F. (2025). *Defeating Prompt
+Injections by Design*. arXiv:2503.18813.
+https://arxiv.org/abs/2503.18813
+
+[21] Atzei, N., Bartoletti, M., & Cimoli, T. (2017). A Survey of Attacks on
+Ethereum Smart Contracts (SoK). In *Principles of Security and Trust (POST
+2017)*, LNCS 10204, 164--186. Springer. DOI:
+https://doi.org/10.1007/978-3-662-54455-6_8
+
+[22] Rodler, M., Li, W., Karame, G. O., & Davi, L. (2019). *Sereum:
+Protecting Existing Smart Contracts Against Re-Entrancy Attacks*. NDSS 2019.
+DOI: https://doi.org/10.14722/ndss.2019.23413
+
+[23] Perez, D., & Livshits, B. (2021). *Smart Contract Vulnerabilities:
+Vulnerable Does Not Imply Exploited*. In *30th USENIX Security Symposium
+(USENIX Security '21)*. https://www.usenix.org/conference/usenixsecurity21/presentation/perez
+
+[24] Raducu, R., Rodríguez, R. J., & Álvarez, P. (2022). Defense and Attack
+Techniques Against File-Based TOCTOU Vulnerabilities: A Systematic Review.
+*IEEE Access*. DOI: https://doi.org/10.1109/ACCESS.2022.3153064
+
+[25] du Preez, A., Bhattacharya, S., Beling, P. A., & Bowen, E. (2024). Fraud
+detection in healthcare claims using machine learning: A systematic review.
+*Artificial Intelligence in Medicine*. DOI: 10.1016/j.artmed.2024.103061.
+https://doi.org/10.1016/j.artmed.2024.103061
+
+[26] Rabehaja, T., Pal, S., Hill, A., & Hitchens, M. (2023). A Blockchain-Based
+Approach for Parametric Insurance Under Multiple Sources of Truth. *IEEE
+Transactions on Services Computing*. DOI: 10.1109/TSC.2023.3296808.
+https://doi.org/10.1109/TSC.2023.3296808
+
+[27] Hao, M., Qian, K., & Chau, S. C.-K. (2023). *Privacy-preserving
+Blockchain-enabled Parametric Insurance via Remote Sensing and IoT*.
+arXiv:2305.08384. https://arxiv.org/abs/2305.08384
+
+[28] Bloemen, R., Logvinov, L., & Evans, J. (2017). *EIP-712: Typed
+structured data hashing and signing*. Ethereum Improvement Proposals.
+https://eips.ethereum.org/EIPS/eip-712
+
+[29] Kim, P. J., Britz, K., & Knott, D. (2020). *ERC-3009: Transfer With
+Authorization*. Ethereum Improvement Proposals.
+https://eips.ethereum.org/EIPS/eip-3009
