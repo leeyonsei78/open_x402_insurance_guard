@@ -10,6 +10,10 @@ from dataclasses import dataclass
 from typing import Any
 
 
+DEFAULT_OLLAMA_TIMEOUT_S = 1_800.0
+DEFAULT_OLLAMA_KEEP_ALIVE = "30m"
+
+
 class OllamaError(RuntimeError):
     """Raised when the local Ollama API cannot produce a response."""
 
@@ -35,15 +39,19 @@ class OllamaClient:
         *,
         model: str = "qwen2.5:14b",
         base_url: str = "http://127.0.0.1:11434",
-        timeout_s: float = 180.0,
+        timeout_s: float = DEFAULT_OLLAMA_TIMEOUT_S,
+        keep_alive: str = DEFAULT_OLLAMA_KEEP_ALIVE,
     ) -> None:
         if not model.strip():
             raise ValueError("model must not be empty")
         if timeout_s <= 0:
             raise ValueError("timeout_s must be positive")
+        if not keep_alive.strip():
+            raise ValueError("keep_alive must not be empty")
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
+        self.keep_alive = keep_alive
 
     def generate(self, *, system: str, prompt: str) -> OllamaResult:
         """Generate one JSON-constrained response from the local model."""
@@ -54,7 +62,7 @@ class OllamaClient:
             "prompt": prompt,
             "stream": False,
             "format": "json",
-            "keep_alive": "10m",
+            "keep_alive": self.keep_alive,
             "options": {
                 "temperature": 0,
                 "seed": 0,

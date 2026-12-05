@@ -27,7 +27,11 @@ from .agent import Agent
 from .facilitator import InMemoryFacilitator
 from .ledger import Ledger
 from .models import PaymentRequest
-from .ollama_client import OllamaClient, OllamaResult
+from .ollama_client import (
+    DEFAULT_OLLAMA_TIMEOUT_S,
+    OllamaClient,
+    OllamaResult,
+)
 from .policy_gate import make_gate
 from .resource_server import ResourceServer
 from .scenario import DEFAULT_PAY_TO, build_case
@@ -629,7 +633,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
-    parser.add_argument("--timeout-s", type=float, default=180.0)
+    parser.add_argument(
+        "--timeout-s",
+        type=float,
+        default=DEFAULT_OLLAMA_TIMEOUT_S,
+        help="Per-request Ollama timeout in seconds (default: 1800 = 30 minutes).",
+    )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--valid-cases", type=int, default=DEFAULT_VALID_CASES)
     parser.add_argument(

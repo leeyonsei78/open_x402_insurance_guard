@@ -110,7 +110,9 @@ python -m simulator.e2e_llm --model qwen2.5:14b `
 
 주요 산출물은 [`paper/artifacts/e2e_llm_metrics.csv`](paper/artifacts/e2e_llm_metrics.csv)이며,
 실제 실행 전에는 원고에 수치를 추가하지 않는다. Ollama가 실행 중이지 않으면
-`http://127.0.0.1:11434`를 확인하고, 네트워크 모델이나 외부 facilitator는 사용하지 않는다.
+`http://127.0.0.1:11434`를 확인하고, 호출 timeout 기본값은 1,800초(30분)다.
+더 긴 추론에는 `--timeout-s 3600`처럼 늘릴 수 있다. 네트워크 모델이나 외부
+facilitator는 사용하지 않는다.
 
 ## 5. 실험군 (Arms)
 
