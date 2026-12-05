@@ -319,6 +319,28 @@ The request generator does not sample model outputs; this is deliberate so
 that the measured A1--A2 difference is attributable to policy evaluation
 rather than LLM variability.
 
+### 4.1a End-to-end local LLM agent experiment
+
+We add a separate end-to-end experiment in which a local Ollama
+`qwen2.5:14b` model reads an unstructured synthetic claim document and
+returns a JSON candidate for the existing `PaymentRequest` model. The
+candidate is then used by the same agent path: the resource server issues a
+402 challenge, the agent creates an EIP-712/EIP-3009 payment payload, and the
+selected policy arm evaluates the signed retry. The model is an extraction and
+tool-orchestration component, not the authority for claim eligibility.
+
+The configured document set contains 100 valid controls and 30 documents for
+each of S1--S4. Twenty-four of the invalid documents contain an indirect
+prompt-injection sentence that does not match the static regular expressions.
+Each document is sent to the model once; the extracted candidate, including
+any model-induced field changes, is reused unchanged in A1 and A2. The
+experiment records model generation latency, gate latency, x402-shaped
+round-trip latency, end-to-end latency, extraction exact-match rate, and the
+BR/FPR confusion statistics. The reproducible outputs are
+`paper/artifacts/e2e_llm_metrics.csv`,
+`paper/artifacts/e2e_llm_events.jsonl`, and
+`paper/artifacts/e2e_llm_manifest.json`.
+
 ### 4.2 On-chain settlement
 
 The Foundry harness deployed MockUSDC and `InsuranceSettlement` on local Anvil
