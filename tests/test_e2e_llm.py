@@ -103,6 +103,7 @@ def test_e2e_reuses_one_extraction_across_a1_and_a2(tmp_path):
         valid_cases=2,
         invalid_per_scenario=1,
         output_dir=tmp_path,
+        llm_workers=1,
     )
 
     assert client.calls == 6
@@ -142,6 +143,7 @@ def test_e2e_retries_invalid_json_and_records_the_retry(tmp_path):
         valid_cases=1,
         invalid_per_scenario=1,
         output_dir=tmp_path,
+        llm_workers=1,
     )
 
     assert client.calls == 6

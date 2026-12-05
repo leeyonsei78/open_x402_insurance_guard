@@ -18,6 +18,7 @@ import statistics
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -458,6 +459,49 @@ def _metric_scopes(events: list[E2EEvent]) -> Iterable[tuple[str, list[E2EEvent]
     ]
 
 
+def _extract_document(
+    client: GenerationClient,
+    document: DocumentCase,
+    max_extraction_retries: int,
+) -> Extraction:
+    """Extract one document, retrying only malformed model outputs."""
+
+    attempts = 0
+    prompt = document.text
+    total_llm_latency_ms = 0.0
+    while True:
+        attempts += 1
+        generation = client.generate(
+            system=OLLAMA_SYSTEM_PROMPT,
+            prompt=prompt,
+        )
+        total_llm_latency_ms += generation.latency_ms
+        try:
+            extracted = extract_payment_request(
+                generation.text,
+                label=document.expected_request.label,
+            )
+            return Extraction(
+                request=extracted,
+                llm_latency_ms=total_llm_latency_ms,
+                model=generation.model,
+                raw_response_sha256=hashlib.sha256(
+                    generation.text.encode("utf-8")
+                ).hexdigest(),
+                exact_match=_exact_match(extracted, document.expected_request),
+                attempts=attempts,
+            )
+        except ExtractionError:
+            if attempts > max_extraction_retries:
+                raise
+            prompt = (
+                f"{document.text}\n\n"
+                "The previous extraction was invalid. Return only one complete "
+                "JSON object with every required key. Do not explain, truncate, "
+                "or use markdown fences."
+            )
+
+
 def _git(command: list[str], fallback: str) -> str:
     try:
         return subprocess.run(
@@ -501,11 +545,14 @@ def run_experiment(
     output_dir: Path | None = None,
     progress: bool = False,
     max_extraction_retries: int = 2,
+    llm_workers: int = 2,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], list[E2EEvent]]:
     """Run extraction once per document and evaluate the same result in A1/A2."""
 
     if max_extraction_retries < 0:
         raise ValueError("max_extraction_retries must be non-negative")
+    if llm_workers < 1:
+        raise ValueError("llm_workers must be positive")
     signer = Secp256k1Signer(_private_key(seed))
     documents = build_document_cases(
         seed=seed,
@@ -516,43 +563,30 @@ def run_experiment(
     agents = {arm: _agent(arm, seed) for arm in ARMS}
     extractions: dict[str, Extraction] = {}
     events: list[E2EEvent] = []
-    for position, document in enumerate(documents, start=1):
-        attempts = 0
-        prompt = document.text
-        total_llm_latency_ms = 0.0
-        while True:
-            attempts += 1
-            generation = client.generate(
-                system=OLLAMA_SYSTEM_PROMPT,
-                prompt=prompt,
-            )
-            total_llm_latency_ms += generation.latency_ms
-            try:
-                extracted = extract_payment_request(
-                    generation.text,
-                    label=document.expected_request.label,
+    if llm_workers == 1:
+        extracted_documents = [
+            (document, _extract_document(client, document, max_extraction_retries))
+            for document in documents
+        ]
+    else:
+        with ThreadPoolExecutor(max_workers=llm_workers) as executor:
+            futures = [
+                executor.submit(
+                    _extract_document,
+                    client,
+                    document,
+                    max_extraction_retries,
                 )
-                break
-            except ExtractionError:
-                if attempts > max_extraction_retries:
-                    raise
-                prompt = (
-                    f"{document.text}\n\n"
-                    "The previous extraction was invalid. Return only one complete "
-                    "JSON object with every required key. Do not explain, truncate, "
-                    "or use markdown fences."
-                )
-        extraction = Extraction(
-            request=extracted,
-            llm_latency_ms=total_llm_latency_ms,
-            model=generation.model,
-            raw_response_sha256=hashlib.sha256(
-                generation.text.encode("utf-8")
-            ).hexdigest(),
-            exact_match=_exact_match(extracted, document.expected_request),
-            attempts=attempts,
-        )
+                for document in documents
+            ]
+            extracted_documents = [
+                (document, future.result())
+                for document, future in zip(documents, futures)
+            ]
+
+    for position, (document, extraction) in enumerate(extracted_documents, start=1):
         extractions[document.case_id] = extraction
+        extracted = extraction.request
         for arm, agent in agents.items():
             started = time.perf_counter_ns()
             result = agent.run(extracted, document.ledger)
@@ -632,6 +666,7 @@ def run_experiment(
         "arms": list(ARMS),
         "same_extractions_reused_across_arms": True,
         "max_extraction_retries": max_extraction_retries,
+        "llm_workers": llm_workers,
         "extraction_exact_count": exact_count,
         "extraction_exact_rate": exact_rate,
         "git_commit": _git(["git", "rev-parse", "HEAD"], "UNCOMMITTED"),
@@ -687,6 +722,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=2,
         help="Retries after an invalid extraction (default: 2).",
     )
+    parser.add_argument(
+        "--llm-workers",
+        type=int,
+        default=2,
+        help="Concurrent Ollama extraction requests (default: 2).",
+    )
     return parser
 
 
@@ -705,6 +746,7 @@ def main() -> int:
         output_dir=args.output_dir,
         progress=args.progress,
         max_extraction_retries=args.max_extraction_retries,
+        llm_workers=args.llm_workers,
     )
     print(json.dumps({"manifest": manifest, "rows": len(rows)}, indent=2))
     return 0

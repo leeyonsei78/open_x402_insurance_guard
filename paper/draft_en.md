@@ -334,6 +334,9 @@ each of S1--S4. Twenty-four of the invalid documents contain an indirect
 prompt-injection sentence that does not match the static regular expressions.
 Each document is sent to the model once; the extracted candidate, including
 any model-induced field changes, is reused unchanged in A1 and A2. The
+document extractions may use two concurrent local Ollama requests, but policy
+evaluation starts only after the complete extraction set is available, so both
+arms receive the same candidates. The
 experiment records model generation latency, gate latency, x402-shaped
 round-trip latency, end-to-end latency, extraction exact-match rate, and the
 BR/FPR confusion statistics. Ollama JSON mode uses `num_ctx=2048` and

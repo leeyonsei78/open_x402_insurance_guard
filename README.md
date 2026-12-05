@@ -99,6 +99,7 @@ Ollama를 설치하고 모델을 준비한 뒤, 루프백 API만 사용한다.
 ollama pull qwen2.5:14b
 python -m simulator.e2e_llm --model qwen2.5:14b `
   --valid-cases 100 --invalid-per-scenario 30 `
+  --llm-workers 2 `
   --output-dir paper/artifacts --progress
 ```
 
