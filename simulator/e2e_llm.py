@@ -645,13 +645,23 @@ def _open_checkpoint(
         if not config_path.exists():
             raise ValueError(f"checkpoint config not found: {config_path}")
         stored = json.loads(config_path.read_text(encoding="utf-8"))
+        stored_workers = stored.get("llm_workers")
         mismatches = {
             key: (stored.get(key), value)
             for key, value in config.items()
-            if stored.get(key) != value
+            if key != "llm_workers" and stored.get(key) != value
         }
         if mismatches:
             raise ValueError(f"checkpoint configuration mismatch: {mismatches}")
+        if stored_workers != config["llm_workers"]:
+            history = list(stored.get("worker_history", [stored_workers]))
+            history.append(config["llm_workers"])
+            stored["worker_history"] = history
+            stored["llm_workers"] = config["llm_workers"]
+            config_path.write_text(
+                json.dumps(stored, indent=2, sort_keys=True),
+                encoding="utf-8",
+            )
     else:
         if cases_path.exists() or config_path.exists():
             raise ValueError(
@@ -661,6 +671,7 @@ def _open_checkpoint(
             json.dumps(
                 {
                     **config,
+                    "worker_history": [config["llm_workers"]],
                     "created_at_utc": datetime.now(timezone.utc).isoformat(),
                     "status": "in_progress",
                 },
