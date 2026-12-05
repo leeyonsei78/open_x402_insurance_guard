@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from simulator.agent import Agent
+from simulator.boundary import BOUNDARY_COLUMNS, run_boundary_experiments
 from simulator.facilitator import InMemoryFacilitator
 from simulator.policy_gate import make_gate
 from simulator.resource_server import ResourceServer
@@ -93,11 +94,7 @@ def _wilson(successes: int, total: int) -> tuple[float | None, float | None]:
     p = successes / total
     denominator = 1 + z**2 / total
     centre = (p + z**2 / (2 * total)) / denominator
-    spread = (
-        z
-        * math.sqrt(p * (1 - p) / total + z**2 / (4 * total**2))
-        / denominator
-    )
+    spread = z * math.sqrt(p * (1 - p) / total + z**2 / (4 * total**2)) / denominator
     return max(0.0, centre - spread), min(1.0, centre + spread)
 
 
@@ -178,9 +175,7 @@ def _measure(arms: Iterable[str], seeds: Iterable[int], n: int) -> list[Event]:
             for warmup_index in range(-WARMUP, 0):
                 _run_event(agent, arm, seed, "V0", warmup_index)
             for index, scenario in enumerate(
-                scenario_id
-                for scenario_id in ALL_SCENARIOS
-                for _ in range(n)
+                scenario_id for scenario_id in ALL_SCENARIOS for _ in range(n)
             ):
                 measured.append(_run_event(agent, arm, seed, scenario, index))
     return measured
@@ -277,9 +272,7 @@ def _latency_rows(events: list[Event]) -> list[dict[str, Any]]:
 
 
 def _reason_rows(events: list[Event]) -> list[dict[str, Any]]:
-    counts = Counter(
-        (event.arm, event.scenario, event.reason_code) for event in events
-    )
+    counts = Counter((event.arm, event.scenario, event.reason_code) for event in events)
     return [
         {
             "arm": arm,
@@ -330,6 +323,17 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         return
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _write_boundary_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=list(BOUNDARY_COLUMNS),
+            extrasaction="ignore",
+        )
         writer.writeheader()
         writer.writerows(rows)
 
@@ -418,9 +422,7 @@ def _validate_design(events: list[Event], n: int, seeds: tuple[int, ...]) -> Non
                     f"{arm}/{scenario}: expected {expected}, got {len(subset)}"
                 )
         valid = [
-            event
-            for event in events
-            if event.arm == arm and event.scenario == "V0"
+            event for event in events if event.arm == arm and event.scenario == "V0"
         ]
         if len(valid) != expected:
             raise AssertionError(f"{arm}/V0: expected {expected}, got {len(valid)}")
@@ -457,6 +459,10 @@ def main() -> int:
         default=Path("results/raw"),
     )
     parser.add_argument("--gas-json", type=Path)
+    parser.add_argument("--boundary-trials", type=int, default=200)
+    parser.add_argument("--boundary-workers", type=int, default=8)
+    parser.add_argument("--stale-n-requests", type=int, default=100)
+    parser.add_argument("--stale-window-ms", type=int, default=1_000)
     args = parser.parse_args()
     if args.n < 1:
         raise SystemExit("--n must be positive")
@@ -467,6 +473,12 @@ def main() -> int:
     started = datetime.now(timezone.utc)
     events = _measure(ARMS, seeds, args.n)
     _validate_design(events, args.n, seeds)
+    boundary_rows, boundary_summary = run_boundary_experiments(
+        concurrency_trials=args.boundary_trials,
+        concurrency_workers=args.boundary_workers,
+        stale_n_requests=args.stale_n_requests,
+        stale_observation_window_ms=args.stale_window_ms,
+    )
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     confusion_rows = _confusion_rows(events)
@@ -477,6 +489,7 @@ def main() -> int:
     _write_csv(args.output_dir / "table1_confusion.csv", confusion_rows)
     _write_csv(args.output_dir / "table2_latency.csv", latency_rows)
     _write_csv(args.output_dir / "table3_reason_codes.csv", reason_rows)
+    _write_boundary_csv(args.output_dir / "table5_boundary.csv", boundary_rows)
     _svg_bar_chart(args.output_dir / "fig2_br_fpr.svg", confusion_rows)
 
     by_arm = {
@@ -536,6 +549,7 @@ def main() -> int:
             "latency_warmup_excluded": True,
         },
         "arms": by_arm,
+        "boundary": boundary_summary,
         "hypotheses": hypotheses,
         "onchain_gas": gas,
         "raw_run_id": raw_run_id,
@@ -549,6 +563,7 @@ def main() -> int:
                 "n_per_scenario": args.n,
                 "seeds": list(seeds),
                 "warmup_per_arm_seed": WARMUP,
+                "boundary": boundary_summary["protocol"],
                 "git_commit": manifest["git_commit"],
                 "git_dirty_before_run": manifest["git_dirty_before_run"],
                 "python": sys.version,
@@ -603,6 +618,7 @@ def main() -> int:
                     "table2_latency.csv",
                     "table3_reason_codes.csv",
                     "table4_gas.csv (from onchain gas artifact)",
+                    "table5_boundary.csv",
                     "hypotheses.json",
                     "fig2_br_fpr.svg",
                 ],
