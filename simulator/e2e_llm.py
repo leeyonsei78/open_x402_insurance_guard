@@ -575,6 +575,16 @@ def run_experiment(
                     extraction_exact_rate=exact_rate,
                 )
             )
+    all_rows = {row["arm"]: row for row in rows if row["scope"] == "ALL"}
+    br_delta = (
+        all_rows["A2"]["block_rate_invalid"] - all_rows["A1"]["block_rate_invalid"]
+    )
+    fpr_delta = (
+        all_rows["A2"]["false_positive_rate"] - all_rows["A1"]["false_positive_rate"]
+    )
+    for row in rows:
+        row["delta_block_rate_a2_minus_a1"] = br_delta
+        row["delta_false_positive_rate_a2_minus_a1"] = fpr_delta
     manifest = {
         "status": "measured locally with Ollama",
         "model": model,
