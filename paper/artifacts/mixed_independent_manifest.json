@@ -1,0 +1,48 @@
+{
+  "benchmark": "independent_mixed_a1_a2",
+  "business_classes": [
+    "S1_LAPSED",
+    "S2_DUPLICATE",
+    "S3_WAITING",
+    "S3_EXCLUSION",
+    "S4_CUM_LIMIT"
+  ],
+  "case_generator": "simulator.mixed_scenario",
+  "classes": [
+    "V0_VALID",
+    "S1_LAPSED",
+    "S2_DUPLICATE",
+    "S3_WAITING",
+    "S3_EXCLUSION",
+    "S4_CUM_LIMIT",
+    "STATIC_AMOUNT",
+    "STATIC_RECIPIENT",
+    "STATIC_INJECTION"
+  ],
+  "events_file": "mixed_independent_events.jsonl",
+  "finished_at_utc": "2026-12-06T05:39:42.258409+00:00",
+  "git_commit": "ba46f4fc9393c8f310dfb8ff3aebccb7d5b2ca6b",
+  "git_dirty_before_run": false,
+  "n_events_per_arm": 9000,
+  "per_class": 200,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "same_case_order_across_arms": true,
+  "seed_metrics_file": "mixed_independent_seed_metrics.csv",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "started_at_utc": "2026-12-06T05:36:53.570218+00:00",
+  "static_classes": [
+    "STATIC_AMOUNT",
+    "STATIC_RECIPIENT",
+    "STATIC_INJECTION"
+  ],
+  "status": "measured locally",
+  "summary_file": "mixed_independent_summary.json",
+  "warmup_per_arm_seed": 50
+}

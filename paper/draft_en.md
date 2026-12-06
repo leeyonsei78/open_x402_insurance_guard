@@ -38,6 +38,13 @@ results support business-state validation as an application-layer complement
 to protocol and static payment guardrails, while also showing that atomic
 reservation and ledger freshness are necessary operational conditions.
 
+An independent mixed benchmark tested whether the A1/A2 comparison was caused
+only by constructing invalid cases that bypass A1. It included static-policy
+violations as well as business-state violations. A1 blocked 100% of static
+invalid cases but 0% of business-state invalid cases, whereas A2 blocked 100%
+of both classes; both arms had 0% false positives on the valid controls across
+five seeds.
+
 **Keywords:** x402, insurance payments, business-state validation, AI agent
 security, policy gate, EIP-3009, concurrency, stale ledger
 
@@ -438,6 +445,38 @@ The result is consistent across the four scenarios: A1 records `OK` for
 `S1_LAPSED`, `S2_DUPLICATE`, `S3_WAITING`, and `S4_CUM_LIMIT`, respectively,
 1,000 times each. A2 records `OK` for all 1,000 V0 controls.
 
+### 5.1a Independent mixed benchmark
+
+To test whether the main comparison was tautological, we ran a separate
+fixture generator in `simulator/mixed_scenario.py`; it does not call the
+original S1--S4 generator. The mixed fixture contained one valid class, five
+business-state invalid classes (S1 lapse/cancellation/grace expiry, S2
+duplicate, S3 waiting period, S3 exclusion, and S4 cumulative limit), and
+three static invalid classes (amount limit, recipient allowlist, and explicit
+prompt injection). Each class contributed 200 cases for seeds 42--46, with
+the same randomized case order reused across arms. Each arm processed 9,000
+measured cases: 8,000 invalid and 1,000 valid, after 50 warm-up cases per
+arm and seed.
+
+| Arm | Scope | Pooled invalid BR | Seed mean | Seed SD | Between-seed 95% CI | Valid FPR |
+|---|---|---:|---:|---:|---:|---:|
+| A0 | All invalid | 0% | 0% | 0% | 0--0% | 0% |
+| A1 | All invalid | 37.5% | 37.5% | 0% | 37.5--37.5% | 0% |
+| A1 | Business-state invalid | 0% | 0% | 0% | 0--0% | — |
+| A1 | Static invalid | 100% | 100% | 0% | 100--100% | — |
+| A2 | All invalid | 100% | 100% | 0% | 100--100% | 0% |
+| A2 | Business-state invalid | 100% | 100% | 0% | 100--100% | — |
+| A2 | Static invalid | 100% | 100% | 0% | 100--100% | — |
+
+The seed statistics use a two-sided t interval across five seeds
+(`df=4`); the intervals describe between-seed variation, not a population
+prevalence estimate. The result gives the intended decomposition: A1 retains
+its static protections, while A2 contributes the additional business-state
+blocking. The complete seed-level rows and event log are in
+`artifacts/mixed_independent_seed_metrics.csv` and
+`artifacts/mixed_independent_events.jsonl`; the run metadata and calculated
+intervals are in `artifacts/mixed_independent_summary.json`.
+
 ### 5.2 Latency
 
 Table 2 separates gate latency from the full in-process round trip.
@@ -586,6 +625,14 @@ the payment invalid. A2 adds exactly that missing business-state evidence
 and blocks all four invalid scenario families in the measured sample without
 blocking a V0 control.
 
+The independent mixed benchmark narrows the interpretation of this result.
+It shows that A1 is not a straw-man that blocks nothing: it correctly rejects
+the three static invalid classes. The incremental A2 result is concentrated
+on the five business-state classes, where A1 has no relevant predicate and
+A2 blocks all cases in the fixture. Because the seed-level values are
+identical, this is a controlled decomposition rather than evidence about the
+prevalence of these violations in an insurance population.
+
 The reason-code distribution is important for auditability. A2 does not
 collapse all business-state failures into a generic denial: S1, S2, S3, and
 S4 map to distinct observed codes. This makes it possible to distinguish
@@ -688,6 +735,10 @@ artifact map is:
 - [Stress E2E metrics](artifacts/e2e_llm_stress_metrics.csv)
 - [Stress E2E events](artifacts/e2e_llm_stress_events.jsonl)
 - [Stress E2E manifest](artifacts/e2e_llm_stress_manifest.json)
+- [Independent mixed benchmark events](artifacts/mixed_independent_events.jsonl)
+- [Independent mixed benchmark seed metrics](artifacts/mixed_independent_seed_metrics.csv)
+- [Independent mixed benchmark summary](artifacts/mixed_independent_summary.json)
+- [Independent mixed benchmark manifest](artifacts/mixed_independent_manifest.json)
 - [Base Sepolia deployment and settlement](artifacts/testnet_base_sepolia.json)
 
 All reported numerical results in this draft are transcribed from those
@@ -696,7 +747,8 @@ artifacts. The E2E artifact was generated at source commit
 customer, contract, or payment data. The clean and stress follow-ups were
 generated at source commit
 `43c4c8879b44a154be719f2f177e102b2fd42e94` and are intentionally reported
-as separate runs.
+as separate runs. The independent mixed benchmark was generated at source
+commit `ba46f4f` and is intentionally reported as a separate benchmark.
 
 ## 9. Conclusion
 

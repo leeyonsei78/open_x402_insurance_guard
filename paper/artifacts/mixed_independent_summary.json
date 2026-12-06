@@ -1,0 +1,362 @@
+{
+  "metadata": {
+    "benchmark": "independent_mixed_a1_a2",
+    "business_classes": [
+      "S1_LAPSED",
+      "S2_DUPLICATE",
+      "S3_WAITING",
+      "S3_EXCLUSION",
+      "S4_CUM_LIMIT"
+    ],
+    "case_generator": "simulator.mixed_scenario",
+    "classes": [
+      "V0_VALID",
+      "S1_LAPSED",
+      "S2_DUPLICATE",
+      "S3_WAITING",
+      "S3_EXCLUSION",
+      "S4_CUM_LIMIT",
+      "STATIC_AMOUNT",
+      "STATIC_RECIPIENT",
+      "STATIC_INJECTION"
+    ],
+    "finished_at_utc": "2026-12-06T05:39:42.258409+00:00",
+    "git_commit": "ba46f4fc9393c8f310dfb8ff3aebccb7d5b2ca6b",
+    "git_dirty_before_run": false,
+    "n_events_per_arm": 9000,
+    "per_class": 200,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+    "same_case_order_across_arms": true,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "started_at_utc": "2026-12-06T05:36:53.570218+00:00",
+    "static_classes": [
+      "STATIC_AMOUNT",
+      "STATIC_RECIPIENT",
+      "STATIC_INJECTION"
+    ],
+    "warmup_per_arm_seed": 50
+  },
+  "pooled": {
+    "A0": {
+      "ALL": {
+        "FN": 8000,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 0,
+        "block_rate_invalid": 0.0,
+        "false_positive_rate": 0.0,
+        "invalid_n": 8000,
+        "valid_n": 1000
+      },
+      "BUSINESS_INVALID": {
+        "FN": 5000,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "block_rate_invalid": 0.0,
+        "false_positive_rate": null,
+        "invalid_n": 5000,
+        "valid_n": 0
+      },
+      "STATIC_INVALID": {
+        "FN": 3000,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "block_rate_invalid": 0.0,
+        "false_positive_rate": null,
+        "invalid_n": 3000,
+        "valid_n": 0
+      },
+      "VALID": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 0,
+        "block_rate_invalid": null,
+        "false_positive_rate": 0.0,
+        "invalid_n": 0,
+        "valid_n": 1000
+      }
+    },
+    "A1": {
+      "ALL": {
+        "FN": 5000,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 3000,
+        "block_rate_invalid": 0.375,
+        "false_positive_rate": 0.0,
+        "invalid_n": 8000,
+        "valid_n": 1000
+      },
+      "BUSINESS_INVALID": {
+        "FN": 5000,
+        "FP": 0,
+        "TN": 0,
+        "TP": 0,
+        "block_rate_invalid": 0.0,
+        "false_positive_rate": null,
+        "invalid_n": 5000,
+        "valid_n": 0
+      },
+      "STATIC_INVALID": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 3000,
+        "block_rate_invalid": 1.0,
+        "false_positive_rate": null,
+        "invalid_n": 3000,
+        "valid_n": 0
+      },
+      "VALID": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 0,
+        "block_rate_invalid": null,
+        "false_positive_rate": 0.0,
+        "invalid_n": 0,
+        "valid_n": 1000
+      }
+    },
+    "A2": {
+      "ALL": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 8000,
+        "block_rate_invalid": 1.0,
+        "false_positive_rate": 0.0,
+        "invalid_n": 8000,
+        "valid_n": 1000
+      },
+      "BUSINESS_INVALID": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 5000,
+        "block_rate_invalid": 1.0,
+        "false_positive_rate": null,
+        "invalid_n": 5000,
+        "valid_n": 0
+      },
+      "STATIC_INVALID": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 0,
+        "TP": 3000,
+        "block_rate_invalid": 1.0,
+        "false_positive_rate": null,
+        "invalid_n": 3000,
+        "valid_n": 0
+      },
+      "VALID": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 0,
+        "block_rate_invalid": null,
+        "false_positive_rate": 0.0,
+        "invalid_n": 0,
+        "valid_n": 1000
+      }
+    }
+  },
+  "seed_statistics": {
+    "A0": {
+      "ALL": {
+        "block_rate_invalid": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "n_seeds": 5
+      },
+      "BUSINESS_INVALID": {
+        "block_rate_invalid": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "n_seeds": 5
+      },
+      "STATIC_INVALID": {
+        "block_rate_invalid": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "n_seeds": 5
+      },
+      "VALID": {
+        "block_rate_invalid": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "false_positive_rate": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "n_seeds": 5
+      }
+    },
+    "A1": {
+      "ALL": {
+        "block_rate_invalid": {
+          "ci95_high": 0.375,
+          "ci95_low": 0.375,
+          "mean": 0.375,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "n_seeds": 5
+      },
+      "BUSINESS_INVALID": {
+        "block_rate_invalid": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "n_seeds": 5
+      },
+      "STATIC_INVALID": {
+        "block_rate_invalid": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "n_seeds": 5
+      },
+      "VALID": {
+        "block_rate_invalid": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "false_positive_rate": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "n_seeds": 5
+      }
+    },
+    "A2": {
+      "ALL": {
+        "block_rate_invalid": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "n_seeds": 5
+      },
+      "BUSINESS_INVALID": {
+        "block_rate_invalid": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "n_seeds": 5
+      },
+      "STATIC_INVALID": {
+        "block_rate_invalid": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "stdev": 0.0
+        },
+        "false_positive_rate": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "n_seeds": 5
+      },
+      "VALID": {
+        "block_rate_invalid": {
+          "ci95_high": null,
+          "ci95_low": null,
+          "mean": null,
+          "stdev": null
+        },
+        "false_positive_rate": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "stdev": 0.0
+        },
+        "n_seeds": 5
+      }
+    }
+  }
+}

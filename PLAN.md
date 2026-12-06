@@ -368,6 +368,7 @@ x402 초소액 결제(0.01–10 센트)에서 ECDSA(65 B, 검증 ~3k gas)를 `ML
 - [ ] `python -m simulator.runner --arm A2 --scenario S1 --n 20 --seed 42` 1회 완주
 - [x] `ollama list`에서 `qwen2.5:14b` 확인 후 E2E 220건 실행
 - [x] `paper/artifacts/e2e_llm_metrics.csv`의 A1/A2 BR·FPR·지연을 원고에 반영
+- [x] 독립 혼합형 benchmark에서 정적 무효·업무상태 무효를 분리하고 seed-level 통계를 산출
 - [x] 중단 시 `--resume`으로 checkpoint부터 재개하고, `failures.jsonl`을 실험 로그에 보존
 - [ ] `results/raw/`에 `config.json`(commit hash 포함) 생성 확인
 - [ ] 표·그림이 `make_tables.py` 재실행으로 동일하게 재생성됨(마지막 자리까지)

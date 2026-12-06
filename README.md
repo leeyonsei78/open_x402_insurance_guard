@@ -120,6 +120,11 @@ python -m simulator.e2e_llm --model qwen2.5:14b `
 [`e2e_llm_stress_metrics.csv`](paper/artifacts/e2e_llm_stress_metrics.csv)에
 분리되어 있다. Base Sepolia 검증 결과는
 [`testnet_base_sepolia.json`](paper/artifacts/testnet_base_sepolia.json)에 기록한다.
+A1/A2 비교의 독립 검증 결과는
+[`mixed_independent_summary.json`](paper/artifacts/mixed_independent_summary.json),
+seed별 지표는
+[`mixed_independent_seed_metrics.csv`](paper/artifacts/mixed_independent_seed_metrics.csv)에
+기록한다.
 실제 실행 전에는 원고에 수치를 추가하지 않는다. Ollama가 실행 중이지 않으면
 `http://127.0.0.1:11434`를 확인하고, 호출 timeout 기본값은 1,800초(30분)다.
 더 긴 추론에는 `--timeout-s 3600`처럼 늘릴 수 있다. 네트워크 모델이나 외부

@@ -145,6 +145,35 @@ reason code도 시나리오별로 구분됐다. A2는 S1, S2, S3, S4에서 각�
 1,000회씩 기록했고, V0 1,000건은 `OK`였다. 반면 A1은 각 시나리오에서
 `OK`를 1,000회씩 기록했다.
 
+### 5.1a 독립 혼합형 benchmark
+
+주요 비교가 A1이 통과할 수밖에 없는 무효 사례만 만들어서 얻은 결과인지
+확인하기 위해 `simulator/mixed_scenario.py`의 별도 fixture를 실행했다.
+기존 S1--S4 생성기를 호출하지 않고, 정상 1종, 업무상태 무효 5종
+(S1 실효·해지·유예만료, S2 중복, S3 대기기간, S3 면책, S4 누적한도),
+정적 정책 무효 3종(금액 한도, 수취인 allowlist, 명시적 injection)을
+구성했다. 각 class는 seed 42--46에서 200건씩 생성했고, Arm 간에는
+동일한 randomized case order를 재사용했다. 각 Arm은 seed·Arm별 50건
+워밍업 후 9,000건(무효 8,000건, 정상 1,000건)을 측정했다.
+
+| Arm | 범위 | pooled 무효 BR | seed 평균 | seed SD | seed 간 95% CI | 정상 FPR |
+|---|---|---:|---:|---:|---:|---:|
+| A0 | 전체 무효 | 0% | 0% | 0% | 0--0% | 0% |
+| A1 | 전체 무효 | 37.5% | 37.5% | 0% | 37.5--37.5% | 0% |
+| A1 | 업무상태 무효 | 0% | 0% | 0% | 0--0% | — |
+| A1 | 정적 정책 무효 | 100% | 100% | 0% | 100--100% | — |
+| A2 | 전체 무효 | 100% | 100% | 0% | 100--100% | 0% |
+| A2 | 업무상태 무효 | 100% | 100% | 0% | 100--100% | — |
+| A2 | 정적 정책 무효 | 100% | 100% | 0% | 100--100% | — |
+
+seed 통계의 95% 구간은 5개 seed에 대한 양측 t 구간(`df=4`)이며,
+모집단의 무효 청구 발생률을 추정하는 구간이 아니다. 결과는 A1이 기존
+정적 방어를 유지하면서 업무상태 무효에는 취약하고, A2가 그 추가
+차단 기능을 제공한다는 분해를 보여준다. seed별 행은
+`artifacts/mixed_independent_seed_metrics.csv`, 전체 event는
+`artifacts/mixed_independent_events.jsonl`, 메타데이터와 구간 계산은
+`artifacts/mixed_independent_summary.json`에 있다.
+
 ### 5.2 지연
 
 | Arm | 게이트 p50 | 게이트 p95 | 게이트 표준편차 | 왕복 p50 | 왕복 p95 |
@@ -341,4 +370,8 @@ AP2 [4]의 연도는 문서에 게시일이 없어 비워 두었다. 투고 전�
 - [e2e_llm_stress_metrics.csv](artifacts/e2e_llm_stress_metrics.csv)
 - [e2e_llm_stress_events.jsonl](artifacts/e2e_llm_stress_events.jsonl)
 - [e2e_llm_stress_manifest.json](artifacts/e2e_llm_stress_manifest.json)
+- [mixed_independent_events.jsonl](artifacts/mixed_independent_events.jsonl)
+- [mixed_independent_seed_metrics.csv](artifacts/mixed_independent_seed_metrics.csv)
+- [mixed_independent_summary.json](artifacts/mixed_independent_summary.json)
+- [mixed_independent_manifest.json](artifacts/mixed_independent_manifest.json)
 - [testnet_base_sepolia.json](artifacts/testnet_base_sepolia.json)
