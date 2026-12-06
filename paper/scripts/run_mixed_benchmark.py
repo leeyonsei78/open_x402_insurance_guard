@@ -54,7 +54,15 @@ def _git_commit() -> str:
 def _git_dirty() -> bool:
     try:
         result = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=all"],
+            [
+                "git",
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+                "--",
+                ".",
+                ":(exclude)paper/artifacts",
+            ],
             check=True,
             capture_output=True,
             text=True,
@@ -275,6 +283,8 @@ def main() -> int:
     if tuple(args.seeds) != DEFAULT_SEEDS:
         raise ValueError("the reported benchmark uses seeds 42 43 44 45 46")
 
+    started_at = datetime.now(timezone.utc)
+    dirty_before_run = _git_dirty()
     events: list[dict[str, Any]] = []
     for arm in ARMS:
         for seed in args.seeds:
@@ -304,7 +314,7 @@ def main() -> int:
     metadata = {
         "benchmark": "independent_mixed_a1_a2",
         "git_commit": commit,
-        "git_dirty_before_run": _git_dirty(),
+        "git_dirty_before_run": dirty_before_run,
         "seeds": list(args.seeds),
         "per_class": args.per_class,
         "classes": list(MIXED_CLASSES),
@@ -316,7 +326,8 @@ def main() -> int:
         "case_generator": "simulator.mixed_scenario",
         "python": sys.version,
         "platform": platform.platform(),
-        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+        "started_at_utc": started_at.isoformat(),
+        "finished_at_utc": datetime.now(timezone.utc).isoformat(),
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     events_path = args.output_dir / "mixed_independent_events.jsonl"
