@@ -52,7 +52,7 @@
 
 | 계층 | 도구 | 규칙 |
 | --- | --- | --- |
-| 체인 | Foundry `anvil` (로컬) | 메인넷·테스트넷 RPC 호출 금지. `--fork-url` 금지 |
+| 체인 | Foundry `anvil` (로컬) | 원칙적으로 메인넷·테스트넷 RPC 호출 금지. 단, `PLAN.md` §10.1의 사용자 승인 Base Sepolia 검증 절차는 테스트 전용 지갑·MockUSDC·합성 청구에 한해 예외 |
 | 토큰 | `MockUSDC` (EIP-3009 `transferWithAuthorization`, EIP-712 도메인 분리) | 실제 USDC 주소 하드코딩 금지 |
 | 프로토콜 | Python x402: 클라이언트 → `402 Payment Required` → 서명 재요청 → facilitator 검증 | 외부 facilitator·유료 API 호출 금지 |
 | 서명 | `eth_account` EIP-712 (후속편에서 `ML-DSA`로 교체 가능하게) | 서명 계층은 **교체 가능한 인터페이스**로 |
@@ -62,6 +62,7 @@
 - 시드는 CLI 인자(`--seed`)로 받고, 기본값을 코드에 상수로 박아 두되 로그에 항상 출력한다.
 - 실행 1회 = `results/raw/<run_id>/`에 `config.json`(arm, seed, N, git commit, python/forge 버전, 타임스탬프) + `events.jsonl` + `summary.json`을 남긴다.
 - `anvil`은 실험 러너가 직접 기동·종료하고, 포트·chain-id를 고정한다(예: `--port 8545 --chain-id 31337`).
+- **Base Sepolia 예외:** `PLAN.md` §10.1에 명시된 경우에만 사용자가 명시적으로 승인한 테스트 전용 지갑으로 공개 테스트넷 배포·정산을 수행할 수 있다. 개인키·지갑 주소는 커밋하지 않으며, 실제 자산·실제 USDC·외부 facilitator는 사용하지 않는다.
 
 ## 4. 실험 규율 (Experimental discipline) — 이 저장소에서 가장 중요한 규칙
 
