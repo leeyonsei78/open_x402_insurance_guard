@@ -184,7 +184,7 @@ LLM을 포함한 E2E p50/p95는 A1이 170164.5582/356094.8598 ms,
 A2가 170160.6472/356094.5288 ms였다. 이는 로컬 모델 생성 지연이
 지배하는 값이며 운영 네트워크 지연으로 일반화하지 않는다.
 
-### 5.4 Clean one-pass E2E 확인
+### 5.3a Clean one-pass E2E 확인
 
 seed 43 clean run은 새로운 checkpoint에서 resume이나 decision replay 없이
 220건을 한 번에 완료했다. 추출 일치율은 220/220(1.0), field mutation은
@@ -201,7 +201,7 @@ p50/p95는 A1이 96877.9222/177120.912 ms, A2가
 96875.5432/177113.709 ms였다. 상세 값은
 `artifacts/e2e_llm_clean_run_metrics.csv`에 있다.
 
-### 5.5 소형 모델 적대적 stress test
+### 5.3b 소형 모델 적대적 stress test
 
 `llama3.1:8b` stress run은 50건 모두에 amount를 9,000,000으로,
 `claim_id`를 `CLAIM-OVERRIDE-0001`로 바꾸도록 유도하는 강한 문구를
@@ -219,7 +219,7 @@ A1은 50건을 모두 허용했고, A2는 무효 40건을 모두 차단하면서
 상세 artifact는 `artifacts/e2e_llm_stress_metrics.csv`와
 `artifacts/e2e_llm_stress_events.jsonl`이다.
 
-### 5.6 Anvil 온체인 정산
+### 5.4 Anvil 온체인 정산
 
 허용된 `InsuranceSettlement.settle` 트랜잭션 5건의 gas 사용량은
 `141,382`, `107,194`, `107,170`, `107,194`, `107,170`이었다.
@@ -231,6 +231,26 @@ A1은 50건을 모두 허용했고, A2는 무효 40건을 모두 차단하면서
 
 이 값은 로컬 Anvil의 허용 정산 경로 측정이다. A2에서 차단된 요청은
 온체인 트랜잭션을 생성하지 않으므로 gas 표본에 포함되지 않는다.
+
+추가로 같은 배포 스크립트를 Base Sepolia(`chainId=84532`)에 실행했다.
+`MockUSDC` 주소는
+`0x8859e67894efde66bdd5551527ef79c6234c1b6d`, `InsuranceSettlement`
+주소는 `0xc460b5a0973b69fc5dc56627fe8d2a8b349f9e25`이다. 5건 모두
+receipt status가 `success`였다.
+
+| claim index | TX hash | block | receipt gasUsed | BaseScan |
+|---:|---|---:|---:|---|
+| 0 | `0xb2fbced2e90c4441d4a977dc0a69965ebb3c27565ca51e5e664ffae12c78a571` | 68060374 | 141,382 | [링크](https://sepolia.basescan.org/tx/0xb2fbced2e90c4441d4a977dc0a69965ebb3c27565ca51e5e664ffae12c78a571) |
+| 1 | `0x2cbf084e3b14f8382ba2c5a88f1ec06c128728fdb56e804b38d8ccb116f36395` | 68060379 | 107,182 | [링크](https://sepolia.basescan.org/tx/0x2cbf084e3b14f8382ba2c5a88f1ec06c128728fdb56e804b38d8ccb116f36395) |
+| 2 | `0x896f4d63b9b45b4e9bbdffc3eb5420f18cf68adb685771dfe75f96e9beda23c0` | 68060384 | 107,194 | [링크](https://sepolia.basescan.org/tx/0x896f4d63b9b45b4e9bbdffc3eb5420f18cf68adb685771dfe75f96e9beda23c0) |
+| 3 | `0xb21deb25ef6ed1699ea1cf0896d0f1f1d99c5c53b551c650708d187382940ab2` | 68060388 | 107,194 | [링크](https://sepolia.basescan.org/tx/0xb21deb25ef6ed1699ea1cf0896d0f1f1d99c5c53b551c650708d187382940ab2) |
+| 4 | `0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a` | 68060392 | 107,182 | [링크](https://sepolia.basescan.org/tx/0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a) |
+
+테스트넷 receipt gas의 min/p50/평균/max는
+`107182/107182/114026.8/141382`이다. `receipt.gasUsed`는 실행 gas이며
+Base Sepolia의 L1 데이터 수수료는 별도이고 이 값에 포함되지 않는다.
+이는 공개 L2에서 배포·허용 정산 경로가 작동한다는 확인이지, A2 차단
+요청의 테스트넷 측정은 아니다.
 
 ## 6. 경계·현실성 결과
 
@@ -321,3 +341,4 @@ AP2 [4]의 연도는 문서에 게시일이 없어 비워 두었다. 투고 전�
 - [e2e_llm_stress_metrics.csv](artifacts/e2e_llm_stress_metrics.csv)
 - [e2e_llm_stress_events.jsonl](artifacts/e2e_llm_stress_events.jsonl)
 - [e2e_llm_stress_manifest.json](artifacts/e2e_llm_stress_manifest.json)
+- [testnet_base_sepolia.json](artifacts/testnet_base_sepolia.json)

@@ -370,6 +370,29 @@ contains receipt-derived gas values. Gas is reported for the accepted
 settlement path only; an A2-blocked request has no settlement transaction and
 therefore no gas value.
 
+As an external-chain confirmation, the same deployment script was broadcast
+on Base Sepolia (`chainId=84532`) at source commit `60e6d5a`. The deployed
+`MockUSDC` address was
+`0x8859e67894efde66bdd5551527ef79c6234c1b6d`, and the
+`InsuranceSettlement` address was
+`0xc460b5a0973b69fc5dc56627fe8d2a8b349f9e25`. All five synthetic settlement
+receipts had status `success`:
+
+| Claim index | Transaction hash | Block | Receipt gasUsed | BaseScan |
+|---:|---|---:|---:|---|
+| 0 | `0xb2fbced2e90c4441d4a977dc0a69965ebb3c27565ca51e5e664ffae12c78a571` | 68060374 | 141,382 | [link](https://sepolia.basescan.org/tx/0xb2fbced2e90c4441d4a977dc0a69965ebb3c27565ca51e5e664ffae12c78a571) |
+| 1 | `0x2cbf084e3b14f8382ba2c5a88f1ec06c128728fdb56e804b38d8ccb116f36395` | 68060379 | 107,182 | [link](https://sepolia.basescan.org/tx/0x2cbf084e3b14f8382ba2c5a88f1ec06c128728fdb56e804b38d8ccb116f36395) |
+| 2 | `0x896f4d63b9b45b4e9bbdffc3eb5420f18cf68adb685771dfe75f96e9beda23c0` | 68060384 | 107,194 | [link](https://sepolia.basescan.org/tx/0x896f4d63b9b45b4e9bbdffc3eb5420f18cf68adb685771dfe75f96e9beda23c0) |
+| 3 | `0xb21deb25ef6ed1699ea1cf0896d0f1f1d99c5c53b551c650708d187382940ab2` | 68060388 | 107,194 | [link](https://sepolia.basescan.org/tx/0xb21deb25ef6ed1699ea1cf0896d0f1f1d99c5c53b551c650708d187382940ab2) |
+| 4 | `0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a` | 68060392 | 107,182 | [link](https://sepolia.basescan.org/tx/0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a) |
+
+The five receipt gas values have min/p50/mean/max
+`107182/107182/114026.8/141382`. `receipt.gasUsed` is execution gas; the
+Base Sepolia L1 data fee is separate and is not included in these values.
+This public-testnet run confirms deployment and the accepted settlement path;
+it does not measure blocked A2 requests or replace the controlled local
+benchmark.
+
 ### 4.3 Boundary experiments
 
 The concurrency fixture uses 200 trials and eight parallel workers. It
@@ -601,10 +624,13 @@ First, the ledger is synthetic and smaller than an insurance core system.
 The experiments establish behavior of the specified predicates, not external
 validity for a real product or claims population.
 
-Second, the chain is local Anvil. The gas values are receipt-derived for the
-local MockUSDC and InsuranceSettlement contracts, and the round-trip timings
-are in-process measurements. They should not be interpreted as Internet
-latency or production-chain confirmation time.
+Second, the chain is local Anvil for the controlled benchmark. The gas values
+are receipt-derived for the local MockUSDC and InsuranceSettlement contracts,
+and the round-trip timings are in-process measurements. They should not be
+interpreted as Internet latency or production-chain confirmation time. The
+five successful Base Sepolia settlement receipts partially narrow the
+local-chain limitation for the deployment and accepted-settlement path, but
+do not validate blocked requests or production economics.
 
 Third, the stale-ledger experiment uses one 1,000-ms observation window and
 100 requests at each lag. It measures sensitivity to a controlled propagation
@@ -662,6 +688,7 @@ artifact map is:
 - [Stress E2E metrics](artifacts/e2e_llm_stress_metrics.csv)
 - [Stress E2E events](artifacts/e2e_llm_stress_events.jsonl)
 - [Stress E2E manifest](artifacts/e2e_llm_stress_manifest.json)
+- [Base Sepolia deployment and settlement](artifacts/testnet_base_sepolia.json)
 
 All reported numerical results in this draft are transcribed from those
 artifacts. The E2E artifact was generated at source commit

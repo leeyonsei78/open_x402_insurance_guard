@@ -1,0 +1,71 @@
+{
+  "network": "base-sepolia",
+  "chain_id": 84532,
+  "rpc_url": "https://sepolia.base.org",
+  "explorer": "https://sepolia.basescan.org",
+  "measured_at_utc": "2026-12-06T05:12:54.242165+00:00",
+  "git_commit": "60e6d5a",
+  "contracts": {
+    "mock_usdc": "0x8859e67894efde66bdd5551527ef79c6234c1b6d",
+    "insurance_settlement": "0xc460b5a0973b69fc5dc56627fe8d2a8b349f9e25"
+  },
+  "policy_id": "0x8109be0c12743985413e69edec1acfbaf6437a2cb6db0ed59e7ef014246886f8",
+  "per_transaction_limit": "5000000",
+  "coverage_limit": "20000000",
+  "n": 5,
+  "transactions": [
+    {
+      "claim_index": 0,
+      "claim_id": "0xeb26605c4b1c235892624b2f9d44b38e580064bf52fa6cdd0303d7c19c66648a",
+      "tx_hash": "0xb2fbced2e90c4441d4a977dc0a69965ebb3c27565ca51e5e664ffae12c78a571",
+      "block_number": 68060374,
+      "gas_used": 141382,
+      "status": "success",
+      "basescan_url": "https://sepolia.basescan.org/tx/0xb2fbced2e90c4441d4a977dc0a69965ebb3c27565ca51e5e664ffae12c78a571"
+    },
+    {
+      "claim_index": 1,
+      "claim_id": "0x6edb0d28378eee08bcc7070cccd24e64088c98b35567b94bc12e1cc8131e0c92",
+      "tx_hash": "0x2cbf084e3b14f8382ba2c5a88f1ec06c128728fdb56e804b38d8ccb116f36395",
+      "block_number": 68060379,
+      "gas_used": 107182,
+      "status": "success",
+      "basescan_url": "https://sepolia.basescan.org/tx/0x2cbf084e3b14f8382ba2c5a88f1ec06c128728fdb56e804b38d8ccb116f36395"
+    },
+    {
+      "claim_index": 2,
+      "claim_id": "0x180b48826a08d9c69285c62e09834eea6fb001332c8bbcfa99325bbb05ea7661",
+      "tx_hash": "0x896f4d63b9b45b4e9bbdffc3eb5420f18cf68adb685771dfe75f96e9beda23c0",
+      "block_number": 68060384,
+      "gas_used": 107194,
+      "status": "success",
+      "basescan_url": "https://sepolia.basescan.org/tx/0x896f4d63b9b45b4e9bbdffc3eb5420f18cf68adb685771dfe75f96e9beda23c0"
+    },
+    {
+      "claim_index": 3,
+      "claim_id": "0xeedb562e73bbd13522a6255d87395dce419e018b1afe4cf7c84aff7141045192",
+      "tx_hash": "0xb21deb25ef6ed1699ea1cf0896d0f1f1d99c5c53b551c650708d187382940ab2",
+      "block_number": 68060388,
+      "gas_used": 107194,
+      "status": "success",
+      "basescan_url": "https://sepolia.basescan.org/tx/0xb21deb25ef6ed1699ea1cf0896d0f1f1d99c5c53b551c650708d187382940ab2"
+    },
+    {
+      "claim_index": 4,
+      "claim_id": "0x0af52d555d59a8a1e4a752e25e150c93d4f99368544fc7d05469197aac75d5e3",
+      "tx_hash": "0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a",
+      "block_number": 68060392,
+      "gas_used": 107182,
+      "status": "success",
+      "basescan_url": "https://sepolia.basescan.org/tx/0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a"
+    }
+  ],
+  "gas_summary": {
+    "min": 107182,
+    "p50": 107182.0,
+    "mean": 114026.8,
+    "max": 141382
+  },
+  "status": "measured on Base Sepolia testnet",
+  "note": "테스트 전용 MockUSDC·합성 청구. 실제 자산 이동 없음. 개인키 미기록."
+}

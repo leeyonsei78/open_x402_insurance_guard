@@ -377,11 +377,11 @@ x402 초소액 결제(0.01–10 센트)에서 ECDSA(65 B, 검증 ~3k gas)를 `ML
 - [ ] 저자·소속·ORCID·CRediT·funding·competing interests 기입
 - [ ] 실데이터·개인정보 미사용 확인(윤리·IRB 불필요 사유 명시)
 - [ ] 저장소 공개 여부 결정(private → public 전환 시점)
-- [ ] Base Sepolia 공개 테스트넷 배포 + A2 통과 정산 5건 실측 → `paper/artifacts/testnet_base_sepolia.json` 커밋 (§10.1)
+- [x] Base Sepolia 공개 테스트넷 배포 + A2 통과 정산 5건 실측 → `paper/artifacts/testnet_base_sepolia.json` 커밋 (§10.1)
 
 ### 10.1 Base Sepolia 공개 테스트넷 검증 및 재현 절차
 
-로컬 `anvil`(chainId 31337) 측정은 `paper/artifacts/onchain_gas.json`에 있다. 투고용으로 "로컬 EVM을 넘어 **공개 L2 테스트넷에서도 같은 배포·정산 경로가 동작한다**"는 증거를 추가하기 위한 절차를 아래에 고정한다. 이 절차는 사용자가 명시적으로 승인한 테스트 전용 예외이며, 실제 자산·실제 USDC·외부 facilitator는 사용하지 않는다. 실측값은 아직 없으며, 실행 후 §10.1 끝의 상태 줄과 산출물을 함께 갱신한다.
+로컬 `anvil`(chainId 31337) 측정은 `paper/artifacts/onchain_gas.json`에 있다. 투고용으로 "로컬 EVM을 넘어 **공개 L2 테스트넷에서도 같은 배포·정산 경로가 동작한다**"는 증거를 추가하기 위한 절차를 아래에 고정한다. 이 절차는 사용자가 명시적으로 승인한 테스트 전용 예외이며, 실제 자산·실제 USDC·외부 facilitator는 사용하지 않는다. 실측값은 `paper/artifacts/testnet_base_sepolia.json`에 기록한다.
 
 **대상 네트워크**
 
@@ -415,8 +415,8 @@ PowerShell에서는 환경 변수 주입만 바꾼다.
 
 ```powershell
 cd contracts
-$env:ANVIL_PRIVATE_KEY = ((Get-Content ../.env | Select-String '^TESTNET_PRIVATE_KEY=') -split '=',2)[1]
-$env:ETH_RPC_URL = ((Get-Content ../.env | Select-String '^BASE_SEPOLIA_RPC_URL=') -split '=',2)[1]
+$env:ANVIL_PRIVATE_KEY = (((Get-Content ../.env | Select-String '^TESTNET_PRIVATE_KEY=') -split '=',2)[1]).Trim()
+$env:ETH_RPC_URL = (((Get-Content ../.env | Select-String '^BASE_SEPOLIA_RPC_URL=') -split '=',2)[1]).Trim()
 forge script script/AnvilSettlement.s.sol:AnvilSettlementScript --rpc-url $env:ETH_RPC_URL --broadcast --slow -vv
 ```
 
@@ -466,7 +466,7 @@ forge script script/AnvilSettlement.s.sol:AnvilSettlementScript --rpc-url $env:E
 - `paper/draft_en.md`의 온체인 검증 절에 로컬 anvil(`chainId 31337`) 결과 다음으로 테스트넷 5건의 TX 해시와 BaseScan 링크를 인용한다.
 - `paper/summary_ko.md`에도 같은 사실을 한 단락 추가한다.
 
-**현재 상태 (2026-12-06):** 절차와 설정 템플릿(`.env.example`)만 저장소에 반영됐고 테스트넷 실측 산출물은 아직 없다. 실행 후 `paper/artifacts/testnet_base_sepolia.json`을 커밋하면서 이 줄을 "실측 완료"로 갱신한다.
+**현재 상태 (2026-12-06):** 실측 완료. 실행 commit `60e6d5a`, `MockUSDC` `0x8859e67894efde66bdd5551527ef79c6234c1b6d`, `InsuranceSettlement` `0xc460b5a0973b69fc5dc56627fe8d2a8b349f9e25`, settle 5건 모두 receipt status `success`이며 TX hash와 BaseScan 링크는 `paper/artifacts/testnet_base_sepolia.json`에 기록했다. receipt gasUsed 요약은 min/p50/mean/max `107182/107182/114026.8/141382`이다.
 
 ---
 
