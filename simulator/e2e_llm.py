@@ -1059,8 +1059,8 @@ def run_experiment(
         "platform": platform.platform(),
         "ollama": _git(["ollama", "--version"], "not-installed"),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "metrics_file": "e2e_llm_metrics.csv",
-        "events_file": "e2e_llm_events.jsonl",
+        "metrics_file": f"{artifact_prefix}_metrics.csv",
+        "events_file": f"{artifact_prefix}_events.jsonl",
     }
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)

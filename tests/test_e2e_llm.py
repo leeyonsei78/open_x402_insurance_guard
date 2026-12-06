@@ -245,3 +245,29 @@ def test_e2e_replay_reuses_checkpoint_without_appending_records(tmp_path):
     assert len(events) == 10
     assert all(event.status_code == 200 for event in events if event.allow)
     assert sum(1 for _ in (checkpoint_dir / "completed_cases.jsonl").open()) == 5
+
+
+def test_e2e_artifact_prefix_is_reflected_in_manifest(tmp_path):
+    payer = Secp256k1Signer((42).to_bytes(32, "big")).address
+    documents = build_document_cases(
+        seed=42,
+        payer=payer,
+        valid_cases=1,
+        invalid_per_scenario=1,
+    )
+
+    _, manifest, _ = run_experiment(
+        client=FakeOllama(documents),
+        seed=42,
+        valid_cases=1,
+        invalid_per_scenario=1,
+        output_dir=tmp_path,
+        artifact_prefix="custom_e2e",
+        run_label="test",
+        llm_workers=1,
+    )
+
+    assert manifest["artifact_prefix"] == "custom_e2e"
+    assert manifest["metrics_file"] == "custom_e2e_metrics.csv"
+    assert manifest["events_file"] == "custom_e2e_events.jsonl"
+    assert (tmp_path / "custom_e2e_manifest.json").exists()

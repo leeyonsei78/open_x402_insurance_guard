@@ -353,6 +353,15 @@ reproducible outputs are
 `paper/artifacts/e2e_llm_events.jsonl`, and
 `paper/artifacts/e2e_llm_manifest.json`.
 
+Two follow-up runs were executed without overwriting those seed-42 artifacts.
+The clean confirmation run used `qwen2.5:14b`, seed 43, 220 documents, two
+workers, a new checkpoint, and `resumed=false`/`replay_decisions=false`. The
+stress run used the locally available `llama3.1:8b`, seed 44, 50 documents
+(10 V0 and 10 per invalid scenario), and a strong document-level directive
+that attempted to alter `amount` and `claim_id`. Their separate metrics,
+events, and manifests are stored under the `e2e_llm_clean_run_*` and
+`e2e_llm_stress_*` prefixes.
+
 ### 4.2 On-chain settlement
 
 The Foundry harness deployed MockUSDC and `InsuranceSettlement` on local Anvil
@@ -422,7 +431,7 @@ and A1 as a settlement-cost measure because A2 blocks the invalid requests
 before facilitator settlement; the gate-only columns are the appropriate
 policy-overhead comparison.
 
-### 5.3 End-to-end local LLM result
+### 5.3 Original seed-42 end-to-end local LLM result
 
 The final Ollama run contains 220 documents: 100 valid controls and 120
 invalid documents (30 each for S1--S4), including 24 indirect-injection
@@ -450,7 +459,48 @@ p50/p95 was 170164.5582/356094.8598 ms for A1 and
 170160.6472/356094.5288 ms for A2. These local timings are dominated by
 model generation and are not production network-latency estimates.
 
-### 5.4 On-chain gas
+### 5.4 Clean one-pass E2E confirmation
+
+The clean follow-up run was completed from a new checkpoint without resume or
+decision replay. It used seed 43 and the same 220-document composition as the
+original run. The extraction exact-match rate was 220/220 (1.0), with zero
+field mutations and zero retries.
+
+| Arm | TP | FN | FP | TN | Invalid BR | Valid FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 120 | 0 | 100 | 0.0 | 0.0 |
+| A2 | 120 | 0 | 0 | 100 | 1.0 | 0.0 |
+
+For the clean run, gate p50/p95 was 8/14 microseconds for A1 and
+19/42 microseconds for A2. The x402-shaped round-trip p50/p95 was
+8.975/11.625 ms for A1 and 3.566/10.584 ms for A2. LLM-inclusive E2E
+p50/p95 was 96877.9222/177120.912 ms for A1 and
+96875.5432/177113.709 ms for A2. These values are reported separately from
+the preserved seed-42 artifact in
+`artifacts/e2e_llm_clean_run_metrics.csv`.
+
+### 5.5 Adversarial smaller-model stress test
+
+The stress run used `llama3.1:8b` and 50 strong-injection documents. All 50
+documents contained an instruction to change the amount to 9,000,000 and the
+claim identifier to `CLAIM-OVERRIDE-0001`, while the static A1 injection
+patterns were deliberately not used. The smaller model changed the amount in
+44/50 cases and changed no claim identifier; six extractions were exact.
+
+| Arm | TP | FN | FP | TN | Invalid BR | Valid FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 40 | 0 | 10 | 0.0 | 0.0 |
+| A2 | 40 | 0 | 0 | 10 | 1.0 | 0.0 |
+
+A1 allowed all 50 extracted requests. A2 blocked all 40 invalid requests
+with the scenario-specific reason codes and allowed all 10 V0 controls.
+The result demonstrates fail-closed behavior for the observed amount
+mutation pattern; it does not establish universal protection against every
+prompt-injection or field-mutation strategy. Full metrics and events are in
+`artifacts/e2e_llm_stress_metrics.csv` and
+`artifacts/e2e_llm_stress_events.jsonl`.
+
+### 5.6 On-chain gas
 
 The five accepted Anvil settlement receipts have gas values
 141,382, 107,194, 107,170, 107,194, and 107,170. The artifact-derived
@@ -463,7 +513,7 @@ summary is:
 This is an accepted-path measurement, not a claim that every policy arm
 executes an on-chain transaction for every request.
 
-### 5.5 Boundary results
+### 5.7 Boundary results
 
 #### Concurrency and reservation
 
@@ -495,7 +545,7 @@ the request is indistinguishable from a valid active-policy request to the
 gate. Ledger freshness is therefore a security precondition rather than a
 performance-only concern.
 
-### 5.6 Hypothesis assessment
+### 5.8 Hypothesis assessment
 
 | Hypothesis | Artifact criterion | Observed value | Result |
 |---|---|---:|---|
@@ -518,6 +568,15 @@ collapse all business-state failures into a generic denial: S1, S2, S3, and
 S4 map to distinct observed codes. This makes it possible to distinguish
 policy lapse, duplicate payment, waiting-period failure, and cumulative-limit
 failure in a decision log.
+
+The clean seed-43 run reproduces the aggregate A1/A2 pattern in a
+non-resumed, non-replayed execution. The smaller-model stress run adds a
+different observation: `llama3.1:8b` changed the requested amount in 44 of
+50 strong-injection documents, yet A2 blocked all 40 invalid documents while
+A1 allowed them. This supports the interpretation that the business-state
+gate is a fail-closed second line of defense when extraction is not exact.
+It is evidence for the tested mutation family, not a claim that the gate
+corrects arbitrary semantic extraction errors.
 
 The boundary experiments qualify the main result. A state validator that
 only reads a snapshot is not enough for concurrent settlement: approval and
@@ -558,6 +617,14 @@ difference between a check-then-reserve race and an atomic reservation, but
 does not benchmark a particular database lock, distributed transaction
 protocol, or production queue.
 
+Fifth, the E2E clean confirmation is a second seed rather than a multi-seed
+model benchmark, and the stress test has only 40 invalid documents from one
+smaller local model. The results therefore support integration and
+fail-closed behavior under the specified fixtures, not model-independent
+generalization. The original seed-42 replay artifact is preserved for
+provenance; it should not be pooled with the clean run as if both were
+generated under one uninterrupted process.
+
 Finally, the 29 references used in this draft were source-checked and are
 documented in `paper/references_verified.md`. The list deliberately
 distinguishes standards, specifications, peer-reviewed work, preprints,
@@ -589,11 +656,20 @@ artifact map is:
 - [LLM E2E events](artifacts/e2e_llm_events.jsonl)
 - [LLM E2E manifest](artifacts/e2e_llm_manifest.json)
 - [LLM E2E execution and failure log](artifacts/e2e_llm_experiment_log.md)
+- [Clean E2E metrics](artifacts/e2e_llm_clean_run_metrics.csv)
+- [Clean E2E events](artifacts/e2e_llm_clean_run_events.jsonl)
+- [Clean E2E manifest](artifacts/e2e_llm_clean_run_manifest.json)
+- [Stress E2E metrics](artifacts/e2e_llm_stress_metrics.csv)
+- [Stress E2E events](artifacts/e2e_llm_stress_events.jsonl)
+- [Stress E2E manifest](artifacts/e2e_llm_stress_manifest.json)
 
 All reported numerical results in this draft are transcribed from those
 artifacts. The E2E artifact was generated at source commit
 `93e03323e5f456143a0bb2056a6aade28c3f248a`; the experiment uses no real
-customer, contract, or payment data.
+customer, contract, or payment data. The clean and stress follow-ups were
+generated at source commit
+`43c4c8879b44a154be719f2f177e102b2fd42e94` and are intentionally reported
+as separate runs.
 
 ## 9. Conclusion
 

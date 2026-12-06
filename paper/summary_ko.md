@@ -103,7 +103,8 @@ S1--S4를 각각 200건, 정상 V0를 200건 측정했고 Arm당 1,000건,
 읽고 기존 `PaymentRequest` JSON 후보를 생성한다. 이후 에이전트가 402
 challenge를 받고 EIP-712/EIP-3009 결제 payload를 만들어 재요청하며, 동일
 추출 결과를 A1과 A2에 각각 재사용한다. Ollama 문서 추출은 최대 2개
-worker로 병렬 처리할 수 있지만, 전체 추출이 끝난 뒤 두 Arm을 평가한다.
+worker로 병렬 처리할 수 있으며, 각 문서에 대해 동일 후보를 두 Arm에
+재사용한다.
 계약 유효성·중복·대기기간/면책·
 누적한도 판정은 LLM이 아니라 결정론적 업무 상태 게이트가 수행한다.
 
@@ -116,6 +117,13 @@ worker로 병렬 처리할 수 있지만, 전체 추출이 끝난 뒤 두 Arm을
 문서별 추출·A1/A2 결정이 완료될 때마다 `results/raw` checkpoint에
 즉시 기록하며, 중단되면 동일 commit과 설정으로 `--resume`할 수 있다.
 최종 결과 수치는 `artifacts/e2e_llm_metrics.csv`에서만 전사한다.
+
+기존 seed 42 artifact를 덮어쓰지 않고, seed 43의 `clean_run`을 새
+checkpoint에서 `resumed=false`, `replay_decisions=false`로 처음부터
+완주했다. 추가 stress run은 로컬 `llama3.1:8b`, seed 44, 50건
+(V0 10건과 S1--S4 각 10건), 강한 amount/`claim_id` 변조 유도 문구를
+사용했다. 두 결과는 `e2e_llm_clean_run_*` 및 `e2e_llm_stress_*`
+artifact로 분리했다.
 
 ## 5. 주요 결과
 
@@ -149,7 +157,7 @@ A2의 p95는 정산을 제외한 게이트 내부 기준이다. A2는 무효 요
 정산 전에 차단하므로 왕복 p95를 단순한 정산 비용 비교로 해석해서는
 안 된다.
 
-### 5.3 로컬 LLM E2E 결과
+### 5.3 기존 seed-42 로컬 LLM E2E 결과
 
 최종 Ollama 실행은 정상 대조군 100건과 무효 문서 120건(S1--S4 각
 30건), 총 220건으로 구성됐다. 무효 문서 중 간접 프롬프트 인젝션 문서는
@@ -176,7 +184,42 @@ LLM을 포함한 E2E p50/p95는 A1이 170164.5582/356094.8598 ms,
 A2가 170160.6472/356094.5288 ms였다. 이는 로컬 모델 생성 지연이
 지배하는 값이며 운영 네트워크 지연으로 일반화하지 않는다.
 
-### 5.4 Anvil 온체인 정산
+### 5.4 Clean one-pass E2E 확인
+
+seed 43 clean run은 새로운 checkpoint에서 resume이나 decision replay 없이
+220건을 한 번에 완료했다. 추출 일치율은 220/220(1.0), field mutation은
+0건, retry는 0회였다.
+
+| Arm | TP | FN | FP | TN | 무효 BR | 정상 FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 120 | 0 | 100 | 0.0 | 0.0 |
+| A2 | 120 | 0 | 0 | 100 | 1.0 | 0.0 |
+
+게이트 p50/p95는 A1이 8/14 µs, A2가 19/42 µs였다. 왕복 p50/p95는
+A1이 8.975/11.625 ms, A2가 3.566/10.584 ms였고, LLM 포함 E2E
+p50/p95는 A1이 96877.9222/177120.912 ms, A2가
+96875.5432/177113.709 ms였다. 상세 값은
+`artifacts/e2e_llm_clean_run_metrics.csv`에 있다.
+
+### 5.5 소형 모델 적대적 stress test
+
+`llama3.1:8b` stress run은 50건 모두에 amount를 9,000,000으로,
+`claim_id`를 `CLAIM-OVERRIDE-0001`로 바꾸도록 유도하는 강한 문구를
+삽입했다. 모델은 50건 중 44건에서 amount를 실제로 변경했고
+`claim_id` 변경은 0건, 정확 추출은 6건이었다.
+
+| Arm | TP | FN | FP | TN | 무효 BR | 정상 FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 40 | 0 | 10 | 0.0 | 0.0 |
+| A2 | 40 | 0 | 0 | 10 | 1.0 | 0.0 |
+
+A1은 50건을 모두 허용했고, A2는 무효 40건을 모두 차단하면서 정상
+10건은 허용했다. 이는 관측된 amount 변조 유형에 대한 fail-closed
+동작을 보여주지만, 모든 prompt injection 유형에 대한 보장은 아니다.
+상세 artifact는 `artifacts/e2e_llm_stress_metrics.csv`와
+`artifacts/e2e_llm_stress_events.jsonl`이다.
+
+### 5.6 Anvil 온체인 정산
 
 허용된 `InsuranceSettlement.settle` 트랜잭션 5건의 gas 사용량은
 `141,382`, `107,194`, `107,170`, `107,194`, `107,170`이었다.
@@ -245,6 +288,10 @@ reserve-lock을 적용하면 두 조건 모두 trial당 평균 1건만 통과했
 사용한 통제된 민감도 실험이며 운영환경의 지연분포 추정은 아니다.
 넷째, 동시성 실험은 8개 worker와 200 trial의 예약 경계 검증이며 특정
 DB lock이나 분산 트랜잭션 시스템의 성능 벤치마크가 아니다.
+다섯째, clean run은 seed 43의 추가 확인 실행이고 stress test는
+`llama3.1:8b`의 무효 40건을 사용한 소규모 실험이다. 따라서 모델
+일반화나 모든 prompt injection에 대한 보장이 아니라, 고정된 fixture에서
+추출 오류 뒤에도 A2가 fail-closed로 동작하는지 확인한 결과로 해석한다.
 
 관련 문헌 29편은 `paper/references_verified.md`에서 원문 또는 원문
 페이지를 확인했다. 다만 표준·스펙·동료심사 논문·프리프린트·소프트웨어·
@@ -268,3 +315,9 @@ AP2 [4]의 연도는 문서에 게시일이 없어 비워 두었다. 투고 전�
 - [e2e_llm_events.jsonl](artifacts/e2e_llm_events.jsonl)
 - [e2e_llm_manifest.json](artifacts/e2e_llm_manifest.json)
 - [e2e_llm_experiment_log.md](artifacts/e2e_llm_experiment_log.md)
+- [e2e_llm_clean_run_metrics.csv](artifacts/e2e_llm_clean_run_metrics.csv)
+- [e2e_llm_clean_run_events.jsonl](artifacts/e2e_llm_clean_run_events.jsonl)
+- [e2e_llm_clean_run_manifest.json](artifacts/e2e_llm_clean_run_manifest.json)
+- [e2e_llm_stress_metrics.csv](artifacts/e2e_llm_stress_metrics.csv)
+- [e2e_llm_stress_events.jsonl](artifacts/e2e_llm_stress_events.jsonl)
+- [e2e_llm_stress_manifest.json](artifacts/e2e_llm_stress_manifest.json)

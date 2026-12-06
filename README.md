@@ -116,6 +116,9 @@ python -m simulator.e2e_llm --model qwen2.5:14b `
 [`e2e_llm_events.jsonl`](paper/artifacts/e2e_llm_events.jsonl),
 [`e2e_llm_manifest.json`](paper/artifacts/e2e_llm_manifest.json) 및
 [`e2e_llm_experiment_log.md`](paper/artifacts/e2e_llm_experiment_log.md)이며,
+추가 검증 결과는 [`e2e_llm_clean_run_metrics.csv`](paper/artifacts/e2e_llm_clean_run_metrics.csv)와
+[`e2e_llm_stress_metrics.csv`](paper/artifacts/e2e_llm_stress_metrics.csv)에
+분리되어 있다.
 실제 실행 전에는 원고에 수치를 추가하지 않는다. Ollama가 실행 중이지 않으면
 `http://127.0.0.1:11434`를 확인하고, 호출 timeout 기본값은 1,800초(30분)다.
 더 긴 추론에는 `--timeout-s 3600`처럼 늘릴 수 있다. 네트워크 모델이나 외부

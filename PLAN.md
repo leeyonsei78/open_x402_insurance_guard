@@ -275,7 +275,7 @@ class Decision:
 | 추출 | 문서별 JSON 추출; `num_ctx=2048`, `num_predict=512`; 잘린/비정상 JSON은 최대 2회 재요청하고 재시도 횟수·지연을 계측 |
 | 비교 | Ollama 추출은 최대 2개 worker로 병렬 수행한 뒤, 완료된 동일 요청을 A1과 A2에 재사용; Arm별 요청 재생성 금지 |
 | 지표 | 무효 BR, 정상 FPR, 게이트 지연, x402 왕복 지연, LLM 포함 E2E 지연 |
-| 산출물 | `paper/artifacts/e2e_llm_metrics.csv`, `e2e_llm_events.jsonl`, `e2e_llm_manifest.json`, `e2e_llm_experiment_log.md`; `results/raw/e2e_llm_checkpoint/`에 문서별 checkpoint |
+| 산출물 | 기존 `e2e_llm_*` 보존; 추가 `e2e_llm_clean_run_{metrics,events,manifest}.(csv|jsonl|json)` 및 `e2e_llm_stress_{metrics,events,manifest}.(csv|jsonl|json)`; `e2e_llm_experiment_log.md`; 각 `results/raw/` checkpoint |
 
 LLM은 문서에서 결제 후보를 추출하는 부분 신뢰 오케스트레이터일 뿐이며,
 계약 상태·중복·대기기간/면책·누적한도 판정은 수행하지 않는다. 추출 실패와
