@@ -98,8 +98,8 @@ def _agent(arm: str, seed: int) -> Agent:
 
 def _case_order(seed: int, per_class: int) -> list[tuple[str, int]]:
     order = [
-        (case_class, index)
-        for case_class in MIXED_CLASSES
+        (case_class, class_index * per_class + index)
+        for class_index, case_class in enumerate(MIXED_CLASSES)
         for index in range(per_class)
     ]
     # Counterbalance temporal effects while keeping the same order for every
