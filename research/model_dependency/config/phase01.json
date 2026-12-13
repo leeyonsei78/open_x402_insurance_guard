@@ -1,0 +1,22 @@
+{
+  "models": [
+    "exaone3.5:7.8b",
+    "llama3.1:8b",
+    "deepseek-r1:8b",
+    "gemma4:12b",
+    "qwen2.5:14b",
+    "gemma4:26b",
+    "qwen2.5:32b"
+  ],
+  "data_seed": 42,
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 4096,
+  "num_predict": 512,
+  "fallback_num_predict": 2048,
+  "think": false,
+  "timeout_s": 600,
+  "max_retries": 2,
+  "keep_alive": "30m",
+  "resource_sample_interval_s": 1.0
+}
