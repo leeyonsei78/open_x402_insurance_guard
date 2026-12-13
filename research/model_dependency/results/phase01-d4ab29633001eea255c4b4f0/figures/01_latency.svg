@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="353" role="img">
+<title>Mean first-request wall time (s)</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<g fill="#183444" font-family="sans-serif" font-size="13">
+<text x="18" y="30" font-size="20">Mean first-request wall time (s)</text>
+<text x="18" y="56" fill="#006a83">Ollama request</text>
+<text x="18" y="90">exaone3.5:7.8b</text>
+<rect x="190" y="76" width="52.82" height="15" fill="#006a83"/>
+<text x="249.82" y="89">6.45</text>
+<text x="18" y="124">llama3.1:8b</text>
+<rect x="190" y="110" width="36.75" height="15" fill="#006a83"/>
+<text x="233.75" y="123">4.49</text>
+<text x="18" y="158">deepseek-r1:8b</text>
+<rect x="190" y="144" width="58.01" height="15" fill="#006a83"/>
+<text x="255.01" y="157">7.08</text>
+<text x="18" y="192">gemma4:12b</text>
+<rect x="190" y="178" width="79.22" height="15" fill="#006a83"/>
+<text x="276.22" y="191">9.67</text>
+<text x="18" y="226">qwen2.5:14b</text>
+<rect x="190" y="212" width="189.03" height="15" fill="#006a83"/>
+<text x="386.03" y="225">23.08</text>
+<text x="18" y="260">gemma4:26b</text>
+<rect x="190" y="246" width="51.28" height="15" fill="#006a83"/>
+<text x="248.28" y="259">6.26</text>
+<text x="18" y="294">qwen2.5:32b</text>
+<rect x="190" y="280" width="510.00" height="15" fill="#006a83"/>
+<text x="707.00" y="293">62.28</text>
+</g></svg>

@@ -1,0 +1,5 @@
+# Preserve the exact on-disk bytes named by the reproducibility manifest.
+results/**/benchmark_cases.jsonl -text
+results/**/benchmark_events.jsonl -text
+results/**/environment.json -text
+results/**/model_inventory.json -text

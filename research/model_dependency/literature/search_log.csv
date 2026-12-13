@@ -1,0 +1,1 @@
+search_id,database,executed_at_utc,coverage_start,coverage_end,index_collection,exact_query,fields,filters,sort_order,records_returned,records_exported,export_file_sha256,query_version,status,notes

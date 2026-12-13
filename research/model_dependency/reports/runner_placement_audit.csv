@@ -1,0 +1,15 @@
+run_id,phase,attempt_id,model,matched_loads,runner_load_at,primary_architecture,primary_gpu_layers,primary_layers,primary_cuda0_buffer_mib,primary_cuda_host_buffer_mib,primary_reported_placement,api_reported_placement,auxiliary_architectures
+phase01-d4ab29633001eea255c4b4f0,preflight,0002,exaone3.5:7.8b,1,2026-12-13T17:05:06.329000+09:00,exaone,27,33,3556.58,989.06,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,preflight,0007,llama3.1:8b,1,2026-12-13T17:05:12.233000+09:00,llama,26,33,3506.93,1178.38,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,preflight,0012,deepseek-r1:8b,1,2026-12-13T17:05:18.580000+09:00,qwen3,27,37,3476.71,1500.92,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,preflight,0017,gemma4:12b,1,2026-12-13T17:05:26.021000+09:00,gemma4,22,49,3528.64,4283.24,CPU+GPU,GPU,"[""gemma4-assistant""]"
+phase01-d4ab29633001eea255c4b4f0,preflight,0022,qwen2.5:14b,1,2026-12-13T17:05:41.364000+09:00,qwen2,20,49,3621.44,4944.6,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,preflight,0027,gemma4:26b,1,2026-12-13T17:05:54.955000+09:00,gemma4,21,31,2352.35,14664.05,CPU+GPU,GPU,"[""gemma4-assistant""]"
+phase01-d4ab29633001eea255c4b4f0,preflight,0032,qwen2.5:32b,1,2026-12-13T17:06:23.530000+09:00,qwen2,11,65,3550.23,15375.77,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,warmup,0041,exaone3.5:7.8b,1,2026-12-13T17:07:13.480000+09:00,exaone,27,33,3556.58,989.06,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,warmup,0066,llama3.1:8b,1,2026-12-13T17:08:28.437000+09:00,llama,26,33,3506.93,1178.38,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,warmup,0091,deepseek-r1:8b,1,2026-12-13T17:09:24.154000+09:00,qwen3,27,37,3476.71,1500.92,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,warmup,0116,gemma4:12b,1,2026-12-13T17:10:49.974000+09:00,gemma4,22,49,3528.64,4283.24,CPU+GPU,GPU,"[""gemma4-assistant""]"
+phase01-d4ab29633001eea255c4b4f0,warmup,0141,qwen2.5:14b,1,2026-12-13T17:12:50.484000+09:00,qwen2,20,49,3621.44,4944.6,CPU+GPU,CPU+GPU,[]
+phase01-d4ab29633001eea255c4b4f0,warmup,0166,gemma4:26b,1,2026-12-13T17:17:16.679000+09:00,gemma4,21,31,2352.35,14664.05,CPU+GPU,GPU,"[""gemma4-assistant""]"
+phase01-d4ab29633001eea255c4b4f0,warmup,0191,qwen2.5:32b,1,2026-12-13T17:18:52.154000+09:00,qwen2,11,65,3550.23,15375.77,CPU+GPU,CPU+GPU,[]

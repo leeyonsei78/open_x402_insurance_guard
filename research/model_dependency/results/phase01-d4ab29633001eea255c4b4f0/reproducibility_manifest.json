@@ -1,0 +1,61 @@
+{
+  "case_count": 10,
+  "concurrency": 1,
+  "condition": {
+    "config_sha256": "24efe806566f2341de5b9a9cf99ef837aa0e4faf23fcdebf04fc83809ca564ae",
+    "data_sha256": "d9f463c6c1bd98dff10d518687df8d99bc9927cfe8de1becc04a6371c59cc582",
+    "host_sha256": "cb42728dc20bdbe00f79e5bf8b2ddceca60c4b3046e2b0fbd76039982c2935e5",
+    "inventory_sha256": "8f0ea63ec900abb732bdde93ed3caad6420dd5148281281c3427231842181949",
+    "source_sha256": "7dcc63f53d2b987f5dc11c5fbabf83db236de32ecc475d65fdf0a8a2b7307822"
+  },
+  "data_seed": 42,
+  "ended_at": "2026-12-13T08:30:40.402319+00:00",
+  "environment_file": "environment.json",
+  "expected_initial_requests": 70,
+  "git_commit": "ed4e572b27771b5c408901199466fa3df125f7ac",
+  "inventory_file": "model_inventory.json",
+  "raw_files_sha256": {
+    "benchmark_cases.jsonl": "f7660ddd44ab755f15eb1bae6296b2460db1f0d29b09c10dc2ac9bf548bc1b8a",
+    "benchmark_events.jsonl": "0576504ee8148fba9e63ae7541ee308c77b240a4ba93b470ff6f7ea4501a09e3",
+    "environment.json": "d454096e77e2121112d4942af65d88861b3a735e98b359735e35e3745ba1b260",
+    "model_inventory.json": "307c36786c90f005d20099d44639589f6e35489cbc3d14a2901ecdf7fb59b32c"
+  },
+  "run_id": "phase01-d4ab29633001eea255c4b4f0",
+  "settings": {
+    "data_seed": 42,
+    "fallback_num_predict": 2048,
+    "keep_alive": "30m",
+    "max_retries": 2,
+    "models": [
+      "exaone3.5:7.8b",
+      "llama3.1:8b",
+      "deepseek-r1:8b",
+      "gemma4:12b",
+      "qwen2.5:14b",
+      "gemma4:26b",
+      "qwen2.5:32b"
+    ],
+    "num_ctx": 4096,
+    "num_predict": 512,
+    "resource_sample_interval_s": 1.0,
+    "seed": 42,
+    "temperature": 0,
+    "think": false,
+    "timeout_s": 600
+  },
+  "source_dirty": false,
+  "source_files_sha256": {
+    "research/model_dependency/requirements.txt": "b6c8d86768d07e1dae4fb734c2e93997445a318d43290b307bfc1c800a0b1e52",
+    "research/model_dependency/run_phase01.ps1": "ee728ae1afe75f34f5bb4a26b257cc42172ad0eeee14bd6275c9447ba29f8bfc",
+    "research/model_dependency/scripts/cases.py": "a902a6c3b81b6ba536626d5d61c0074bde1373be845e126921c54077258819d4",
+    "research/model_dependency/scripts/local.py": "9d3846d303f539673f8b2cd92afba43c6b9665de5ded7212043daad7016960ef",
+    "research/model_dependency/scripts/reporting.py": "7ae49dc7f1d4c1cc555b312a3005cf7dd904aaa98f2816830679c8058fda4462",
+    "research/model_dependency/scripts/run.py": "82e89a6ea2c3844f5f1ab7c4a947c017d7611a1ad8ac976eece514567b71132d",
+    "research/model_dependency/scripts/storage.py": "4dc3571fc57999bd51a883958b269293c52b9a7d77ba661ee77cd04cf32e8efc",
+    "simulator/ledger.py": "7539fff871092e3ca10d52cc22099ba227bb1a93f137542988d5bd2ade8d3713",
+    "simulator/mixed_scenario.py": "8b450590572c6dca8a5cea0c83304c9e86102a7df49dcef947bef2089ccac814",
+    "simulator/models.py": "b1c5699ea97ba92e2ccef89197ab50d1fe672103605408690292ca243fb0ba7b",
+    "simulator/scenario.py": "42ab979db3097f5309366b1759c252fe4d409f84cfc7fb39b78a2138769023a1"
+  },
+  "started_at": "2026-12-13T08:05:03.584969+00:00"
+}
