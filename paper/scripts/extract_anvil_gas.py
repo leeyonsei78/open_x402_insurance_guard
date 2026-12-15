@@ -37,6 +37,58 @@ def _percentile(values: list[int], percentile: float) -> float:
     return float(ordered[rank - 1])
 
 
+def _gas_summary(gas: list[int]) -> dict[str, float]:
+    return {
+        "mean": statistics.fmean(gas),
+        "stdev": statistics.stdev(gas) if len(gas) > 1 else 0.0,
+        "min": min(gas),
+        "max": max(gas),
+        "p50": _percentile(gas, 0.50),
+        "p95": _percentile(gas, 0.95),
+    }
+
+
+def _recompute_into(target: Path, json_key: str, source: Path, gas: list[int]) -> int:
+    """Recompute ``gas_summary`` inside an existing artifact, keeping all other fields.
+
+    The object at ``json_key`` (dot path; empty for the top level) must record
+    the same gas values, in order, as the settle receipts in ``source``: either
+    as ``gas_used`` or as ``transactions[].gas_used``. Only the keys already in
+    its ``gas_summary`` are rewritten; ``recomputed_at_utc`` and
+    ``recomputed_from`` are added. The file's key order, indentation, ASCII
+    escaping and trailing newline are preserved.
+    """
+    raw = target.read_text(encoding="utf-8")
+    document = json.loads(raw)
+    holder = document
+    for part in filter(None, json_key.split(".")):
+        holder = holder[part]
+    recorded = holder.get("gas_used")
+    if recorded is None:
+        recorded = [row["gas_used"] for row in holder["transactions"]]
+    if [int(value) for value in recorded] != gas:
+        raise SystemExit(
+            f"{target}: recorded gas {recorded} does not match receipts {gas} in {source}"
+        )
+    summary = _gas_summary(gas)
+    unknown = set(holder["gas_summary"]) - set(summary)
+    if unknown:
+        raise SystemExit(f"{target}: cannot recompute gas_summary keys {sorted(unknown)}")
+    holder["gas_summary"] = {key: summary[key] for key in holder["gas_summary"]}
+    holder["recomputed_at_utc"] = datetime.now(timezone.utc).isoformat()
+    holder["recomputed_from"] = source.as_posix()
+    sort_keys = json.dumps(json.loads(raw), indent=2, sort_keys=True) == raw.rstrip("\n")
+    text = json.dumps(
+        document,
+        indent=2,
+        sort_keys=sort_keys,
+        ensure_ascii=raw.isascii(),
+    )
+    target.write_text(text + ("\n" if raw.endswith("\n") else ""), encoding="utf-8")
+    print(json.dumps(holder["gas_summary"], indent=2, sort_keys=True))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -50,6 +102,19 @@ def main() -> int:
         "--output",
         type=Path,
         default=Path("paper/artifacts/onchain_gas.json"),
+    )
+    parser.add_argument(
+        "--recompute-into",
+        type=Path,
+        help=(
+            "Existing JSON artifact whose gas_summary is recomputed in place from "
+            "the --input receipts; no new measurement metadata is written."
+        ),
+    )
+    parser.add_argument(
+        "--json-key",
+        default="",
+        help="Dot path of the object holding gas_summary in --recompute-into.",
     )
     args = parser.parse_args()
     broadcast = json.loads(args.input.read_text(encoding="utf-8"))
@@ -79,6 +144,8 @@ def main() -> int:
     if not rows:
         raise SystemExit("No settle transaction receipts found")
     gas = [int(row["gas_used"]) for row in rows]
+    if args.recompute_into is not None:
+        return _recompute_into(args.recompute_into, args.json_key, args.input, gas)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result = {
         "status": "measured on local Anvil",
@@ -95,14 +162,7 @@ def main() -> int:
         ),
         "n": len(gas),
         "gas_used": gas,
-        "gas_summary": {
-            "mean": statistics.fmean(gas),
-            "stdev": statistics.stdev(gas) if len(gas) > 1 else 0.0,
-            "min": min(gas),
-            "max": max(gas),
-            "p50": _percentile(gas, 0.50),
-            "p95": _percentile(gas, 0.95),
-        },
+        "gas_summary": _gas_summary(gas),
         "transactions": rows,
     }
     args.output.write_text(

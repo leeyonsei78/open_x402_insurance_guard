@@ -595,6 +595,21 @@ summary, using nearest-rank percentiles as in the latency tables, is:
 
 With only five receipts, p95 equals the maximum.
 
+The first settlement and the later ones should be read separately. After
+subtracting the 21,000-gas intrinsic cost and the calldata cost from each
+receipt, the first `settle` uses 116,378 gas of execution and every later
+`settle` uses exactly 82,178, on both Anvil and Base Sepolia. The
+34,200-gas difference equals two storage writes that set a zero-valued slot
+to a nonzero value, which cost 22,100 gas each instead of 5,000 for updating
+a slot that is already nonzero: the recipient's MockUSDC balance and the
+policy's `paidToDate`. The 141,382-gas value is therefore the cost of a first
+payment to a recipient with no balance under a policy with nothing paid yet,
+and later settlements cost about 107K gas (107,170--107,194). The 12- to
+24-gas spread among the later settlements comes only from zero versus nonzero
+calldata bytes. The decomposition is reproduced by
+`scripts/verify/recompute_gas.py` from the broadcast receipts in
+`data/broadcast/`.
+
 This is an accepted-path measurement, not a claim that every policy arm
 executes an on-chain transaction for every request.
 

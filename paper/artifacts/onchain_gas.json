@@ -17,12 +17,14 @@
     107194,
     107170
   ],
-  "measured_at_utc": "2026-12-15T11:53:36.617774+00:00",
+  "measured_at_utc": "2026-12-05T01:02:55.539149+00:00",
   "n": 5,
   "note": "Gas is measured only when a policy arm allows a request to reach the settlement contract. Blocked requests have no on-chain tx.",
-  "platform": "Windows-11-10.0.26300-SP0",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "recomputed_at_utc": "2026-12-15T12:17:55.145988+00:00",
+  "recomputed_from": "data/broadcast/anvil_31337/run-latest.json",
   "scope": "accepted InsuranceSettlement.settle transactions",
-  "source_broadcast": "data\\broadcast\\anvil_31337\\run-latest.json",
+  "source_broadcast": "contracts\\broadcast\\AnvilSettlement.s.sol\\31337\\run-latest.json",
   "status": "measured on local Anvil",
   "transactions": [
     {
