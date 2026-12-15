@@ -145,7 +145,16 @@ def _concurrency_row(
     blocked_total = sum(blocked_counts)
     double_pass_trials = sum(count > 1 for count in accepted_counts)
     total_requests = trials * workers
-    block_low, block_high = _wilson(blocked_total, total_requests)
+    # Each trial contains exactly one valid request (the first duplicate-claim
+    # request, or the one request that fits the remaining coverage); the other
+    # ``workers - 1`` requests are invalid. A trial with no accepted request
+    # has blocked its valid request, which must not count as an invalid block.
+    invalid_requests = trials * (workers - 1)
+    invalid_blocked = sum(
+        blocked - (0 if accepted >= 1 else 1)
+        for accepted, blocked in zip(accepted_counts, blocked_counts)
+    )
+    block_low, block_high = _wilson(invalid_blocked, invalid_requests)
     return {
         "arm": "A2",
         "boundary": "concurrency",
@@ -160,7 +169,7 @@ def _concurrency_row(
         "mean_accepted_per_trial": statistics.fmean(accepted_counts),
         "double_pass_trials": double_pass_trials,
         "double_pass_rate": double_pass_trials / trials,
-        "block_rate_invalid": blocked_total / total_requests,
+        "block_rate_invalid": invalid_blocked / invalid_requests,
         "block_rate_wilson_low": block_low,
         "block_rate_wilson_high": block_high,
         "stale_allow_rate": "",
