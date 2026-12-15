@@ -1,5 +1,67 @@
 # CHANGES
 
+## 2026-12-15 (2차) — 경계 코드 분모 수정, 가스 산출물 재계산, 첫 정산 gas 구분
+
+### A. `simulator/boundary.py` 차단율 분모 (commit `2764f7a`)
+
+- `_concurrency_row`가 `blocked_total / n_requests`를 쓰던 것을
+  `invalid_blocked / (trials × (workers − 1))`로 고쳤습니다. Wilson 구간도 같은
+  수로 계산합니다. 정상 요청이 차단된 trial은 그 차단을 무효 차단으로 세지 않습니다.
+- 테스트 2개 추가(`tests/test_boundary.py`): atomic 조건 9/9 = 1.0
+  (이전 방식이면 9/12), 정상 요청이 차단된 trial 처리.
+- 기존 counts로 계산하면 atomic 조건 무효 요청 차단율은 1,400/1,400 = 1.0이고,
+  Wilson은 [0.9972636092227101, 1.0]입니다(`scripts/verify/recompute_boundary.py`).
+  논문 본문 값과 같습니다.
+- **미실행:** 경계 실험 재실행과 `table5_boundary.csv` 재생성은 하지 않았습니다.
+  실험 프로토콜(academic-experiment-protocol)에 따르면 재실험은 사용자 승인이
+  필요하고 개발 세션과 분리해야 하므로, 결정을 사용자에게 넘겼습니다. 그래서
+  `table5_boundary.csv`와 `paper/artifacts/summary.json`의 boundary 항목에는
+  0.875가 남아 있습니다.
+
+### B. 가스 산출물 재계산 (실험 재실행 없음)
+
+- `paper/scripts/extract_anvil_gas.py`에 `--recompute-into`, `--json-key`를
+  추가했습니다. 기존 산출물의 `gas_summary`만 receipt에서 다시 계산합니다. 다른
+  필드, 키 순서, 줄바꿈은 그대로 두고 `recomputed_at_utc`, `recomputed_from`을
+  추가합니다. 기록된 `gas_used`가 receipt와 다르면 중단합니다.
+- `paper/artifacts/onchain_gas.json`: 원본(commit `553d431`)으로 되돌린 뒤
+  재계산했습니다. `measured_at_utc`는 원래 값 `2026-12-05T01:02:55.539149+00:00`이고,
+  `platform`(`…26200…`)과 `source_broadcast`도 원래 측정 메타데이터로 돌아갔습니다.
+  p50/p95는 107194/141382입니다.
+  명령: `python paper/scripts/extract_anvil_gas.py --input data/broadcast/anvil_31337/run-latest.json --recompute-into paper/artifacts/onchain_gas.json`
+- `paper/artifacts/summary.json`의 `onchain_gas`: p50/p95
+  **107170/107194 → 107194/141382**.
+  명령: 위 명령에 `--recompute-into paper/artifacts/summary.json --json-key onchain_gas`
+- `paper/artifacts/testnet_base_sepolia.json`: p50 **107182 → 107194**
+  (min/mean/max 그대로).
+  명령: `--input data/broadcast/base_sepolia_84532/run-latest.json --recompute-into paper/artifacts/testnet_base_sepolia.json`
+- `PLAN.md:470`: 테스트넷 min/p50/mean/max `107182/107182/…` → `107182/107194/…`.
+
+### C. 첫 정산 gas 구분 (논문 §5.6 / 국문 §5.4)
+
+- 근거: `scripts/verify/recompute_gas.py`(calldata·실행 gas 분해 출력 추가),
+  `contracts/src/InsuranceSettlement.sol`의 `settle`,
+  `contracts/src/MockUSDC.sol`의 `_transfer`.
+- 실행 gas = gasUsed − 21,000 − calldata(0 바이트 4, 비0 바이트 16). Anvil과
+  Base Sepolia 모두 첫 settle은 116,378, 이후 4건은 모두 82,178입니다.
+- 차이 34,200 = 2 × (22,100 − 5,000)입니다. 0이던 슬롯에 처음 쓰는 SSTORE
+  두 번, 즉 수취인 MockUSDC 잔액(처음 0)과 `policy.paidToDate`(처음 0)입니다.
+  "콜드 스토리지 쓰기"라는 표현은 쓰지 않았습니다. EIP-2929의 cold 접근 비용은
+  모든 settle이 똑같이 내므로, 본문에는 "0인 슬롯을 처음 쓰는 비용"으로 적었습니다.
+- 이후 정산 107,170–107,194 사이의 12–24 gas 차이는 calldata 바이트 차이뿐입니다.
+
+### D. 남은 0.875 / 107170 / 107182 (2026-12-15 검색)
+
+- 수정 대상(실행 결정 대기): `paper/artifacts/table5_boundary.csv`(0.875 ×2),
+  `paper/artifacts/summary.json`의 boundary 항목(0.875 ×2).
+- 정당한 값(개별 receipt 값 또는 최솟값): `onchain_gas.json`, `summary.json`의
+  gas 목록, `table4_gas.csv`의 min, `testnet_base_sepolia.json`, `PLAN.md`,
+  `data/README.md`, 논문 본문의 receipt 목록·범위, `paper/TESTNET_RUN_PROMPT.md:147`
+  (과거 작업 지시문).
+- 원시 데이터라 바꾸지 않은 것: `data/main_m3/…/summary.json`.
+- 저장소에 없는 로컬 파일(추적 안 됨 또는 ignore): `research/official_results_v1/`,
+  `research/review_2026121{3,4}/`, `results/raw/`, `results/tmp/`.
+
 ## 2026-12-15 — 재현 데이터 공개와 논문 수치 수정 (브랜치 `reproducibility-and-fixes`)
 
 각 항목에 근거 파일과 재계산 값을 적었습니다. 재계산 명령은 저장소 루트에서

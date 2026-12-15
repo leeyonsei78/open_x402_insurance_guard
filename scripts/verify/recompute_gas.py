@@ -31,12 +31,18 @@ def main(paths):
             if not str(tx.get("function", "")).startswith("settle("):
                 continue
             receipt = receipts[tx["hash"].lower()]
+            calldata = bytes.fromhex(tx["transaction"]["input"][2:])
+            zero = calldata.count(0)
+            calldata_gas = 4 * zero + 16 * (len(calldata) - zero)
             rows.append((tx["hash"], int(receipt["blockNumber"], 16),
-                         int(receipt["status"], 16), int(receipt["gasUsed"], 16)))
+                         int(receipt["status"], 16), int(receipt["gasUsed"], 16),
+                         calldata_gas))
         gas = [row[3] for row in rows]
         print(f"== {path} chain={broadcast.get('chain')} commit={broadcast.get('commit')}")
-        for tx_hash, block, status, used in rows:
-            print(f"  {tx_hash} block={block} status={status} gasUsed={used}")
+        for tx_hash, block, status, used, calldata_gas in rows:
+            # execution = gasUsed - 21,000 intrinsic - calldata (4/16 gas per zero/nonzero byte)
+            print(f"  {tx_hash} block={block} status={status} gasUsed={used} "
+                  f"calldata={calldata_gas} execution={used - 21_000 - calldata_gas}")
         print(
             f"  n={len(gas)} min={min(gas)} p50={nearest_rank(gas, .5)} "
             f"median={statistics.median(gas)} p95={nearest_rank(gas, .95)} "
