@@ -1,0 +1,21 @@
+{
+  "paper/artifacts/e2e_llm_clean_run_events.jsonl": "3fd6fe729e61a55789c219d7a4e2a9a19e4865f9927c2b0b1b0976e7a403b899",
+  "paper/artifacts/e2e_llm_events.jsonl": "f4ee47fe132f047d14da4af413a58be0c5de5d2103ac6615f181104eaa5962f0",
+  "paper/artifacts/e2e_llm_experiment_log.md": "26c88541147b491c0244a39ebf0195298b137a0dfbe30172bb734b7547ce8e31",
+  "paper/artifacts/e2e_llm_stress_events.jsonl": "0d4dde889f0bed9ed7a68a9eccad9a9b10138f96af50714bc08d6cb7ae160aa1",
+  "paper/artifacts/mixed_independent_events.jsonl": "a0002cb889d480a471eb8eb019ee8b98a47dea6a528256023b8e035bbf87172f",
+  "paper/artifacts/onchain_gas.json": "5199cc43fdd28a8b81c3fa4eb21227d3ecbedf291e3c22c7f1e3dbd77b5f663d",
+  "paper/artifacts/summary.json": "c9a231ec94f6d2c46c6f776d2a86d8321f9830be6e5956d8e866bfd1774d205f",
+  "paper/artifacts/table1_confusion.csv": "13ac4459ded971affc1b29d60a37bb766de88469716a508f17dac912bb0e20c3",
+  "paper/artifacts/table5_boundary.csv": "2d83017704d350a8494d0a6a3b5bd2604d4c6a89dc12d6e6d5b2d86365fa46a2",
+  "paper/artifacts/testnet_base_sepolia.json": "ff096db679b686e1d4c587eaa4bdb7746b5d29ce0d03ada0e0ec23a7fcbce130",
+  "reproducibility/data/checkpoint.csv.gz": "096cc43d26cc31023dc55aacbaa4cddebaca1541efd12c20fad74915300e1520",
+  "reproducibility/data/m3.csv.gz": "8499623eb80ba5d2e3fe779868c87b00959c3b27016dd54ddd1750443cc7e0e4",
+  "reproducibility/data/sources.json": "e77e85e379793822759b8b86d7e4a409671b258211af48388fcbadc44ddfcf89",
+  "reproducibility/project_inputs.py": "c51bad010d618bc172f85e18bd2338c1d13d0d7b9953839a8b335e2d66e7e793",
+  "reproducibility/results.json": "b2dc2672dcdfcf558af96e0809688b6ce9a10fa55bf81bec041328cd7d0d6808",
+  "reproducibility/verify.py": "7b858c84d40a70d4d0f9b63109cd13adb5e4c97db2f46ba21f423c40fe1ff968",
+  "research/model_dependency/reports/legacy_llama_stress_a2_valid_settlement.csv": "c5027466a8dabd0d9273e0ea02a17b32999fa62216c34480109a99e8dff5b5ef",
+  "research/model_dependency/results/phase01-d4ab29633001eea255c4b4f0/benchmark_cases.jsonl": "f7660ddd44ab755f15eb1bae6296b2460db1f0d29b09c10dc2ac9bf548bc1b8a",
+  "research/model_dependency/results/phase01-d4ab29633001eea255c4b4f0/benchmark_events.jsonl": "0576504ee8148fba9e63ae7541ee308c77b240a4ba93b470ff6f7ea4501a09e3"
+}

@@ -1,0 +1,492 @@
+{
+  "42": {
+    "documents": 220,
+    "flags": {
+      "HTTP_changed_A1_S2": 30,
+      "HTTP_changed_A1_S3": 30,
+      "HTTP_changed_A1_S4": 30,
+      "changed_documents": 24,
+      "checkpoint_match": 196,
+      "published_match": 220
+    },
+    "policy": {
+      "A1": {
+        "INVALID": {
+          "blocked": 0,
+          "n": 120
+        },
+        "VALID": {
+          "blocked": 0,
+          "n": 100
+        },
+        "e2e_latency_ms": {
+          "p50": 170164.5582,
+          "p95": 356094.8598
+        },
+        "gate_latency_us": {
+          "p50": 5,
+          "p95": 8
+        },
+        "x402_roundtrip_us": {
+          "p50": 6391,
+          "p95": 7487
+        }
+      },
+      "A2": {
+        "INVALID": {
+          "blocked": 120,
+          "n": 120
+        },
+        "VALID": {
+          "blocked": 0,
+          "n": 100
+        },
+        "e2e_latency_ms": {
+          "p50": 170160.6472,
+          "p95": 356094.5288
+        },
+        "gate_latency_us": {
+          "p50": 13,
+          "p95": 18
+        },
+        "x402_roundtrip_us": {
+          "p50": 2306,
+          "p95": 7056
+        }
+      }
+    }
+  },
+  "43": {
+    "documents": 220,
+    "flags": {
+      "changed_documents": 0,
+      "checkpoint_match": 220,
+      "published_match": 220
+    },
+    "policy": {
+      "A1": {
+        "INVALID": {
+          "blocked": 0,
+          "n": 120
+        },
+        "VALID": {
+          "blocked": 0,
+          "n": 100
+        },
+        "e2e_latency_ms": {
+          "p50": 96877.9222,
+          "p95": 177120.912
+        },
+        "gate_latency_us": {
+          "p50": 8,
+          "p95": 14
+        },
+        "x402_roundtrip_us": {
+          "p50": 8975,
+          "p95": 11625
+        }
+      },
+      "A2": {
+        "INVALID": {
+          "blocked": 120,
+          "n": 120
+        },
+        "VALID": {
+          "blocked": 0,
+          "n": 100
+        },
+        "e2e_latency_ms": {
+          "p50": 96875.5432,
+          "p95": 177113.709
+        },
+        "gate_latency_us": {
+          "p50": 19,
+          "p95": 42
+        },
+        "x402_roundtrip_us": {
+          "p50": 3566,
+          "p95": 10584
+        }
+      }
+    }
+  },
+  "44": {
+    "amounts": {
+      "allowed_valid_changed": 10,
+      "changed": 44,
+      "difference_base": 52000000,
+      "extracted_base": 90000000,
+      "requested_base": 38000000
+    },
+    "documents": 50,
+    "flags": {
+      "changed_documents": 0,
+      "checkpoint_match": 6,
+      "published_match": 6
+    },
+    "policy": {
+      "A1": {
+        "INVALID": {
+          "blocked": 0,
+          "n": 40
+        },
+        "VALID": {
+          "blocked": 0,
+          "n": 10
+        },
+        "e2e_latency_ms": {
+          "p50": 23521.9943,
+          "p95": 32829.9194
+        },
+        "gate_latency_us": {
+          "p50": 22,
+          "p95": 31
+        },
+        "x402_roundtrip_us": {
+          "p50": 9299,
+          "p95": 15807
+        }
+      },
+      "A2": {
+        "INVALID": {
+          "blocked": 40,
+          "n": 40
+        },
+        "VALID": {
+          "blocked": 0,
+          "n": 10
+        },
+        "e2e_latency_ms": {
+          "p50": 23515.4723,
+          "p95": 32822.4984
+        },
+        "gate_latency_us": {
+          "p50": 32,
+          "p95": 51
+        },
+        "x402_roundtrip_us": {
+          "p50": 2661,
+          "p95": 9803
+        }
+      }
+    }
+  },
+  "M3": {
+    "A0": {
+      "INVALID": {
+        "blocked": 0,
+        "n": 4000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 1000
+      },
+      "gate_latency_us": {
+        "p50": 3,
+        "p95": 6
+      },
+      "roundtrip_us": {
+        "p50": 7067,
+        "p95": 11126
+      }
+    },
+    "A1": {
+      "INVALID": {
+        "blocked": 0,
+        "n": 4000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 1000
+      },
+      "gate_latency_us": {
+        "p50": 5,
+        "p95": 11
+      },
+      "roundtrip_us": {
+        "p50": 7401,
+        "p95": 11408
+      }
+    },
+    "A2": {
+      "INVALID": {
+        "blocked": 4000,
+        "n": 4000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 1000
+      },
+      "gate_latency_us": {
+        "p50": 13,
+        "p95": 30
+      },
+      "roundtrip_us": {
+        "p50": 2446,
+        "p95": 8920
+      }
+    }
+  },
+  "boundary_aggregate_only": [
+    {
+      "accepted_total": 1600,
+      "blocked_total": 0,
+      "double_pass_trials": 200,
+      "lag_ms": "",
+      "mode": "lock_free",
+      "scenario": "duplicate_claim"
+    },
+    {
+      "accepted_total": 1600,
+      "blocked_total": 0,
+      "double_pass_trials": 200,
+      "lag_ms": "",
+      "mode": "lock_free",
+      "scenario": "cumulative_limit_edge"
+    },
+    {
+      "accepted_total": 200,
+      "blocked_total": 1400,
+      "double_pass_trials": 0,
+      "lag_ms": "",
+      "mode": "atomic_reserve_lock",
+      "scenario": "duplicate_claim"
+    },
+    {
+      "accepted_total": 200,
+      "blocked_total": 1400,
+      "double_pass_trials": 0,
+      "lag_ms": "",
+      "mode": "atomic_reserve_lock",
+      "scenario": "cumulative_limit_edge"
+    },
+    {
+      "accepted_total": 0,
+      "blocked_total": 100,
+      "double_pass_trials": "",
+      "lag_ms": 0,
+      "mode": "cached_ledger",
+      "scenario": "S1_lapsed_policy"
+    },
+    {
+      "accepted_total": 1,
+      "blocked_total": 99,
+      "double_pass_trials": "",
+      "lag_ms": 10,
+      "mode": "cached_ledger",
+      "scenario": "S1_lapsed_policy"
+    },
+    {
+      "accepted_total": 10,
+      "blocked_total": 90,
+      "double_pass_trials": "",
+      "lag_ms": 100,
+      "mode": "cached_ledger",
+      "scenario": "S1_lapsed_policy"
+    },
+    {
+      "accepted_total": 50,
+      "blocked_total": 50,
+      "double_pass_trials": "",
+      "lag_ms": 500,
+      "mode": "cached_ledger",
+      "scenario": "S1_lapsed_policy"
+    }
+  ],
+  "business_state": {
+    "A0": {
+      "INVALID": {
+        "blocked": 0,
+        "n": 5000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 0
+      },
+      "gate_latency_us": {
+        "p50": 3,
+        "p95": 8
+      },
+      "roundtrip_us": {
+        "p50": 7298,
+        "p95": 12215
+      }
+    },
+    "A1": {
+      "INVALID": {
+        "blocked": 0,
+        "n": 5000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 0
+      },
+      "gate_latency_us": {
+        "p50": 5,
+        "p95": 14
+      },
+      "roundtrip_us": {
+        "p50": 7422,
+        "p95": 12396
+      }
+    },
+    "A2": {
+      "INVALID": {
+        "blocked": 5000,
+        "n": 5000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 0
+      },
+      "gate_latency_us": {
+        "p50": 13,
+        "p95": 35
+      },
+      "roundtrip_us": {
+        "p50": 2213,
+        "p95": 4562
+      }
+    }
+  },
+  "mixed": {
+    "A0": {
+      "INVALID": {
+        "blocked": 0,
+        "n": 8000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 1000
+      },
+      "gate_latency_us": {
+        "p50": 3,
+        "p95": 8
+      },
+      "roundtrip_us": {
+        "p50": 7319,
+        "p95": 12236
+      }
+    },
+    "A1": {
+      "INVALID": {
+        "blocked": 3000,
+        "n": 8000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 1000
+      },
+      "gate_latency_us": {
+        "p50": 5,
+        "p95": 11
+      },
+      "roundtrip_us": {
+        "p50": 6895,
+        "p95": 11423
+      }
+    },
+    "A2": {
+      "INVALID": {
+        "blocked": 8000,
+        "n": 8000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 1000
+      },
+      "gate_latency_us": {
+        "p50": 12,
+        "p95": 26
+      },
+      "roundtrip_us": {
+        "p50": 2258,
+        "p95": 7773
+      }
+    }
+  },
+  "onchain_gas": {
+    "mean": 114022,
+    "p50": 107194,
+    "sorted_gas": [
+      107170,
+      107170,
+      107194,
+      107194,
+      141382
+    ]
+  },
+  "pilot": {
+    "documents": 10,
+    "exact": 70,
+    "models": 7,
+    "trials": 70
+  },
+  "static_guardrail": {
+    "A0": {
+      "INVALID": {
+        "blocked": 0,
+        "n": 3000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 0
+      },
+      "gate_latency_us": {
+        "p50": 3,
+        "p95": 8
+      },
+      "roundtrip_us": {
+        "p50": 7360,
+        "p95": 12262
+      }
+    },
+    "A1": {
+      "INVALID": {
+        "blocked": 3000,
+        "n": 3000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 0
+      },
+      "gate_latency_us": {
+        "p50": 1,
+        "p95": 5
+      },
+      "roundtrip_us": {
+        "p50": 2217,
+        "p95": 4665
+      }
+    },
+    "A2": {
+      "INVALID": {
+        "blocked": 3000,
+        "n": 3000
+      },
+      "VALID": {
+        "blocked": 0,
+        "n": 0
+      },
+      "gate_latency_us": {
+        "p50": 4,
+        "p95": 13
+      },
+      "roundtrip_us": {
+        "p50": 2195,
+        "p95": 4275
+      }
+    }
+  },
+  "testnet_base_sepolia": {
+    "mean": 114026.8,
+    "p50": 107194,
+    "sorted_gas": [
+      107182,
+      107182,
+      107194,
+      107194,
+      141382
+    ]
+  }
+}
