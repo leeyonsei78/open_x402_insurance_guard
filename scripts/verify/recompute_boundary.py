@@ -1,11 +1,14 @@
 """Recompute the concurrency-boundary block rate with the invalid-request denominator.
 
-simulator/boundary.py reports ``blocked_total / n_requests`` as
-``block_rate_invalid``. In every trial exactly one of the ``workers`` requests
-is valid (the first duplicate-claim request, or the one request that fits the
-remaining coverage), so the invalid-request denominator is
-``n_requests - trials``. This script recomputes the rate and its Wilson 95%
-interval from paper/artifacts/table5_boundary.csv.
+The original run reported ``blocked_total / n_requests`` as
+``block_rate_invalid`` (fixed in simulator/boundary.py, commit 2764f7a; the
+committed table was corrected from the recorded counts by
+amend_boundary_rates.py). In every trial exactly one of the ``workers``
+requests is valid (the first duplicate-claim request, or the one request that
+fits the remaining coverage), so the invalid-request denominator is
+``n_requests - trials``. This script independently recomputes the rate and its
+Wilson 95% interval from paper/artifacts/table5_boundary.csv; after the
+correction ``reported_rate`` and ``invalid_BR`` agree.
 
 Usage (from the repository root):
 
