@@ -32,6 +32,7 @@ Foundry 기본 계정 #0입니다.
 | `broadcast/base_sepolia_84532/run-latest.json` | `contracts/broadcast/AnvilSettlement.s.sol/84532/` | Base Sepolia 배포·정산 영수증 | 740 | `60e6d5a` |
 
 참고:
+- `main_m3/…/summary.json`은 원본 출력 그대로라 boundary 동시성 차단율이 원래 값(0.875, 분모 오류)으로 남아 있습니다. 정정 값(1,400/1,400 = 1.0)은 `paper/artifacts/table5_boundary.csv`, `paper/artifacts/summary.json`과 `CHANGES.md`를 따릅니다.
 - clean run과 스트레스 실행에는 `failures.jsonl`이 생성되지 않았습니다(실패 없음).
 - Anvil 영수증의 commit은 `cc00859`이고 최종 M3 실행은 `eab71874`입니다.
   두 commit 사이에 `contracts/src`, `contracts/script` 변경은 없습니다
