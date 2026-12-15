@@ -1,5 +1,43 @@
 # CHANGES
 
+## 2026-12-15 (3차) — 경계 실험 차단율 사후 정정 (새 실행 없음)
+
+사용자 결정에 따라 경계 실험은 다시 돌리지 않았습니다. 대신 기록된 건수로 비율과
+Wilson 구간만 다시 계산했습니다. 결과를 본 뒤의 분석 정정이므로 논문에 사후
+정정임을 적었습니다.
+
+- 스크립트: `scripts/verify/amend_boundary_rates.py`. 기본은 dry run으로 변경
+  내용만 출력하고, `--write`를 주면 파일을 고칩니다. Wilson 식은 수정된
+  `simulator/boundary.py`(commit `2764f7a`)에서 그대로 가져옵니다.
+- 명령:
+  ```bash
+  python scripts/verify/amend_boundary_rates.py           # 변경 내용 확인
+  python scripts/verify/amend_boundary_rates.py --write   # 적용
+  python scripts/verify/recompute_boundary.py paper/artifacts/table5_boundary.csv  # 별도 구현으로 대조
+  ```
+- 대상: `paper/artifacts/table5_boundary.csv`의 concurrency 4행, 그리고
+  `paper/artifacts/summary.json`의 `boundary.rows` 중 같은 4행. 바뀐 필드는
+  `block_rate_invalid`, `block_rate_wilson_low`, `block_rate_wilson_high` 세 개뿐입니다.
+  건수(trials, workers, n_requests, accepted_total, blocked_total,
+  double_pass_trials)와 다른 열·stale-ledger 행은 그대로입니다. 스크립트는 두 파일의
+  건수가 같은지 확인합니다.
+- 분모: 무효 요청 = trials × (workers − 1) = 1,400. 무효 차단 수를
+  `blocked_total`로 쓰려면 모든 trial에서 1건 이상 통과했어야 하는데, 이는
+  기록된 합계로 확인됩니다. lock_free는 1600/1600 통과, atomic은 trial당 1건
+  통과(accepted 200, double-pass 0)입니다. 확인되지 않으면 스크립트가 중단합니다.
+- 값:
+
+  | 행 | 비율 | Wilson 하한 | Wilson 상한 |
+  |---|---|---|---|
+  | atomic (duplicate, cumulative) | 0.875 → **1.0** | 0.8578914014643971 → **0.9972636092227101** | 0.8903122276414129 → **1.0** |
+  | lock_free (duplicate, cumulative) | 0.0 → 0.0 | 2.168404344971009e-19 → **0.0** | 0.0023951611922532253 → **0.002736390777289885** |
+
+- 논문: `draft_en.md` §5.7, `summary_ko.md` §6.1의 문장을 "분모 오류를 새 실행 없이
+  기록된 건수로 재계산해 정정했다"로 바꿨습니다.
+- 그대로 둔 것: `data/main_m3/…/summary.json`(원시 데이터 사본, SHA256SUMS와
+  일치해야 함)에는 원래 값 0.875가 남아 있습니다.
+- 2차의 "미실행"과 D절의 "수정 대상(실행 결정 대기)"은 이 정정으로 해소됐습니다.
+
 ## 2026-12-15 (2차) — 경계 코드 분모 수정, 가스 산출물 재계산, 첫 정산 gas 구분
 
 ### A. `simulator/boundary.py` 차단율 분모 (commit `2764f7a`)

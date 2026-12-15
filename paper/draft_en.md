@@ -626,10 +626,10 @@ contains one request that is valid (the first of the duplicate-claim
 requests, or the one request that fits the remaining coverage) and seven
 invalid requests. The atomic condition's invalid-request block rate is
 therefore 1,400 / 1,400 = 1.0, with Wilson 95% interval
-`[0.9972636092227101, 1.0]`, and all 200 valid requests were accepted. The
-`block_rate_invalid` column of `table5_boundary.csv` (0.875) divides by all
-1,600 requests rather than the 1,400 invalid ones; the corrected value is
-reproduced by `scripts/verify/recompute_boundary.py`.
+`[0.9972636092227101, 1.0]`, and all 200 valid requests were accepted. A
+denominator error (all 1,600 requests instead of the 1,400 invalid ones) was
+corrected by recomputing the rates and Wilson intervals from the recorded
+counts, without a new run (`scripts/verify/amend_boundary_rates.py`).
 
 The lock result isolates a state-transition requirement that is not visible
 in a read-only ledger snapshot: duplicate detection and cumulative coverage
