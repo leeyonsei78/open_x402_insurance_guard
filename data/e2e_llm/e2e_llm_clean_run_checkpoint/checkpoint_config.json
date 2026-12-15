@@ -1,0 +1,16 @@
+{
+  "created_at_utc": "2026-12-05T22:11:52.666183+00:00",
+  "git_commit": "43c4c8879b44a154be719f2f177e102b2fd42e94",
+  "injection_mode": "indirect",
+  "invalid_per_scenario": 30,
+  "llm_workers": 2,
+  "max_extraction_retries": 2,
+  "model": "qwen2.5:14b",
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "seed": 43,
+  "status": "in_progress",
+  "valid_cases": 100,
+  "worker_history": [
+    2
+  ]
+}

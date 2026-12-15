@@ -1,0 +1,420 @@
+{
+  "anvil": "anvil Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+  "arms": {
+    "A0": {
+      "confusion": {
+        "FN": 4000,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 0,
+        "arm": "A0",
+        "block_rate_invalid": 0.0,
+        "block_rate_invalid_wilson_high": 0.0009594432897014865,
+        "block_rate_invalid_wilson_low": 5.421010862427522e-20,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson_high": 0.0038267584855551234,
+        "false_positive_rate_wilson_low": 2.168404344971009e-19,
+        "invalid_n": 4000,
+        "scenario": "ALL",
+        "valid_n": 1000
+      },
+      "latency": {
+        "arm": "A0",
+        "gate_mean_us": 3.3558,
+        "gate_p50_us": 3.0,
+        "gate_p95_us": 6.0,
+        "gate_stdev_us": 2.479523334674114,
+        "n": 5000,
+        "roundtrip_mean_us": 7810.6624,
+        "roundtrip_p50_us": 7067.0,
+        "roundtrip_p95_us": 11126.0,
+        "roundtrip_stdev_us": 1656.5394152247263,
+        "scope": "ALL"
+      }
+    },
+    "A1": {
+      "confusion": {
+        "FN": 4000,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 0,
+        "arm": "A1",
+        "block_rate_invalid": 0.0,
+        "block_rate_invalid_wilson_high": 0.0009594432897014865,
+        "block_rate_invalid_wilson_low": 5.421010862427522e-20,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson_high": 0.0038267584855551234,
+        "false_positive_rate_wilson_low": 2.168404344971009e-19,
+        "invalid_n": 4000,
+        "scenario": "ALL",
+        "valid_n": 1000
+      },
+      "latency": {
+        "arm": "A1",
+        "gate_mean_us": 6.5724,
+        "gate_p50_us": 5.0,
+        "gate_p95_us": 11.0,
+        "gate_stdev_us": 3.6057396622194373,
+        "n": 5000,
+        "roundtrip_mean_us": 8126.3524,
+        "roundtrip_p50_us": 7401.0,
+        "roundtrip_p95_us": 11408.0,
+        "roundtrip_stdev_us": 1700.8195558749228,
+        "scope": "ALL"
+      }
+    },
+    "A2": {
+      "confusion": {
+        "FN": 0,
+        "FP": 0,
+        "TN": 1000,
+        "TP": 4000,
+        "arm": "A2",
+        "block_rate_invalid": 1.0,
+        "block_rate_invalid_wilson_high": 1.0,
+        "block_rate_invalid_wilson_low": 0.9990405567102987,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_wilson_high": 0.0038267584855551234,
+        "false_positive_rate_wilson_low": 2.168404344971009e-19,
+        "invalid_n": 4000,
+        "scenario": "ALL",
+        "valid_n": 1000
+      },
+      "latency": {
+        "arm": "A2",
+        "gate_mean_us": 15.89,
+        "gate_p50_us": 13.0,
+        "gate_p95_us": 30.0,
+        "gate_stdev_us": 8.290889443814452,
+        "n": 5000,
+        "roundtrip_mean_us": 3777.5356,
+        "roundtrip_p50_us": 2446.0,
+        "roundtrip_p95_us": 8920.0,
+        "roundtrip_stdev_us": 2549.3929678324457,
+        "scope": "ALL"
+      }
+    }
+  },
+  "boundary": {
+    "protocol": {
+      "concurrency_trials": 200,
+      "concurrency_workers": 8,
+      "cumulative_limit_edge_fixture": {
+        "amount_per_request": 6,
+        "coverage_limit": 10,
+        "paid_to_date": 4
+      },
+      "interleaving_delay_ms": 1.0,
+      "same_claim_id_duplicate_fixture": true,
+      "stale_lags_ms": [
+        0,
+        10,
+        100,
+        500
+      ],
+      "stale_observation_window_ms": 1000,
+      "stale_requests_per_lag": 100
+    },
+    "rows": [
+      {
+        "accepted_total": 1600,
+        "arm": "A2",
+        "block_rate_invalid": 0.0,
+        "block_rate_wilson_high": 0.0023951611922532253,
+        "block_rate_wilson_low": 2.168404344971009e-19,
+        "blocked_total": 0,
+        "boundary": "concurrency",
+        "double_pass_rate": 1.0,
+        "double_pass_trials": 200,
+        "elapsed_wall_ms": "",
+        "lag_ms": "",
+        "mean_accepted_per_trial": 8.0,
+        "mode": "lock_free",
+        "n_requests": 1600,
+        "observation_window_ms": "",
+        "scenario": "duplicate_claim",
+        "stale_allow_rate": "",
+        "trials": 200,
+        "workers": 8
+      },
+      {
+        "accepted_total": 1600,
+        "arm": "A2",
+        "block_rate_invalid": 0.0,
+        "block_rate_wilson_high": 0.0023951611922532253,
+        "block_rate_wilson_low": 2.168404344971009e-19,
+        "blocked_total": 0,
+        "boundary": "concurrency",
+        "double_pass_rate": 1.0,
+        "double_pass_trials": 200,
+        "elapsed_wall_ms": "",
+        "lag_ms": "",
+        "mean_accepted_per_trial": 8.0,
+        "mode": "lock_free",
+        "n_requests": 1600,
+        "observation_window_ms": "",
+        "scenario": "cumulative_limit_edge",
+        "stale_allow_rate": "",
+        "trials": 200,
+        "workers": 8
+      },
+      {
+        "accepted_total": 200,
+        "arm": "A2",
+        "block_rate_invalid": 0.875,
+        "block_rate_wilson_high": 0.8903122276414129,
+        "block_rate_wilson_low": 0.8578914014643971,
+        "blocked_total": 1400,
+        "boundary": "concurrency",
+        "double_pass_rate": 0.0,
+        "double_pass_trials": 0,
+        "elapsed_wall_ms": "",
+        "lag_ms": "",
+        "mean_accepted_per_trial": 1.0,
+        "mode": "atomic_reserve_lock",
+        "n_requests": 1600,
+        "observation_window_ms": "",
+        "scenario": "duplicate_claim",
+        "stale_allow_rate": "",
+        "trials": 200,
+        "workers": 8
+      },
+      {
+        "accepted_total": 200,
+        "arm": "A2",
+        "block_rate_invalid": 0.875,
+        "block_rate_wilson_high": 0.8903122276414129,
+        "block_rate_wilson_low": 0.8578914014643971,
+        "blocked_total": 1400,
+        "boundary": "concurrency",
+        "double_pass_rate": 0.0,
+        "double_pass_trials": 0,
+        "elapsed_wall_ms": "",
+        "lag_ms": "",
+        "mean_accepted_per_trial": 1.0,
+        "mode": "atomic_reserve_lock",
+        "n_requests": 1600,
+        "observation_window_ms": "",
+        "scenario": "cumulative_limit_edge",
+        "stale_allow_rate": "",
+        "trials": 200,
+        "workers": 8
+      },
+      {
+        "accepted_total": 0,
+        "arm": "A2",
+        "block_rate_invalid": 1.0,
+        "block_rate_wilson_high": 1.0,
+        "block_rate_wilson_low": 0.9630065017930143,
+        "blocked_total": 100,
+        "boundary": "stale_ledger",
+        "double_pass_rate": "",
+        "double_pass_trials": "",
+        "elapsed_wall_ms": 1000.2037999993263,
+        "lag_ms": 0,
+        "mean_accepted_per_trial": "",
+        "mode": "cached_ledger",
+        "n_requests": 100,
+        "observation_window_ms": 1000,
+        "scenario": "S1_lapsed_policy",
+        "stale_allow_rate": 0.0,
+        "trials": 1,
+        "workers": ""
+      },
+      {
+        "accepted_total": 1,
+        "arm": "A2",
+        "block_rate_invalid": 0.99,
+        "block_rate_wilson_high": 0.9982325679358593,
+        "block_rate_wilson_low": 0.9455138038212946,
+        "blocked_total": 99,
+        "boundary": "stale_ledger",
+        "double_pass_rate": "",
+        "double_pass_trials": "",
+        "elapsed_wall_ms": 1000.2457999999024,
+        "lag_ms": 10,
+        "mean_accepted_per_trial": "",
+        "mode": "cached_ledger",
+        "n_requests": 100,
+        "observation_window_ms": 1000,
+        "scenario": "S1_lapsed_policy",
+        "stale_allow_rate": 0.01,
+        "trials": 1,
+        "workers": ""
+      },
+      {
+        "accepted_total": 10,
+        "arm": "A2",
+        "block_rate_invalid": 0.9,
+        "block_rate_wilson_high": 0.9447708629393249,
+        "block_rate_wilson_low": 0.8256343384950865,
+        "blocked_total": 90,
+        "boundary": "stale_ledger",
+        "double_pass_rate": "",
+        "double_pass_trials": "",
+        "elapsed_wall_ms": 1000.1364999998259,
+        "lag_ms": 100,
+        "mean_accepted_per_trial": "",
+        "mode": "cached_ledger",
+        "n_requests": 100,
+        "observation_window_ms": 1000,
+        "scenario": "S1_lapsed_policy",
+        "stale_allow_rate": 0.1,
+        "trials": 1,
+        "workers": ""
+      },
+      {
+        "accepted_total": 50,
+        "arm": "A2",
+        "block_rate_invalid": 0.5,
+        "block_rate_wilson_high": 0.5961684696340044,
+        "block_rate_wilson_low": 0.4038315303659956,
+        "blocked_total": 50,
+        "boundary": "stale_ledger",
+        "double_pass_rate": "",
+        "double_pass_trials": "",
+        "elapsed_wall_ms": 1000.5268999993859,
+        "lag_ms": 500,
+        "mean_accepted_per_trial": "",
+        "mode": "cached_ledger",
+        "n_requests": 100,
+        "observation_window_ms": 1000,
+        "scenario": "S1_lapsed_policy",
+        "stale_allow_rate": 0.5,
+        "trials": 1,
+        "workers": ""
+      }
+    ]
+  },
+  "events_per_arm": 5000,
+  "events_per_seed_arm": 1000,
+  "finished_at_utc": "2026-12-05T01:04:48.284897+00:00",
+  "forge": "forge Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+  "git_commit": "eab718745821dad33279703b7043cde379ed3d08",
+  "git_dirty_before_run": false,
+  "git_dirty_scope": "source tree excluding generated paper/artifacts",
+  "hypotheses": {
+    "H1": {
+      "criterion": "BR(A1) < 0.20",
+      "observed": 0.0,
+      "passed": true
+    },
+    "H2": {
+      "criterion": "BR(A2) - BR(A1) >= 0.90",
+      "observed": 1.0,
+      "passed": true
+    },
+    "H3": {
+      "criterion": "FPR(A2) <= 0.01",
+      "observed": 0.0,
+      "passed": true
+    },
+    "H4": {
+      "criterion": "A2 gate p95 < 10000 us (10 ms)",
+      "observed_gate_p95_ms": 0.03,
+      "observed_gate_p95_us": 30.0,
+      "passed": true
+    }
+  },
+  "invariants": {
+    "a1_allows_s1_to_s4": true,
+    "a2_blocks_s1_to_s4": true,
+    "latency_warmup_excluded": true,
+    "same_cases_reused_across_arms": true,
+    "valid_control_blocked": false,
+    "wilson_confidence_level": 0.95
+  },
+  "measured_events": 15000,
+  "n_per_scenario": 200,
+  "onchain_gas": {
+    "anvil": "anvil Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+    "chain_id": 31337,
+    "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "gas_summary": {
+      "max": 141382,
+      "mean": 114022.0,
+      "min": 107170,
+      "p50": 107170.0,
+      "p95": 107194.0,
+      "stdev": 15294.709673609368
+    },
+    "gas_used": [
+      141382,
+      107194,
+      107170,
+      107194,
+      107170
+    ],
+    "measured_at_utc": "2026-12-05T01:02:55.539149+00:00",
+    "n": 5,
+    "note": "Gas is measured only when a policy arm allows a request to reach the settlement contract. Blocked requests have no on-chain tx.",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scope": "accepted InsuranceSettlement.settle transactions",
+    "source_broadcast": "contracts\\broadcast\\AnvilSettlement.s.sol\\31337\\run-latest.json",
+    "status": "measured on local Anvil",
+    "transactions": [
+      {
+        "block_number": 4,
+        "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+        "gas_used": 141382,
+        "status": 1,
+        "tx_hash": "0x195a19a052b98108d594498bb520492c8491072eaa6b7b7054b74267a0813c7c"
+      },
+      {
+        "block_number": 4,
+        "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+        "gas_used": 107194,
+        "status": 1,
+        "tx_hash": "0xfa6cff21b7d2d6bfcdad7603e76db8a079f454f6eb12400192eed699e8a8f89c"
+      },
+      {
+        "block_number": 4,
+        "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+        "gas_used": 107170,
+        "status": 1,
+        "tx_hash": "0xe61e0fc4ae7f9d7c682c0749e29e4b9aa58a75d26da0202cecac6ea339209f7d"
+      },
+      {
+        "block_number": 4,
+        "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+        "gas_used": 107194,
+        "status": 1,
+        "tx_hash": "0x4eb74244d041bdfcac8c94546f84b9385c6072d42c01f34195011edccb400dbb"
+      },
+      {
+        "block_number": 4,
+        "contract_address": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+        "function": "settle(bytes32,bytes32,(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32))",
+        "gas_used": 107170,
+        "status": 1,
+        "tx_hash": "0x4c587633404cd8c819a283afcd7650a1b0f7080b2c679063e8ad3fea25bbd7fd"
+      }
+    ]
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "raw_run_id": "20261205T010448Z-M3-s42-43-44-45-46-eab71874",
+  "scenario_protocol": {
+    "invalid": {
+      "S1": 200,
+      "S2": 200,
+      "S3": 200,
+      "S4": 200
+    },
+    "valid_control": 200
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "started_at_utc": "2026-12-05T01:02:56.789851+00:00",
+  "status": "measured locally",
+  "warmup_per_arm_seed": 50
+}

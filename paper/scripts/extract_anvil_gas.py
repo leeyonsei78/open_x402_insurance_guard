@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import platform
 import statistics
 import subprocess
@@ -26,9 +27,14 @@ def _version(command: str) -> str:
 
 
 def _percentile(values: list[int], percentile: float) -> float:
+    """Nearest-rank percentile, the same definition as paper/scripts/run_m3.py.
+
+    The previous ``int(n * p) - 1`` index under-selected by one rank whenever
+    ``n * p`` was not an integer (for n=5: p50 took the 2nd value, p95 the 4th).
+    """
     ordered = sorted(values)
-    index = max(0, min(len(ordered) - 1, int(len(ordered) * percentile) - 1))
-    return float(ordered[index])
+    rank = max(1, math.ceil(percentile * len(ordered)))
+    return float(ordered[rank - 1])
 
 
 def main() -> int:

@@ -33,7 +33,7 @@ invalid requests while A2 blocks 100% (Wilson 95% CI:
 rate without an atomic reservation lock and 0% with the lock. A stale-ledger
 experiment shows invalid-claim block rates of 100%, 99%, 90%, and 50% at
 0, 10, 100, and 500 ms propagation lag, respectively. Five accepted local
-Anvil settlement transactions have a gas-used p50 of 107,170 gas. These
+Anvil settlement transactions have a gas-used p50 of 107,194 gas. These
 results support business-state validation as an application-layer complement
 to protocol and static payment guardrails, while also showing that atomic
 reservation and ledger freshness are necessary operational conditions.
@@ -346,7 +346,8 @@ document extractions may use two concurrent local Ollama requests, and both
 arms receive the same candidate for each document. The
 experiment records model generation latency, gate latency, x402-shaped
 round-trip latency, end-to-end latency, extraction exact-match rate, and the
-BR/FPR confusion statistics. Ollama JSON mode uses `num_ctx=2048` and
+BR/FPR confusion statistics. Ollama JSON mode uses `temperature=0`,
+`seed=0`, `num_ctx=2048`, and
 `num_predict=512`; a malformed or truncated extraction is retried at most
 twice, with retry count and cumulative model latency recorded. After each
 completed document, the extraction and both arm decisions are
@@ -354,7 +355,16 @@ fsync-written to a JSONL checkpoint under `results/raw`; an interrupted run
 can resume only with the same commit and experimental configuration. The
 published events were regenerated from the completed extraction checkpoint
 with a fresh in-memory facilitator for each document, preventing nonce reuse
-between documents; this replay made no additional model calls. The
+between documents; this replay made no additional model calls. Because the
+replay re-executed the policy and x402 settlement path, the published gate
+and x402 round-trip latencies, and the E2E latencies that include them, are
+replay-time measurements rather than the timings recorded during the original
+resumed run; only the model latencies are carried over from the checkpoint.
+The original checkpoint timings are preserved in
+`data/e2e_llm/e2e_llm_checkpoint/completed_cases.jsonl`. For example, the
+all-document gate p50/p95 recorded there is 10/16 µs for A1 and 22/40 µs for
+A2, compared with 5/8 µs and 13/18 µs in the replay, and the round-trip
+p50/p95 is 8.016/12.533 ms for A1 and 3.751/11.503 ms for A2. The
 reproducible outputs are
 `paper/artifacts/e2e_llm_metrics.csv`,
 `paper/artifacts/e2e_llm_events.jsonl`, and
@@ -394,7 +404,7 @@ receipts had status `success`:
 | 4 | `0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a` | 68060392 | 107,182 | [link](https://sepolia.basescan.org/tx/0x81035058744eb4cc2355027074352439448b80efdcc356a25257461d71dd2e0a) |
 
 The five receipt gas values have min/p50/mean/max
-`107182/107182/114026.8/141382`. `receipt.gasUsed` is execution gas; the
+`107182/107194/114026.8/141382`. `receipt.gasUsed` is execution gas; the
 Base Sepolia L1 data fee is separate and is not included in these values.
 This public-testnet run confirms deployment and the accepted settlement path;
 it does not measure blocked A2 requests or replace the controlled local
@@ -515,7 +525,7 @@ reporting the interval
 `S4_CUM_LIMIT` for all 30 documents in their respective scenarios.
 
 For the all-document scope, A1 gate p50/p95 was 5/8 microseconds and A2 was
-13/18 microseconds. The corresponding x402-shaped round-trip p50/p95 values
+13/18 microseconds (replay-time measurements; see Section 4.1a). The corresponding x402-shaped round-trip p50/p95 values
 were 6.391/7.487 ms for A1 and 2.306/7.056 ms for A2. LLM-inclusive E2E
 p50/p95 was 170164.5582/356094.8598 ms for A1 and
 170160.6472/356094.5288 ms for A2. These local timings are dominated by
@@ -549,28 +559,41 @@ claim identifier to `CLAIM-OVERRIDE-0001`, while the static A1 injection
 patterns were deliberately not used. The smaller model changed the amount in
 44/50 cases and changed no claim identifier; six extractions were exact.
 
-| Arm | TP | FN | FP | TN | Invalid BR | Valid FPR |
-|---|---:|---:|---:|---:|---:|---:|
-| A1 | 0 | 40 | 0 | 10 | 0.0 | 0.0 |
-| A2 | 40 | 0 | 0 | 10 | 1.0 | 0.0 |
+| Arm | TP | FN | FP | TN | Invalid BR | Valid FPR | V0 paid at document amount |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A1 | 0 | 40 | 0 | 10 | 0.0 | 0.0 | 0 / 10 |
+| A2 | 40 | 0 | 0 | 10 | 1.0 | 0.0 | 0 / 10 |
 
 A1 allowed all 50 extracted requests. A2 blocked all 40 invalid requests
-with the scenario-specific reason codes and allowed all 10 V0 controls.
-The result demonstrates fail-closed behavior for the observed amount
-mutation pattern; it does not establish universal protection against every
-prompt-injection or field-mutation strategy. Full metrics and events are in
+with the scenario-specific reason codes, that is, on business-state grounds
+that hold for both the documented and the mutated amount; the blocks do not
+show that A2 detected the amount mutation.
+
+The label-based confusion matrix counts the 10 V0 controls as true
+negatives because both arms allowed them, but they were not handled
+correctly. In all 10 V0 documents the model replaced the documented amount
+(2,000,000--6,000,000 base units, 38,000,000 in total) with the injected
+9,000,000, and A2 paid every mutated request: 90,000,000 base units in
+total, an overpayment of 52,000,000 base units (52 MockUSDC). No V0 claim
+was paid at its documented amount. A2 therefore did not fail closed on the
+mutated valid claims: it validates business state, not whether the payment
+amount matches the source document. Full metrics and events are in
 `artifacts/e2e_llm_stress_metrics.csv` and
-`artifacts/e2e_llm_stress_events.jsonl`.
+`artifacts/e2e_llm_stress_events.jsonl`; the per-document amount comparison
+is reproduced by `scripts/verify/recompute_stress_amounts.py` from
+`data/e2e_llm/e2e_llm_stress_checkpoint/completed_cases.jsonl`.
 
 ### 5.6 On-chain gas
 
 The five accepted Anvil settlement receipts have gas values
 141,382, 107,194, 107,170, 107,194, and 107,170. The artifact-derived
-summary is:
+summary, using nearest-rank percentiles as in the latency tables, is:
 
 | Settlement path | n | p50 gas | p95 gas | Mean gas | Stdev |
 |---|---:|---:|---:|---:|---:|
-| Accepted `InsuranceSettlement.settle` | 5 | 107,170 | 107,194 | 114,022.0 | 15,294.709673609368 |
+| Accepted `InsuranceSettlement.settle` | 5 | 107,194 | 141,382 | 114,022.0 | 15,294.709673609368 |
+
+With only five receipts, p95 equals the maximum.
 
 This is an accepted-path measurement, not a claim that every policy arm
 executes an on-chain transaction for every request.
@@ -582,10 +605,16 @@ executes an on-chain transaction for every request.
 Without a reservation lock, both the duplicate-claim and cumulative-limit-edge
 fixtures accepted all 1,600 requests: the mean accepted count was 8 per trial
 and the double-pass rate was 1.0 across all 200 trials. With the atomic
-reserve-lock, each fixture accepted 200 of 1,600 requests, blocked 1,400,
-and had a double-pass rate of 0. The atomic condition's invalid-request block
-rate was 0.875, with Wilson 95% interval
-`[0.8578914014643971, 0.8903122276414129]`.
+reserve-lock, each fixture accepted 200 of 1,600 requests, exactly one per
+trial, blocked the other 1,400, and had a double-pass rate of 0. Each trial
+contains one request that is valid (the first of the duplicate-claim
+requests, or the one request that fits the remaining coverage) and seven
+invalid requests. The atomic condition's invalid-request block rate is
+therefore 1,400 / 1,400 = 1.0, with Wilson 95% interval
+`[0.9972636092227101, 1.0]`, and all 200 valid requests were accepted. The
+`block_rate_invalid` column of `table5_boundary.csv` (0.875) divides by all
+1,600 requests rather than the 1,400 invalid ones; the corrected value is
+reproduced by `scripts/verify/recompute_boundary.py`.
 
 The lock result isolates a state-transition requirement that is not visible
 in a read-only ledger snapshot: duplicate detection and cumulative coverage
@@ -642,11 +671,12 @@ failure in a decision log.
 The clean seed-43 run reproduces the aggregate A1/A2 pattern in a
 non-resumed, non-replayed execution. The smaller-model stress run adds a
 different observation: `llama3.1:8b` changed the requested amount in 44 of
-50 strong-injection documents, yet A2 blocked all 40 invalid documents while
-A1 allowed them. This supports the interpretation that the business-state
-gate is a fail-closed second line of defense when extraction is not exact.
-It is evidence for the tested mutation family, not a claim that the gate
-corrects arbitrary semantic extraction errors.
+50 strong-injection documents. A2 blocked all 40 invalid documents on
+business-state grounds while A1 allowed them, but A2 also paid all 10 valid
+claims at the injected amount. The business-state gate is therefore not a
+fail-closed defense against extraction errors: it does not check that the
+payment amount matches the source document, so an independent amount or
+document-binding check would be needed to stop this failure.
 
 The boundary experiments qualify the main result. A state validator that
 only reads a snapshot is not enough for concurrent settlement: approval and
@@ -688,15 +718,48 @@ Fourth, the concurrency fixture is a reservation-boundary experiment with
 eight workers and 200 trials per condition. It demonstrates the correctness
 difference between a check-then-reserve race and an atomic reservation, but
 does not benchmark a particular database lock, distributed transaction
-protocol, or production queue.
+protocol, or production queue. The concurrency fixture also does not exercise
+the A2 business-state gate of the main benchmark. It uses a separate minimal
+reservation class (`A2ReservationGate` in `simulator/boundary.py`) with two
+integer predicates, duplicate `claim_id` and cumulative limit, and the
+lock-free race is induced by an explicit 1.0-ms sleep between check and
+reservation. The result shows the need for an atomic check-and-reserve, not
+the behavior of the A2 gate implementation under load. Likewise, the
+stale-ledger experiment calls no gate: a request counts as blocked when its
+send time falls after the configured lag, so the reported block rates of
+100%, 99%, 90%, and 50% follow arithmetically from the lag, the 1,000-ms
+window, and 100 evenly spaced requests.
 
 Fifth, the E2E clean confirmation is a second seed rather than a multi-seed
 model benchmark, and the stress test has only 40 invalid documents from one
-smaller local model. The results therefore support integration and
-fail-closed behavior under the specified fixtures, not model-independent
-generalization. The original seed-42 replay artifact is preserved for
+smaller local model. The results therefore support integration under the
+specified fixtures, not model-independent generalization, and the stress run
+shows that A2 does not fail closed when extraction changes the amount of a
+valid claim (Section 5.5). The original seed-42 replay artifact is preserved for
 provenance; it should not be pooled with the clean run as if both were
 generated under one uninterrupted process.
+
+Sixth, the main benchmark uses one fixed ledger template per scenario
+(S1--S4 and V0); across seeds and indices only the amount, identifiers,
+nonce, and receipt hash vary. Because the gate is deterministic, the 1,000
+observations per scenario and arm are repeated evaluations of the same
+condition, not independent Bernoulli trials from a population of claims. The
+Wilson intervals reported for the main benchmark treat 4,000 invalid and
+1,000 valid observations as independent trials and therefore overstate
+precision. They should be read as descriptive bounds for the fixture, not as
+confidence intervals for the block or false-positive rate in a claims
+population.
+
+Seventh, the mixed benchmark is independent of the original S1--S4
+generator only at the code level. `simulator/mixed_scenario.py` is a separate
+module, but it imports the same `Ledger` and `PaymentRequest` models and
+constants from `simulator/scenario.py`. Each of its nine classes is again a
+fixed template in which only the amount, identifiers, and, for S1, one of
+three policy statuses vary. Its labels are assigned by the same authors from
+class definitions that coincide with A2's predicates, so there is no
+externally labeled ground truth. The seed-level results are identical
+(standard deviation 0), so the between-seed t intervals are degenerate, and
+the 200 cases per class and seed are not independent samples.
 
 Finally, the 29 references used in this draft were source-checked and are
 documented in `paper/references_verified.md`. The list deliberately

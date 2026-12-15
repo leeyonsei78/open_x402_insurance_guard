@@ -1,0 +1,22 @@
+{
+  "created_at_utc": "2026-12-05T10:39:20.360057+00:00",
+  "git_commit": "93e03323e5f456143a0bb2056a6aade28c3f248a",
+  "invalid_per_scenario": 30,
+  "llm_workers": 2,
+  "max_extraction_retries": 2,
+  "migrated_from_commit": "9f9378b",
+  "migrated_from_fixture_commit": "9f9378b",
+  "migrated_legacy_prompt_cases": 24,
+  "migration_reason": "document_prompt recorded for exact-match recomputation; no LLM or policy event rerun",
+  "model": "qwen2.5:14b",
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "replay_commit": "93e03323e5f456143a0bb2056a6aade28c3f248a",
+  "seed": 42,
+  "status": "in_progress",
+  "valid_cases": 100,
+  "worker_history": [
+    2,
+    4,
+    2
+  ]
+}

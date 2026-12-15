@@ -57,6 +57,12 @@ tests/_artifacts/
 *.parquet
 *.pcap
 
+# ---------- Published reproducibility data (see data/README.md) ----------
+# data/ holds copies of the raw outputs behind the paper's numbers. Only the
+# broadcast copies need an exception: the generic `broadcast/` rule above
+# would otherwise exclude them. Do not place secrets or caches under data/.
+!data/broadcast/
+
 # ---------- macOS ----------
 .DS_Store
 .AppleDouble
