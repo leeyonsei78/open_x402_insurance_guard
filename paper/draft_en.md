@@ -752,7 +752,10 @@ specified fixtures, not model-independent generalization, and the stress run
 shows that A2 does not fail closed when extraction changes the amount of a
 valid claim (Section 5.5). The original seed-42 replay artifact is preserved for
 provenance; it should not be pooled with the clean run as if both were
-generated under one uninterrupted process.
+generated under one uninterrupted process. The LLM experiments used only two
+local models, `qwen2.5:14b` for the original and clean runs and
+`llama3.1:8b` for the stress run; dependence of the results on model scale
+and model family is not examined here and is left to future work.
 
 Sixth, the main benchmark uses one fixed ledger template per scenario
 (S1--S4 and V0); across seeds and indices only the amount, identifiers,
@@ -827,6 +830,17 @@ generated at source commit
 `43c4c8879b44a154be719f2f177e102b2fd42e94` and are intentionally reported
 as separate runs. The independent mixed benchmark was generated at source
 commit `ba46f4f` and is intentionally reported as a separate benchmark.
+
+### Data availability
+
+The source code, raw measurement outputs, and verification scripts that
+support the findings of this study are available in the repository
+https://github.com/leeyonsei78/open_x402_insurance_guard at tag
+`x402-ksii-tiis-v1`. Raw outputs are stored under `data/` with SHA-256
+checksums in `data/SHA256SUMS`, and `data/README.md` maps each file to the
+tables and figures it reproduces. An archived copy of the tagged release is
+available at [ZENODO_DOI]. All data are synthetic; no real customer,
+contract, or payment data were used.
 
 ## 9. Conclusion
 

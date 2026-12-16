@@ -394,6 +394,9 @@ A2 게이트 구현의 부하 시 동작을 보여주지 않는다. stale-ledger
 일반화나 모든 prompt injection에 대한 보장이 아니라 고정된 fixture에서의
 통합 동작 확인으로 해석한다. 특히 stress test는 추출 단계에서 정상
 청구의 금액이 바뀌면 A2가 fail-closed로 동작하지 않음을 보여준다(5.3b절).
+LLM 실험에는 `qwen2.5:14b`(기존 실행·clean run)와 `llama3.1:8b`(stress
+run) 두 모델만 사용했다. 모델 규모와 종류에 따른 결과 의존성은 이
+연구에서 다루지 않으며 후속 연구로 남긴다.
 여섯째, 주 벤치마크는 시나리오(S1--S4, V0)마다 고정된 원장 템플릿
 하나를 쓰고, seed와 index에 따라 금액·식별자·nonce·receipt hash만
 바뀐다. 게이트가 결정론적이므로 시나리오·Arm별 1,000건은 같은 조건의
@@ -442,3 +445,13 @@ AP2 [4]의 연도는 문서에 게시일이 없어 비워 두었다. 투고 전�
 - [mixed_independent_summary.json](artifacts/mixed_independent_summary.json)
 - [mixed_independent_manifest.json](artifacts/mixed_independent_manifest.json)
 - [testnet_base_sepolia.json](artifacts/testnet_base_sepolia.json)
+
+### 데이터 가용성
+
+이 연구의 결과를 뒷받침하는 소스 코드, 원시 측정 출력, 검증 스크립트는
+저장소 https://github.com/leeyonsei78/open_x402_insurance_guard 의 태그
+`x402-ksii-tiis-v1`에서 받을 수 있다. 원시 출력은 `data/`에 있고
+SHA-256 해시는 `data/SHA256SUMS`에 있으며, `data/README.md`에 파일별로
+재현하는 표·그림을 정리했다. 태그 시점 사본의 보관 DOI는
+[ZENODO_DOI]이다. 모든 데이터는 합성 데이터이며 실제 고객·계약·결제
+데이터는 사용하지 않았다.
