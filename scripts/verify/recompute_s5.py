@@ -139,6 +139,7 @@ def main(run_dir):
     problems = []
 
     replay_rows = defaultdict(list)
+    regression_mismatches = defaultdict(int)  # cases whose stored A0-A2 decision differs from the run
     arms_by_case = {}
     fixture_rows = []
     for event in events:
@@ -161,9 +162,12 @@ def main(run_dir):
             arms[arm] = a3_from_stored(raw["arms"], request, [bound], fields)
             if arms[arm] != event["decisions"][arm]:
                 problems.append(f"{key}: {arm} recomputed {arms[arm]} != run {event['decisions'][arm]}")
+        case_differs = False
         for arm in ("A0", "A1", "A2"):
             if arm in raw["arms"] and arms[arm] != event["decisions"][arm]:
                 problems.append(f"{key}: {arm} stored {arms[arm]} != run {event['decisions'][arm]}")
+                case_differs = True
+        regression_mismatches[event["source"]] += case_differs
         arms_by_case[key] = arms
         replay_rows[event["source"]].append(
             {"source": event["source"], "case_id": event["case_id"], "label": event["label"],
@@ -171,6 +175,8 @@ def main(run_dir):
         )
 
     recomputed = {source: metrics(rows, arms_by_case) for source, rows in replay_rows.items()}
+    for source in recomputed:
+        recomputed[source]["regression_mismatches"] = regression_mismatches[source]
     qwen_valid = [r for s in ("original", "clean") for r in replay_rows.get(s, []) if r["label"] == "VALID"]
     recomputed["qwen_valid_fpr_A3_full"] = {
         "blocked": sum(not arms_by_case[(r["source"], r["case_id"])]["A3-full"]["allow"] for r in qwen_valid),
