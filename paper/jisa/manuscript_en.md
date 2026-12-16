@@ -6,33 +6,30 @@ ORCID: https://orcid.org/0009-0001-2693-1482
 
 ## Abstract
 
-AI agents paying through x402-style HTTP 402 flows can issue payments that
-are correctly signed, sent to an allowlisted recipient, and within the amount
-limit, yet invalid under the insurer's policy and claim state. We present a
+AI agents paying through x402-style HTTP 402 flows can issue correctly
+signed payments to an allowlisted recipient within the amount limit that are
+invalid under the insurer's policy and claim state. We present a
 deterministic business-state gate that re-reads the policy and claim ledger
 before settlement and treats the large language model (LLM) agent as an
-untrusted request producer rather than an authority. We analyse the gate
-against a threat model in which prompt injection reaches the agent through
-claim documents, and evaluate it in a local testbed with synthetic ledgers,
-MockUSDC settlement, and local LLM extraction. In functional verification
-over 4,000 invalid and 1,000 valid requests per arm, static amount,
-allowlist, and injection guardrails blocked 0% of four business-state
-violations, whereas the gate blocked 100% with no observed false positives
-and a 30 µs p95 gate latency; a separately generated mixed test set showed
-the same split. This split is expected by construction, since the invalid
-cases are built to pass the static checks. The key negative finding comes
-from an injection stress test: a local 8B model replaced the amount in all 10
-valid claim documents, and the gate paid every altered claim, overpaying 52
+untrusted request producer. We analyse and evaluate the gate locally against
+prompt injection through claim documents, using synthetic ledgers, MockUSDC
+settlement, and local LLM extraction. In functional verification over 4,000
+invalid and 1,000 valid requests per arm, static amount, allowlist, and
+injection guardrails blocked 0% of four business-state violations, whereas
+the gate blocked 100% with no observed false positives and a 30 µs p95 gate
+latency; a separate mixed test set showed the same split, expected by
+construction since the invalid cases are built to pass the static checks. In
+the key negative finding, a local 8B model under injection stress replaced
+the amount of all 10 valid claims, and the gate paid them all, overpaying 52
 MockUSDC, because business-state validity does not establish that the amount
-matches the source document. A post-hoc six-field document-binding check
-removed this overpayment and blocked incident-date and diagnosis-code
-tampering, but held all 10 valid claims and cannot detect substitution of
-another valid claim or same-pipeline binding. Illustrative boundary fixtures
-show that protection also depends on atomic check-and-reserve and ledger
-freshness.
+matches the document. A post-hoc six-field document-binding check removed
+this overpayment and blocked incident-date and diagnosis-code tampering, but
+held all 10 valid claims and misses substitution of another valid claim and
+same-pipeline binding. Illustrative boundary fixtures show protection also
+depends on atomic check-and-reserve and ledger freshness.
 Business-state validation is therefore necessary but not sufficient: agent
-payment gates also need independent amount–document binding, atomic
-reservation, and bounded ledger staleness.
+payment gates need independent amount–document binding, atomic reservation,
+and bounded ledger staleness.
 
 **Keywords:** x402; AI agent payment security; insurance claims;
 business-state validation; prompt injection; runtime policy enforcement;
