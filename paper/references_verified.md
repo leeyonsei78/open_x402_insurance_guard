@@ -5,9 +5,10 @@
 
 ## 이 파일의 규칙
 
-- 수록된 **29편 전부**를 2026-12-05에 `web_search` / `web_fetch`로 원문(또는 원문 페이지)을 열어 존재와 서지 정보를 확인했다. 기억이나 추측으로 저자·연도·제목·식별자를 채운 항목은 없다.
+- [1]–[29] **29편 전부**를 2026-12-05에 `web_search` / `web_fetch`로 원문(또는 원문 페이지)을 열어 존재와 서지 정보를 확인했다. 기억이나 추측으로 저자·연도·제목·식별자를 채운 항목은 없다.
+- [30]–[33]은 2026-12-16에 추가했다. PDF를 내려받아 해당 쪽을 직접 열어 확인했고, 문서에서 확인하지 못한 서지 정보는 `[VERIFY]`로 남겼다.
 - 각 항목의 `검증` 줄에 실제로 연 URL을 적었다. 같은 날 재확인할 수 있다.
-- `종류` 표기: `[표준]` 국제표준·EIP/ERC, `[스펙]` 프로토콜 규격 문서, `[동료심사]` 학회/저널 게재, `[프리프린트]` arXiv만 있는 상태, `[소프트웨어]` 공개 저장소, `[벤치마크]` 산업 벤치마크.
+- `종류` 표기: `[표준]` 국제표준·EIP/ERC, `[스펙]` 프로토콜 규격 문서, `[동료심사]` 학회/저널 게재, `[프리프린트]` arXiv만 있는 상태, `[소프트웨어]` 공개 저장소, `[벤치마크]` 산업 벤치마크, `[보고서]` 연구기관 보고서.
 - SCIE 투고본에서 인용할 때는 `[프리프린트]`·`[소프트웨어]`·`[벤치마크]` 항목을 "선행 구현/실무 자료"로만 쓰고, 이론적 주장의 근거로 쓰지 않는다.
 - 원고는 아직 Related Work 절이 없다. 아래 `인용 위치`는 현행 `draft_en.md`의 절 번호(§1–§9)와, PLAN.md가 예정한 "§2 Background & Related Work" 신설을 함께 가리킨다.
 
@@ -24,7 +25,8 @@
 | G | 스마트컨트랙트 접근제어·동시성(TOCTOU) | 4 | [21]–[24] |
 | H | 보험 청구 심사·인슈어테크 검증 | 3 | [25]–[27] |
 | I | 정산 서명 표준 (EIP-712/ERC-3009) | 2 | [28]–[29] |
-| | **합계** | **29** | |
+| J | 보험 청구 처리 규범·손해사정 실무 (2026-12-16 추가) | 4 | [30]–[33] |
+| | **합계** | **33** | |
 
 ---
 
@@ -249,6 +251,77 @@
 - **URL**: https://eips.ethereum.org/EIPS/eip-3009
 - **검증**: EIPS 페이지에서 제목("ERC-3009", 구 EIP-3009)·저자 3인·생성일 확인. 임의 32바이트 nonce, `validAfter`/`validBefore`, EIP-712 서명 기반 `transferWithAuthorization`, ERC-20 allowance 패턴의 취약성 동기 확인. USDC의 `TransferWithAuthorization` 경로가 이 표준을 따른다.
 - **본 논문과의 비교/인용 위치**: §2.1·§4.2 MockUSDC 정산 경로의 표준 근거. "nonce는 온체인에서 1회 소비되지만 HTTP 계층의 서비스 부여는 별도 멱등성이 필요하다"는 본 논문의 문제 설정(그리고 [7] Attack II와의 연결)에 인용.
+
+---
+
+## J. 보험 청구 처리 규범·손해사정 실무
+
+2026-12-16 추가. `paper/jisa/manuscript_en.md` §4(보험 지급 업무 흐름)의 근거다. 네 항목 모두 PDF를 내려받아 해당 쪽을 직접 열어 확인했다. 원고 §4에서는 업무 흐름을 설명하는 근거로만 쓰고, 테스트베드가 이 규정을 준수한다는 주장에는 쓰지 않는다. 번호는 `paper/jisa/manuscript_en.md`의 참고문헌 번호와 같다.
+
+### [30] IAIS ICPs and ComFrame (December 2024), ICP 19 Conduct of Business, Standard 19.10
+- **서지**: International Association of Insurance Supervisors (IAIS). (2024). *Insurance Core Principles and Common Framework for the Supervision of Internationally Active Insurance Groups* (December 2024). ICP 19 Conduct of Business, Standard 19.10, pp. 318–319.
+- **종류**: [표준] (국제 보험감독 원칙. 동료심사 문헌 아님)
+- **URL**: https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf
+- **검증**:
+  - 표지(1쪽): IAIS 로고와 "International Association of Insurance Supervisors", 제목 "Insurance Core Principles and Common Framework for the Supervision of Internationally Active Insurance Groups", "December 2024". 쪽 꼬리말 "IAIS ICPs and ComFrame - December 2024", "Page n of 385".
+  - Standard 19.10(318쪽): "The supervisor requires insurers to handle claims in a timely, fair and transparent manner."
+  - 19.10.2(318쪽): "Insurers should maintain written documentation on their claims handling procedures, which include all steps from the claim being raised to its settlement. Such documentation may include expected timeframes for these steps, which might be extended in exceptional cases."
+  - 19.10.7(319쪽): "A fair claims assessment process requires avoidance of conflicts of interest, as well as appropriate competence and ongoing training of the staff involved."
+  - 19.10.9(319쪽): 청구 정산 과정에서 "claims settlement amount, or coverage"를 두고 분쟁이 생길 수 있다.
+- **2017년판과 비교**: 이전 항목은 2017년 단독본(ICP 19, "As adopted on 2 November 2017", 28쪽, https://www.iais.org/uploads/2022/01/171102-Revised-ICP-19-adopted.pdf, 22–23쪽)이었다. 두 판의 19.10 부분을 텍스트로 뽑아 단어 단위로 비교하고 해당 쪽을 눈으로 확인했다.
+  - Standard 19.10 문장은 두 판이 같다.
+  - 19.10.2–19.10.12 지침도 같다.
+  - 19.10.1의 끝부분만 다르다: 2017년 "…dispute resolution policies and procedures in place." → 2024년 "…policies and processes in place."
+  - 그 밖의 차이는 텍스트 추출에서 생긴 것(문단 번호 누락, 쪽 머리글)이다.
+- **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단(청구를 적시·공정·투명하게 처리하고, 접수부터 정산까지의 절차를 문서로 유지), Table 1의 Intake·Document review·Record keeping 행. 19.10.2는 *절차*를 문서화하라는 지침이며, 개별 결정의 기록을 요구하는 문장은 아니다. 그래서 원고의 Record keeping 행도 "Claims-handling procedures are maintained as written documentation"으로 썼다.
+
+### [31] NAIC Unfair Claims Settlement Practices Act (Model 900), Section 4
+- **서지**: National Association of Insurance Commissioners (NAIC). (1997). *Unfair Claims Settlement Practices Act* (Model 900), Section 4. In *NAIC Model Laws, Regulations, Guidelines and Other Resources* (January 1997), MO-900-1–MO-900-4.
+- **종류**: [표준] (미국 주 입법용 모델법. 동료심사 문헌 아님)
+- **URL**: https://content.naic.org/sites/default/files/model-law-900.pdf
+- **검증**: 1쪽 머리글 "NAIC Model Laws, Regulations, Guidelines and Other Resources—January 1997", 제목 "UNFAIR CLAIMS SETTLEMENT PRACTICES ACT", 꼬리말 "© 1997 National Association of Insurance Commissioners"와 쪽 표기 "MO-900-1"을 확인했다(전체 4쪽).
+  - Prefatory Note: 1990년 6월 별도 법안으로 채택.
+  - 4쪽 "Chronological Summary of Actions": 1972, 1990(adopted free-standing claims settlement practices act), 1991(amended and reprinted).
+  - Section 4 "Unfair Claims Practices Defined"(MO-900-2~3쪽)는 A–N 14개 항목이다. 이 논문과 관련된 항목:
+    - C. "Failing to adopt and implement reasonable standards for the prompt investigation and settlement of claims arising under its policies;"
+    - F. "Refusing to pay claims without conducting a reasonable investigation;"
+    - G. "Failing to affirm or deny coverage of claims within a reasonable time after having completed its investigation related to such claim or claims;"
+    - J. "Making claims payments to an insured or beneficiary without indicating the coverage under which each payment is being made;"
+- **미확인**: 문서의 "Model 900" 표기는 쪽 번호 "MO-900"에서 나온 것이다. 문서 안에 "Model Law 900"이라는 문구는 따로 없다. NAIC가 이 판 이후 개정판을 냈는지는 `[VERIFY]`. 인용 연도는 판 표기(1997)를 따랐다.
+- **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단과 Table 1 Coverage verification 행(4.G: 조사 후 보장 인정·거절). 미국 모델법이므로 특정 관할의 실무를 대표한다고 쓰지 않는다.
+
+### [32] 송윤아·홍민지 (2021). 손해사정제도 개선방안 연구. 보험연구원 연구보고서 2021-01
+- **서지**: 송윤아, 홍민지. (2021). *손해사정제도 개선방안 연구* (연구보고서 2021-01). 보험연구원. ISBN 979-11-89741-39-6 (세트 979-11-85691-50-3).
+- **종류**: [보고서] (연구기관 보고서. 동료심사 문헌 아님)
+- **URL**: 전문 https://www.kiri.or.kr/pdf/%EC%A0%84%EB%AC%B8%EC%9E%90%EB%A3%8C/nre2021-01.pdf (233쪽). 목록 상세 https://www.kiri.or.kr/report/reportList.do?docId=6278&catId=4 . 장별 파일 `nre2021-01-1.pdf`(Ⅰ장), `nre2021-01-2.pdf`(Ⅱ장)도 있다.
+- **검증**:
+  - 전문 PDF 표지(1쪽): "연구보고서 2021 01", 제목 "손해사정제도 개선방안 연구", 저자 "송윤아·홍민지", 발행 "kiri 보험연구원".
+  - 판권면(233쪽): "연구보고서 2021-01", "손해사정제도 개선방안 연구", 발행일 "2021년 1월", 발행인 안철경, 발행처 "보험연구원", ISBN 979-11-89741-39-6, 979-11-85691-50-3(세트).
+  - 머리말 날짜: "2021년 1월 보험연구원 원장 안 철 경".
+  - 누리집 연구보고서 목록(catId=4, 13쪽)과 상세(docId=6278)는 제목 "손해사정제도 개선방안 연구", "저자 : 송윤아,홍민지", 날짜 "2021-05", 권호 "21-01"로 표시한다. 연도는 판권면과 같지만 월(2021-05)은 판권면 발행일(2021년 1월)과 다르다. 인용에는 판권면 값을 쓴다.
+  - 내용: Ⅰ장 3쪽 손해사정의 정의("보험사고가 발생한 경우에 그 사실관계를 파악하고 보험약관 및 관련 법규에 근거하여 지급 책임 및 범위를 판단한 후 손해액을 평가하여 이를 기초로 지급보험금을 산정하는 일련의 업무")와 "보험회사는 손해사정의 주체이다(상법 제658조)". Ⅱ장 10쪽 〈표 Ⅱ-1〉(보험업법 제188조)과 〈표 Ⅱ-2〉(손해사정 절차 5단계; 자료: 조규성(2013)). 9쪽 박세민(2015)의 3단계 구분. 6쪽 각주 4: 보험사기는 연구범위 밖.
+- **미확인**: 영문 제목은 표지·판권면·누리집에 없다. 저자 로마자 표기도 문서에 없다. 학술지 형식이 요구하면 `[VERIFY]`.
+- **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단과 Table 1 Amount determination 행(손해액 평가와 지급보험금 산정). 〈표 Ⅱ-2〉는 조규성(2013)의 2차 인용이라 원고에서는 인용하지 않았다. 보험사기 단계의 근거로는 쓰지 않는다(각주 4).
+
+### [33] IAIS ICPs and ComFrame (December 2024), ICP 21 Countering fraud in insurance
+- **서지**: International Association of Insurance Supervisors (IAIS). (2024). *Insurance Core Principles and Common Framework for the Supervision of Internationally Active Insurance Groups* (December 2024). ICP 21 Countering fraud in insurance, p. 339.
+- **종류**: [표준]
+- **URL**: https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf
+- **검증**: 339쪽 상자 제목 "ICP 21 Countering fraud in insurance"와 원칙 문장 "The supervisor requires that insurers and intermediaries take effective measures to deter, prevent, detect, report and remedy fraud in insurance."를 확인했다. 목차에도 "ICP 21 Countering fraud in insurance ... 339"가 있다.
+  - 하위 기준 21.1–21.5는 입법(21.1)과 감독당국의 이해·감독체계·효과성 점검·협력(21.2–21.5)을 다룬다.
+  - 보험회사 자체 조치는 원칙 문장과 도입 지침(21.0.4 "Insurers and intermediaries need to understand and take steps to minimise their vulnerability to fraud.", 21.0.7)에 나온다.
+- **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단과 Table 1 Fraud review 행. 원칙 문장만 인용했고, 하위 기준이 보험회사의 개별 청구 심사 절차를 정한다고 쓰지 않았다.
+
+### J군 적용 결과
+
+원고 §4의 `[CITATION NEEDED]` 10곳은 다음과 같이 처리했다.
+
+- **[30]으로 뒷받침:** 첫 문단의 단계 구분, Intake, Document review, Record keeping
+- **[31]:** Coverage verification
+- **[32]:** Amount determination
+- **[33]:** Fraud review
+- **인용 없이 "In our testbed, …"로 다시 씀:** Duplicate check, Limit check and reservation
+- **남은 1곳:** Payment execution 행. 지시 목록에 없어 `[CITATION NEEDED]`로 남겼다. [31] 4.J가 후보다.
 
 ---
 

@@ -246,26 +246,33 @@ which goals it does and does not enforce, and Section 7 measures each.
 ## 4. Insurance Claim-Payment Workflow and Testbed Mapping
 
 Automated claim payment is the setting in which a business-state gate would
-operate. A typical claim-payment process moves from claim intake through
-document review, coverage verification, duplicate and prior-payment checks,
-determination of the payable amount, payment authorization and execution,
-and record keeping, with fraud review and human adjustment for selected
-claims [CITATION NEEDED]. Table 1 maps these stages onto the testbed and
-marks which stages are modelled.
+operate. Insurance supervisory standards expect insurers to handle claims
+in a timely, fair and transparent manner and to maintain written
+documentation of their claims-handling procedures covering all steps from
+the claim being raised to its settlement [30, Standard 19.10]. Within such a
+process, coverage of a claim is affirmed or denied after investigation [31,
+Section 4], the loss is assessed and the payable benefit is calculated [32],
+and insurers take measures to deter, prevent, detect, report and remedy
+fraud [33]. We use these sources only to describe the workflow; the testbed
+does not implement, and is not evaluated for conformance with, any of these
+standards or laws. Table 1 maps the stages onto the testbed and marks which
+stages are modelled. Two stages, duplicate checking and limit checking with
+reservation, are described as design choices of our testbed rather than as
+features of a cited process.
 
 **Table 1.** Insurance claim-payment stages and their testbed counterparts.
 
 | Stage | Function in a claim-payment process | Testbed counterpart | Modelled | Related experiment |
 |---|---|---|---|---|
-| Intake | Claim and supporting documents are submitted [CITATION NEEDED] | Synthetic unstructured claim document (E3) or generated `PaymentRequest` (E1, E2) | Synthetic | All |
-| Document review | Claim data are read from documents [CITATION NEEDED] | Local LLM extraction to a JSON `PaymentRequest` | Yes, as an attack path | E3 |
-| Coverage verification | Policy in force, waiting period, exclusions [CITATION NEEDED] | S1 and S3 predicates over the policy record | Yes | E1–E3 |
-| Duplicate check | Same incident or receipt already paid [CITATION NEEDED] | S2 predicate over paid claims | Yes | E1–E3 |
-| Amount determination | Payable amount is assessed or adjusted [CITATION NEEDED] | Not modelled; the amount is taken from the request | No | E3 stress |
-| Limit check and reservation | Remaining coverage is checked and reserved [CITATION NEEDED] | S4 predicate; separate reservation fixture | Partly | E1–E4 |
+| Intake | A claim is raised and enters the insurer's documented claims-handling steps [30] | Synthetic unstructured claim document (E3) or generated `PaymentRequest` (E1, E2) | Synthetic | All |
+| Document review | Claim information is processed within the documented claims-handling steps [30] | Local LLM extraction to a JSON `PaymentRequest` | Yes, as an attack path | E3 |
+| Coverage verification | Coverage of the claim is affirmed or denied after investigation [31] | S1 and S3 predicates over the policy record | Yes | E1–E3 |
+| Duplicate check | In our testbed, a payment for an incident and receipt that were already paid is treated as invalid | S2 predicate over paid claims | Yes | E1–E3 |
+| Amount determination | The loss is assessed and the payable benefit is calculated [32] | Not modelled; the amount is taken from the request | No | E3 stress |
+| Limit check and reservation | In our testbed, a payment that would exceed cumulative coverage is treated as invalid, and approval must reserve the coverage it consumes | S4 predicate; separate reservation fixture | Partly | E1–E4 |
 | Payment execution | Payment is authorized and transferred [CITATION NEEDED] | 402 challenge, EIP-712/EIP-3009 authorization, facilitator, `InsuranceSettlement` on a local chain | Synthetic | E1, E5 |
-| Record keeping | Decisions are recorded for audit [CITATION NEEDED] | Reason code and evidence per decision | Yes | E1–E3 |
-| Fraud review and human adjustment | Selected claims are investigated or reviewed by staff [CITATION NEEDED] | Not modelled | No | — |
+| Record keeping | Claims-handling procedures are maintained as written documentation [30] | Reason code and evidence per decision | Yes | E1–E3 |
+| Fraud review | Insurers take measures to deter, prevent, detect, report and remedy fraud [33] | Not modelled | No | — |
 | Core-system synchronization | Gate-side view is updated from the system of record | Stale-ledger fixture | Partly | E4 |
 
 Two gaps in the mapping matter for interpretation. First, the testbed has no
@@ -359,9 +366,11 @@ the predicates, and Section 7.4 measures them with separate fixtures.
 
 ## 6. Evaluation Method
 
-All experiments ran on a single Windows 11 PC ([HW_SPEC]) with Python 3.13.3
-and Foundry/Anvil 1.10.1, using synthetic ledgers and no real customer,
-contract, or payment data.
+All experiments ran on a single PC (Intel Core i5-12400F, 6 cores and 12
+threads; 31.84 GiB RAM; NVIDIA GeForce RTX 3050 with 6 GB) under Windows 11
+(build 10.0.26200), with Python 3.13.3, Ollama 0.40.21, and Foundry/Anvil
+1.10.1, using synthetic ledgers and no real customer, contract, or payment
+data.
 
 ### 6.1 E1: Main benchmark
 
@@ -665,8 +674,9 @@ request models, each of its nine classes is again a fixed template, and its
 labels were assigned by the authors from class definitions that coincide
 with A2's predicates.
 
-**A single PC.** All measurements were taken on a single Windows 11 PC
-([HW_SPEC]). Latencies are in-process timings on that machine, not network
+**A single PC.** All measurements were taken on a single PC (Intel Core
+i5-12400F, 31.84 GiB RAM, NVIDIA GeForce RTX 3050 6 GB, Windows 11 build
+10.0.26200). Latencies are in-process timings on that machine, not network
 or production-chain latencies, and were not repeated on other hardware.
 
 **Only two LLMs.** The LLM experiments used only two local models,
@@ -689,11 +699,13 @@ Anvil, with five confirming receipts on Base Sepolia. Neither measures
 blocked requests or production economics.
 
 **Workflow mapping.** Section 4 maps a generic claim-payment process onto
-the testbed; amount determination, fraud review, and human adjustment are
-not modelled, and the mapping is not validated against a specific insurer's
-process.
+the testbed; amount determination and fraud review are not modelled, and
+the mapping is not validated against a specific insurer's process. The
+supervisory standards, model law, and report cited there [30–33] are used
+only to describe the workflow; the testbed does not demonstrate conformance
+with them.
 
-The 29 references were source-checked; software artifacts and industry
+All 33 references were source-checked; software artifacts and industry
 benchmarks [12, 13, 16] are used only to characterize practice, not as
 peer-reviewed evidence.
 
@@ -862,3 +874,27 @@ https://eips.ethereum.org/EIPS/eip-712
 [29] Kim, P. J., Britz, K., & Knott, D. (2020). *ERC-3009: Transfer With
 Authorization*. Ethereum Improvement Proposals.
 https://eips.ethereum.org/EIPS/eip-3009
+
+[30] International Association of Insurance Supervisors (IAIS). (2024).
+*Insurance Core Principles and Common Framework for the Supervision of
+Internationally Active Insurance Groups* (December 2024). ICP 19 Conduct of
+Business, Standard 19.10, pp. 318–319.
+https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf
+
+[31] National Association of Insurance Commissioners (NAIC). (1997). *Unfair
+Claims Settlement Practices Act* (Model 900), Section 4. In *NAIC Model
+Laws, Regulations, Guidelines and Other Resources* (January 1997),
+MO-900-1–MO-900-4.
+https://content.naic.org/sites/default/files/model-law-900.pdf
+
+[32] 송윤아, & 홍민지. (2021). *손해사정제도 개선방안 연구* (연구보고서
+2021-01). 보험연구원 (Korea Insurance Research Institute). ISBN
+979-11-89741-39-6. (In Korean.) [VERIFY: romanized author names and English
+title required by the journal's reference style]
+https://www.kiri.or.kr/pdf/%EC%A0%84%EB%AC%B8%EC%9E%90%EB%A3%8C/nre2021-01.pdf
+
+[33] International Association of Insurance Supervisors (IAIS). (2024).
+*Insurance Core Principles and Common Framework for the Supervision of
+Internationally Active Insurance Groups* (December 2024). ICP 21 Countering
+fraud in insurance, p. 339.
+https://www.iais.org/uploads/2025/06/IAIS-ICPs-and-ComFrame-December-2024.pdf
