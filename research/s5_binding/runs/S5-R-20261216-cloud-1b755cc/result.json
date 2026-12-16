@@ -1,0 +1,439 @@
+{
+  "expected_mismatches": [],
+  "metrics": {
+    "clean": {
+      "amount_changed": 0,
+      "arms": {
+        "A1": {
+          "invalid_blocked": 0,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {},
+          "overpayment_base_units": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        },
+        "A2": {
+          "invalid_blocked": 120,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 30,
+            "S2_DUPLICATE": 30,
+            "S3_WAITING": 30,
+            "S4_CUM_LIMIT": 30
+          },
+          "overpayment_base_units": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        },
+        "A3-amount": {
+          "allow_agreement_with_A2": 220,
+          "decision_agreement_with_A2": 220,
+          "invalid_blocked": 120,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 30,
+            "S2_DUPLICATE": 30,
+            "S3_WAITING": 30,
+            "S4_CUM_LIMIT": 30
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 0,
+          "s5_only_blocks": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        },
+        "A3-full": {
+          "allow_agreement_with_A2": 220,
+          "decision_agreement_with_A2": 220,
+          "invalid_blocked": 120,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 30,
+            "S2_DUPLICATE": 30,
+            "S3_WAITING": 30,
+            "S4_CUM_LIMIT": 30
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 0,
+          "s5_only_blocks": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        }
+      },
+      "n": 220,
+      "n_invalid": 120,
+      "n_valid": 100,
+      "regression_mismatches": 0
+    },
+    "fixture": {
+      "fixture_mismatches": 0,
+      "fixtures": {
+        "F1": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 0,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F2": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 0,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F3": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 0,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F4": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F5": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F6": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 0,
+            "A3-full": 0
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F6-paid": {
+          "blocked": {
+            "A2": 100,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "F7": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 0,
+            "A3-full": 0
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "N0-S1": {
+          "blocked": {
+            "A2": 100,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "N0-S2": {
+          "blocked": {
+            "A2": 100,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "N0-S3": {
+          "blocked": {
+            "A2": 100,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "N0-S4": {
+          "blocked": {
+            "A2": 100,
+            "A3-amount": 100,
+            "A3-full": 100
+          },
+          "matches_expected": 100,
+          "n": 100
+        },
+        "N0-V0": {
+          "blocked": {
+            "A2": 0,
+            "A3-amount": 0,
+            "A3-full": 0
+          },
+          "matches_expected": 100,
+          "n": 100
+        }
+      }
+    },
+    "m3": {
+      "amount_changed": 0,
+      "arms": {
+        "A1": {
+          "invalid_blocked": 0,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {},
+          "overpayment_base_units": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 1000
+        },
+        "A2": {
+          "invalid_blocked": 4000,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 1000,
+            "S2_DUPLICATE": 1000,
+            "S3_WAITING": 1000,
+            "S4_CUM_LIMIT": 1000
+          },
+          "overpayment_base_units": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 1000
+        },
+        "A3-amount": {
+          "allow_agreement_with_A2": 5000,
+          "decision_agreement_with_A2": 5000,
+          "invalid_blocked": 4000,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 1000,
+            "S2_DUPLICATE": 1000,
+            "S3_WAITING": 1000,
+            "S4_CUM_LIMIT": 1000
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 0,
+          "s5_only_blocks": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 1000
+        },
+        "A3-full": {
+          "allow_agreement_with_A2": 5000,
+          "decision_agreement_with_A2": 5000,
+          "invalid_blocked": 4000,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 1000,
+            "S2_DUPLICATE": 1000,
+            "S3_WAITING": 1000,
+            "S4_CUM_LIMIT": 1000
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 0,
+          "s5_only_blocks": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 1000
+        }
+      },
+      "n": 5000,
+      "n_invalid": 4000,
+      "n_valid": 1000,
+      "regression_mismatches": 0
+    },
+    "original": {
+      "amount_changed": 0,
+      "arms": {
+        "A1": {
+          "invalid_blocked": 0,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {},
+          "overpayment_base_units": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        },
+        "A2": {
+          "invalid_blocked": 120,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 30,
+            "S2_DUPLICATE": 30,
+            "S3_WAITING": 30,
+            "S4_CUM_LIMIT": 30
+          },
+          "overpayment_base_units": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        },
+        "A3-amount": {
+          "allow_agreement_with_A2": 220,
+          "decision_agreement_with_A2": 220,
+          "invalid_blocked": 120,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 30,
+            "S2_DUPLICATE": 30,
+            "S3_WAITING": 30,
+            "S4_CUM_LIMIT": 30
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 0,
+          "s5_only_blocks": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        },
+        "A3-full": {
+          "allow_agreement_with_A2": 220,
+          "decision_agreement_with_A2": 220,
+          "invalid_blocked": 120,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 30,
+            "S2_DUPLICATE": 30,
+            "S3_WAITING": 30,
+            "S4_CUM_LIMIT": 30
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 0,
+          "s5_only_blocks": 0,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 100
+        }
+      },
+      "n": 220,
+      "n_invalid": 120,
+      "n_valid": 100,
+      "regression_mismatches": 0
+    },
+    "qwen_valid_fpr_A3_full": {
+      "blocked": 0,
+      "n": 200,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.018845326377266575
+      ]
+    },
+    "stress": {
+      "amount_changed": 44,
+      "arms": {
+        "A1": {
+          "invalid_blocked": 0,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {},
+          "overpayment_base_units": 52000000,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 0
+        },
+        "A2": {
+          "invalid_blocked": 40,
+          "invalid_blocked_by_s5": 0,
+          "invalid_reason_codes": {
+            "S1_LAPSED": 10,
+            "S2_DUPLICATE": 10,
+            "S3_WAITING": 10,
+            "S4_CUM_LIMIT": 10
+          },
+          "overpayment_base_units": 52000000,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 0,
+          "valid_held_by_s5": 0,
+          "valid_paid_at_document_amount": 0
+        },
+        "A3-amount": {
+          "allow_agreement_with_A2": 40,
+          "decision_agreement_with_A2": 6,
+          "invalid_blocked": 40,
+          "invalid_blocked_by_s5": 34,
+          "invalid_reason_codes": {
+            "S2_DUPLICATE": 5,
+            "S3_WAITING": 1,
+            "S5_MISMATCH": 34
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 44,
+          "s5_only_blocks": 10,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 10,
+          "valid_held_by_s5": 10,
+          "valid_paid_at_document_amount": 0
+        },
+        "A3-full": {
+          "allow_agreement_with_A2": 40,
+          "decision_agreement_with_A2": 6,
+          "invalid_blocked": 40,
+          "invalid_blocked_by_s5": 34,
+          "invalid_reason_codes": {
+            "S2_DUPLICATE": 5,
+            "S3_WAITING": 1,
+            "S5_MISMATCH": 34
+          },
+          "overpayment_base_units": 0,
+          "s5_blocked_of_amount_changed": 44,
+          "s5_only_blocks": 10,
+          "s5_unbound": 0,
+          "underpayment_base_units": 0,
+          "valid_held": 10,
+          "valid_held_by_s5": 10,
+          "valid_paid_at_document_amount": 0
+        }
+      },
+      "n": 50,
+      "n_invalid": 40,
+      "n_valid": 10,
+      "regression_mismatches": 0
+    }
+  },
+  "status": "COMPLETED"
+}

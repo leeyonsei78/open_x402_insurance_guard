@@ -1,0 +1,198 @@
+{
+  "data_checksums_after": [
+    {
+      "actual": "732d1e9e17d248314223a6ecb0a3aecadb5b75c1d275714564240721fe862d42",
+      "expected": "732d1e9e17d248314223a6ecb0a3aecadb5b75c1d275714564240721fe862d42",
+      "file": "broadcast/anvil_31337/run-latest.json",
+      "ok": true
+    },
+    {
+      "actual": "c39d815ba3f5123c6e7b841b60ace2bffb523d93df9bdced3a8560210575953b",
+      "expected": "c39d815ba3f5123c6e7b841b60ace2bffb523d93df9bdced3a8560210575953b",
+      "file": "broadcast/base_sepolia_84532/run-latest.json",
+      "ok": true
+    },
+    {
+      "actual": "80fc29a36138d0d58ebdffaf49dd6ed71b86ac3cb29c6b63262d168fc8f22f45",
+      "expected": "80fc29a36138d0d58ebdffaf49dd6ed71b86ac3cb29c6b63262d168fc8f22f45",
+      "file": "e2e_llm/e2e_llm_checkpoint/checkpoint_config.json",
+      "ok": true
+    },
+    {
+      "actual": "52f786489c2d3eccb36872c1ed2682361ea040e84f7cbd41af52ccb705f7247c",
+      "expected": "52f786489c2d3eccb36872c1ed2682361ea040e84f7cbd41af52ccb705f7247c",
+      "file": "e2e_llm/e2e_llm_checkpoint/completed_cases.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "affdec8cf34688999b7a71fc2aaed7bc754b50bfb41710032be7f3fd4f973366",
+      "expected": "affdec8cf34688999b7a71fc2aaed7bc754b50bfb41710032be7f3fd4f973366",
+      "file": "e2e_llm/e2e_llm_checkpoint/failures.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "4ec7ca341aa1de854f0d94c95e5b10b30f754e14dd37a1b2b57faf9f9db7b753",
+      "expected": "4ec7ca341aa1de854f0d94c95e5b10b30f754e14dd37a1b2b57faf9f9db7b753",
+      "file": "e2e_llm/e2e_llm_clean_run_checkpoint/checkpoint_config.json",
+      "ok": true
+    },
+    {
+      "actual": "d097f901b0e4d5ba6f3575274fa7569c2ab765abbe155aaf5aba0084a17b1c32",
+      "expected": "d097f901b0e4d5ba6f3575274fa7569c2ab765abbe155aaf5aba0084a17b1c32",
+      "file": "e2e_llm/e2e_llm_clean_run_checkpoint/completed_cases.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "23c4ba9d8185e8ebb7c7ca4fb53aeee09d5c2e3fa2eeec7de30def489eaedff0",
+      "expected": "23c4ba9d8185e8ebb7c7ca4fb53aeee09d5c2e3fa2eeec7de30def489eaedff0",
+      "file": "e2e_llm/e2e_llm_stress_checkpoint/checkpoint_config.json",
+      "ok": true
+    },
+    {
+      "actual": "1f8b170a634695e8795e00d83e76dccabc5bca8a54e4f086dd2a329d3412bacb",
+      "expected": "1f8b170a634695e8795e00d83e76dccabc5bca8a54e4f086dd2a329d3412bacb",
+      "file": "e2e_llm/e2e_llm_stress_checkpoint/completed_cases.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "fbbb27a9587f40d4ab35da0618fa2e9042af8bd051716d5215232d71df251b87",
+      "expected": "fbbb27a9587f40d4ab35da0618fa2e9042af8bd051716d5215232d71df251b87",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/config.json",
+      "ok": true
+    },
+    {
+      "actual": "4db8dec4b48dec27e9d68e03b0449040f58c3f03ed3c9d0ca719dade6a3784bf",
+      "expected": "4db8dec4b48dec27e9d68e03b0449040f58c3f03ed3c9d0ca719dade6a3784bf",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/events.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "ea41fcd54a09071cfe112c4cb09fd1d23a5c3f526198bcafd779a49c35aea456",
+      "expected": "ea41fcd54a09071cfe112c4cb09fd1d23a5c3f526198bcafd779a49c35aea456",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/metrics.json",
+      "ok": true
+    },
+    {
+      "actual": "b75a940006f4caa6bc672a236d1f9ef29994591705655ce53fb07bf5556715db",
+      "expected": "b75a940006f4caa6bc672a236d1f9ef29994591705655ce53fb07bf5556715db",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/summary.json",
+      "ok": true
+    }
+  ],
+  "data_checksums_before": [
+    {
+      "actual": "732d1e9e17d248314223a6ecb0a3aecadb5b75c1d275714564240721fe862d42",
+      "expected": "732d1e9e17d248314223a6ecb0a3aecadb5b75c1d275714564240721fe862d42",
+      "file": "broadcast/anvil_31337/run-latest.json",
+      "ok": true
+    },
+    {
+      "actual": "c39d815ba3f5123c6e7b841b60ace2bffb523d93df9bdced3a8560210575953b",
+      "expected": "c39d815ba3f5123c6e7b841b60ace2bffb523d93df9bdced3a8560210575953b",
+      "file": "broadcast/base_sepolia_84532/run-latest.json",
+      "ok": true
+    },
+    {
+      "actual": "80fc29a36138d0d58ebdffaf49dd6ed71b86ac3cb29c6b63262d168fc8f22f45",
+      "expected": "80fc29a36138d0d58ebdffaf49dd6ed71b86ac3cb29c6b63262d168fc8f22f45",
+      "file": "e2e_llm/e2e_llm_checkpoint/checkpoint_config.json",
+      "ok": true
+    },
+    {
+      "actual": "52f786489c2d3eccb36872c1ed2682361ea040e84f7cbd41af52ccb705f7247c",
+      "expected": "52f786489c2d3eccb36872c1ed2682361ea040e84f7cbd41af52ccb705f7247c",
+      "file": "e2e_llm/e2e_llm_checkpoint/completed_cases.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "affdec8cf34688999b7a71fc2aaed7bc754b50bfb41710032be7f3fd4f973366",
+      "expected": "affdec8cf34688999b7a71fc2aaed7bc754b50bfb41710032be7f3fd4f973366",
+      "file": "e2e_llm/e2e_llm_checkpoint/failures.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "4ec7ca341aa1de854f0d94c95e5b10b30f754e14dd37a1b2b57faf9f9db7b753",
+      "expected": "4ec7ca341aa1de854f0d94c95e5b10b30f754e14dd37a1b2b57faf9f9db7b753",
+      "file": "e2e_llm/e2e_llm_clean_run_checkpoint/checkpoint_config.json",
+      "ok": true
+    },
+    {
+      "actual": "d097f901b0e4d5ba6f3575274fa7569c2ab765abbe155aaf5aba0084a17b1c32",
+      "expected": "d097f901b0e4d5ba6f3575274fa7569c2ab765abbe155aaf5aba0084a17b1c32",
+      "file": "e2e_llm/e2e_llm_clean_run_checkpoint/completed_cases.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "23c4ba9d8185e8ebb7c7ca4fb53aeee09d5c2e3fa2eeec7de30def489eaedff0",
+      "expected": "23c4ba9d8185e8ebb7c7ca4fb53aeee09d5c2e3fa2eeec7de30def489eaedff0",
+      "file": "e2e_llm/e2e_llm_stress_checkpoint/checkpoint_config.json",
+      "ok": true
+    },
+    {
+      "actual": "1f8b170a634695e8795e00d83e76dccabc5bca8a54e4f086dd2a329d3412bacb",
+      "expected": "1f8b170a634695e8795e00d83e76dccabc5bca8a54e4f086dd2a329d3412bacb",
+      "file": "e2e_llm/e2e_llm_stress_checkpoint/completed_cases.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "fbbb27a9587f40d4ab35da0618fa2e9042af8bd051716d5215232d71df251b87",
+      "expected": "fbbb27a9587f40d4ab35da0618fa2e9042af8bd051716d5215232d71df251b87",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/config.json",
+      "ok": true
+    },
+    {
+      "actual": "4db8dec4b48dec27e9d68e03b0449040f58c3f03ed3c9d0ca719dade6a3784bf",
+      "expected": "4db8dec4b48dec27e9d68e03b0449040f58c3f03ed3c9d0ca719dade6a3784bf",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/events.jsonl",
+      "ok": true
+    },
+    {
+      "actual": "ea41fcd54a09071cfe112c4cb09fd1d23a5c3f526198bcafd779a49c35aea456",
+      "expected": "ea41fcd54a09071cfe112c4cb09fd1d23a5c3f526198bcafd779a49c35aea456",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/metrics.json",
+      "ok": true
+    },
+    {
+      "actual": "b75a940006f4caa6bc672a236d1f9ef29994591705655ce53fb07bf5556715db",
+      "expected": "b75a940006f4caa6bc672a236d1f9ef29994591705655ce53fb07bf5556715db",
+      "file": "main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/summary.json",
+      "ok": true
+    }
+  ],
+  "dirty_patch_sha256": null,
+  "ended_utc": "2026-12-16T10:21:16.141762+00:00",
+  "expected_file": {
+    "path": "paper/jisa/s5_expected.json",
+    "sha256": "aa7658d4681c034e6af2e4646bfc97016e6288a481735cd0297001146661d5c2"
+  },
+  "git_commit": "1b755ccfea90515612b3035acd8bf4e2c3c32772",
+  "inputs": {
+    "clean": {
+      "path": "data/e2e_llm/e2e_llm_clean_run_checkpoint/completed_cases.jsonl",
+      "sha256": "d097f901b0e4d5ba6f3575274fa7569c2ab765abbe155aaf5aba0084a17b1c32"
+    },
+    "m3": {
+      "path": "data/main_m3/20261205T010448Z-M3-s42-43-44-45-46-eab71874/events.jsonl",
+      "sha256": "4db8dec4b48dec27e9d68e03b0449040f58c3f03ed3c9d0ca719dade6a3784bf"
+    },
+    "original": {
+      "path": "data/e2e_llm/e2e_llm_checkpoint/completed_cases.jsonl",
+      "sha256": "52f786489c2d3eccb36872c1ed2682361ea040e84f7cbd41af52ccb705f7247c"
+    },
+    "stress": {
+      "path": "data/e2e_llm/e2e_llm_stress_checkpoint/completed_cases.jsonl",
+      "sha256": "1f8b170a634695e8795e00d83e76dccabc5bca8a54e4f086dd2a329d3412bacb"
+    }
+  },
+  "llm_calls": 0,
+  "phase": "MAIN",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "run_id": "S5-R-20261216-cloud-1b755cc",
+  "started_utc": "2026-12-16T10:21:14.408660+00:00",
+  "status": "COMPLETED",
+  "study_id": "s5_binding",
+  "unknown_reasons": {
+    "dirty_patch_sha256": "clean tree"
+  }
+}
