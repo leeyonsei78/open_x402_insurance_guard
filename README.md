@@ -26,7 +26,7 @@
 | 후속편 | x402 초소액 결제에서의 **PQC(`ML-DSA`) 서명 크기·EVM 가스 병목** 실측 (모듈 교체로 연결) |
 | 목표 | KSII TIIS 투고용 SCIE 논문 |
 
-전체 연구 설계는 **[`PLAN.md`](PLAN.md)**, AI 코딩 에이전트(OpenCode 등)용 작업 규칙은 **[`AGENTS.md`](AGENTS.md)** 를 참고.
+전체 연구 설계는 **[`PLAN.md`](PLAN.md)**, AI 코딩 에이전트용 작업 규칙은 **[`AGENTS.md`](AGENTS.md)** 를 참고.
 
 ## 2. 디렉터리 구조 (Layout)
 
@@ -34,7 +34,7 @@
 open_x402_insurance_guard/
 ├── README.md          # 이 문서: 개요 · 실행법
 ├── PLAN.md            # 연구 설계서 (RQ, 위협모형, 아키텍처, 실험 프로토콜, PQC 확장)
-├── AGENTS.md          # AI 코딩 에이전트(OpenCode) 작업 규칙
+├── AGENTS.md          # AI 코딩 에이전트 작업 규칙
 ├── CLAUDE.md          # Claude 계열 도구용 진입점 (→ AGENTS.md)
 ├── paper/             # 논문 원고 (Markdown/LaTeX), 그림, 참고문헌
 ├── contracts/         # Foundry 프로젝트: MockUSDC(EIP-3009), 보험 정산 컨트랙트
@@ -66,27 +66,13 @@ open_x402_insurance_guard/
 
 **전제 설치:** Python 3.11+, [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `anvil`, `cast`), Node.js는 선택.
 
-## 4. OpenCode 빠른 시작 (Quickstart)
+## 4. 빠른 시작 (Quickstart)
 
 집 PC(Windows PowerShell)에서:
 
 ```powershell
 git clone https://github.com/leeyonsei78/open_x402_insurance_guard.git
 cd open_x402_insurance_guard
-opencode
-```
-
-OpenCode 세션 안에서:
-
-1. `/models` — 사용할 모델 선택 (연결된 OpenAI/Codex 모델 또는 로컬 LLM)
-2. `/init` — 저장소를 스캔해 `AGENTS.md`를 갱신·확장 (이미 존재하면 병합)
-3. 첫 지시 예시:
-
-```text
-AGENTS.md와 PLAN.md를 먼저 읽어라.
-M1 범위만 진행한다: contracts/ 에 MockUSDC(EIP-3009 transferWithAuthorization)와
-InsuranceSettlement를 Foundry로 구현하고, anvil 로컬 체인에서 forge test를 통과시켜라.
-수치는 실제 실행 결과만 기록하고, 실행하지 않은 것은 '미실행'으로 남겨라.
 ```
 
 > `AGENTS.md`를 읽지 않는 도구라면 세션 첫 메시지에 `AGENTS.md와 PLAN.md를 읽고 시작하라`를 붙이세요.

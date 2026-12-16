@@ -1,6 +1,6 @@
 # AGENTS.md — AI 코딩 에이전트 작업 규칙
 
-이 파일은 **OpenCode·Claude Code·Codex CLI 등 이 저장소에서 작업하는 모든 AI 에이전트**가 가장 먼저 읽는 문서입니다.
+이 파일은 **Claude Code·Codex CLI 등 이 저장소에서 작업하는 모든 AI 에이전트**가 가장 먼저 읽는 문서입니다.
 사람이 읽을 개요는 `README.md`, 연구 설계는 `PLAN.md`에 있으며, **충돌 시 `PLAN.md` > `AGENTS.md` > `README.md`** 순으로 우선합니다.
 
 ---
@@ -11,7 +11,7 @@
 > 우리는 그 빈틈을 업무 상태 기반 정책 게이트로 막고, 그 효과를 통제된 실험으로 측정한다.
 
 - 논문 주제: *Business-State-Aware x402 AI Agent Payment Security for Insurance*
-- 저자: 이종재 (연세대 AI 핀테크 박사과정) · 저장소: `leeyonsei78/open_x402_insurance_guard` (private)
+- 저자: 이종재 · 저장소: `leeyonsei78/open_x402_insurance_guard` (private)
 - 후속편: 동일 시뮬레이터에 PQC(`ML-DSA`) 서명 모듈을 끼워 **서명 크기·EVM 가스 병목**을 실측하는 별도 논문
 
 ## 1. 핵심 논지 (Core thesis) — 절대 흔들지 말 것

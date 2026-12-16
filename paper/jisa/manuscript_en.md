@@ -1,5 +1,9 @@
 # Business-State Validation Is Necessary but Not Sufficient: Securing x402 AI-Agent Insurance Payments
 
+**Jongjae Lee**  
+Independent Researcher, Seoul, Republic of Korea  
+ORCID: https://orcid.org/0009-0001-2693-1482
+
 ## Abstract
 
 AI agents that pay through x402-style HTTP 402 flows can issue payments that
@@ -729,7 +733,7 @@ binding, atomic reservation, and bounded ledger staleness.
 
 ### CRediT authorship contribution statement
 
-[AUTHOR_NAME]: Conceptualization, Methodology, Software, Validation, Formal
+Jongjae Lee: Conceptualization, Methodology, Software, Validation, Formal
 analysis, Investigation, Data curation, Visualization, Writing – original
 draft, Writing – review & editing.
 
@@ -758,12 +762,10 @@ contract, or payment data were used.
 ### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 
 During the preparation of this work the author used Claude Code (Anthropic;
-model Claude Opus 5.5) and OpenCode in order to write and correct
-verification and analysis code, recompute reported values from the raw
-experiment outputs, check bibliographic sources, and draft and edit the
-manuscript text (Claude Code), and to audit the stored experiment outputs
-and review the manuscript draft (OpenCode). After using these tools, the
-author reviewed and edited the content as needed and takes full
+model Claude Opus 5.5) in order to write and correct verification and
+analysis code, recompute reported values from the raw experiment outputs,
+check bibliographic sources, and draft and edit the manuscript text. After
+using this tool, the author reviewed and edited the content as needed and takes full
 responsibility for the content of the published article. The local
 language models evaluated in this study (qwen2.5:14b and llama3.1:8b) are objects of the experiments and are
 described in Section 6.
