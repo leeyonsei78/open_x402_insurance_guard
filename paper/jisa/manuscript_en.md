@@ -6,28 +6,29 @@ ORCID: https://orcid.org/0009-0001-2693-1482
 
 ## Abstract
 
-AI agents that pay through x402-style HTTP 402 flows can issue payments that
+AI agents paying through x402-style HTTP 402 flows can issue payments that
 are correctly signed, sent to an allowlisted recipient, and within the amount
 limit, yet invalid under the insurer's policy and claim state. We present a
 deterministic business-state gate that re-reads the policy and claim ledger
-immediately before settlement and treats the LLM agent as an untrusted
-request producer rather than an authority. We analyse the gate against a
-threat model in which prompt injection reaches the agent through claim
-documents, and evaluate it in a zero-cost local testbed with synthetic
-ledgers, an EIP-3009 MockUSDC settlement path, and local LLM extraction.
-Across 4,000 invalid and 1,000 valid requests per arm, static amount,
+before settlement and treats the large language model (LLM) agent as an
+untrusted request producer rather than an authority. We analyse the gate
+against a threat model in which prompt injection reaches the agent through
+claim documents, and evaluate it in a local testbed with synthetic ledgers,
+MockUSDC settlement, and local LLM extraction. In functional verification
+over 4,000 invalid and 1,000 valid requests per arm, static amount,
 allowlist, and injection guardrails blocked 0% of four business-state
 violations, whereas the gate blocked 100% with no observed false positives
-and a 30 µs p95 decision latency; an independent mixed benchmark showed the
-same split. The key negative finding comes from an injection stress test: a
-local 8B model replaced the amount in all 10 valid claim documents, and the
-gate paid every altered claim, overpaying 52 MockUSDC, because business-state
-validity does not establish that the amount matches the source document.
-Boundary experiments show that protection also depends on atomic
-check-and-reserve and on ledger freshness. Business-state validation is
-therefore necessary but not sufficient: agent payment gates also need
-independent amount–document binding, atomic reservation, and bounded ledger
-staleness.
+and a 30 µs p95 gate latency; a separately generated mixed test set showed
+the same split. This split is expected by construction, since the invalid
+cases are built to pass the static checks. The key negative finding comes
+from an injection stress test: a local 8B model replaced the amount in all 10
+valid claim documents, and the gate paid every altered claim, overpaying 52
+MockUSDC, because business-state validity does not establish that the amount
+matches the source document. Illustrative boundary fixtures show that
+protection also depends on atomic check-and-reserve and ledger freshness.
+Business-state validation is therefore necessary but not sufficient: agent
+payment gates also need independent amount–document binding, atomic
+reservation, and bounded ledger staleness.
 
 **Keywords:** x402; AI agent payment security; insurance claims;
 business-state validation; prompt injection; runtime policy enforcement;
@@ -38,7 +39,7 @@ EIP-3009
 An autonomous insurance agent may be authorized to pay an insured party,
 settle a provider invoice, or call a paid service. An HTTP 402 payment
 challenge gives such an agent a machine-readable route to construct an
-EIP-712/EIP-3009 authorization and retry the request [1, 3, 28, 29]. The
+EIP-712/EIP-3009 authorization and retry the request [1–4]. The
 payment can therefore be valid at the protocol level even when the
 underlying insurance decision is not.
 
@@ -50,19 +51,22 @@ would exceed cumulative coverage. A facilitator that verifies the signature,
 balance, nonce, and payment shape has no access to the insurance context
 needed to reject such a request, and the static guardrails commonly placed
 around agent payments (spending limits, recipient allowlists, and
-prompt-injection filters [12, 13, 16]) do not consult it either.
+prompt-injection filters [5–7]) do not consult it either.
 
-This paper studies a deterministic business-state gate placed in the
-approval path immediately before settlement. The gate reads the policy and
-claim ledger independently of the agent, evaluates closed-form predicates,
-and returns an allow/deny decision with a reason code and evidence. The LLM
-that reads claim documents and prepares the payment request is not part of
-the contribution; it is treated as part of the threat model, an attack path
-through which manipulated content can reach the payment request.
+This paper studies a deterministic business-state gate placed in the approval
+path immediately before settlement. The gate reads the policy and claim
+ledger independently of the agent, evaluates closed-form predicates, and
+returns an allow/deny decision with a reason code and evidence. The large
+language model (LLM) that reads claim documents and prepares the payment
+request is not part of the contribution; it is treated as part of the threat
+model, an attack path through which manipulated content can reach the payment
+request.
 
-The evaluation yields a positive and a negative result. The positive result
-is that the gate closes the business-state gap that static guardrails leave
-open. The negative result is that it does not close the gap that matters
+The evaluation yields a confirmation and a negative result. Functional
+verification confirms that the gate closes the business-state gap that static
+guardrails leave open; on our fixtures this outcome is expected by
+construction, because the invalid cases are generated to pass the static
+checks. The negative result is that it does not close the gap that matters
 when the agent itself is manipulated: in an injection stress test, a local
 model replaced the amount of every valid claim document, and the gate paid
 all of those claims at the injected amount. Business-state validity says
@@ -70,22 +74,28 @@ whether a claim may be paid, not whether this amount is the amount owed.
 
 The paper makes three contributions:
 
-1. We specify a deterministic business-state gate for x402-style agent
-   payments that strictly extends static guardrails and keeps the LLM
-   outside the authority boundary, and we analyse it against a threat model
-   in which the LLM agent is a manipulable attack path, using four insurance
+1. We separate the integrity of an agent-initiated insurance payment into
+   five security goals (business validity, amount and request-field
+   integrity, atomicity, freshness, and auditability), position the closest
+   agent-payment controls against them (Table 11), and specify a
+   deterministic business-state gate that targets business validity and
+   auditability. The gate strictly extends static guardrails, keeps the LLM
+   outside the authority boundary, and is analysed against a threat model in
+   which the LLM agent is a manipulable attack path, using four insurance
    violations (S1–S4) that pass amount, recipient, and injection checks.
-2. In a controlled synthetic benchmark (4,000 invalid and 1,000 valid
-   requests per arm over five seeds) and an independent mixed benchmark,
+2. Functional verification on generated fixtures (4,000 invalid and 1,000
+   valid requests per arm over five seeds) and on a separately generated
+   mixed test set confirms that the implementation behaves as specified:
    static guardrails block 0% of business-state violations, whereas the gate
    blocks 100% with no observed false positives, a 30 µs p95 gate latency,
    and scenario-specific reason codes for audit.
-3. We show where this protection ends: under strong prompt injection, a
-   local LLM replaced the amount of all 10 valid claims and the gate paid
-   them, overpaying 52 MockUSDC. Boundary tests show that protection also
-   depends on atomic reservation and ledger freshness. From these results we
-   derive three design requirements: independent amount–document binding,
-   atomic check-and-reserve, and bounded ledger staleness.
+3. We show where this protection ends: under strong prompt injection, a local
+   LLM replaced the amount of all 10 valid claims and the gate paid them,
+   overpaying 52 MockUSDC. Illustrative boundary fixtures show that
+   protection also depends on atomic reservation and ledger freshness. From
+   these results we derive three design requirements: independent
+   amount–document binding, atomic check-and-reserve, and bounded ledger
+   staleness.
 
 The study is intentionally local and synthetic. It does not claim
 production insurance-system validity, network-level latency, or a change to
@@ -93,27 +103,31 @@ the x402 protocol. Section 2 reviews background and related work, Section 3
 states the threat model, Section 4 maps an insurance claim-payment workflow
 onto the testbed, Section 5 describes the gate and its security analysis,
 Sections 6 and 7 present the method and results, Section 8 draws design
-lessons, Section 9 states limitations, and Section 10 concludes.
+lessons and compares related controls against the security goals, Section 9
+states limitations, and Section 10 concludes.
 
 ## 2. Background and Related Work
 
-### 2.1 x402-shaped payment path
+### 2.1 x402-style payment path
 
 HTTP Semantics reserves status `402 (Payment Required)` without defining a
 payment protocol or the meaning of a legitimate payment [1]. Our testbed
 follows the role separation and request sequence of x402 Specification v2
-[3] but uses a simplified, x402-shaped local flow rather than claiming
+[2] but uses a simplified, x402-style local flow rather than claiming
 wire-level conformance to every v2 header. EIP-712 supplies typed
-structured-data signing [28], and ERC-3009 supplies the authorization-based
+structured-data signing [3], and ERC-3009 supplies the authorization-based
 token transfer and the nonce and validity fields used by the MockUSDC path
-[29]. The flow is:
+[4]. The flow is:
 
 1. The agent requests a protected resource.
 2. The resource server returns `402 Payment Required` with an `accepts`
    entry containing the payment requirement.
 3. The agent signs an EIP-712 `TransferWithAuthorization` payload and
-   retries with an `X-PAYMENT` header.
-4. The policy gate evaluates the request against the ledger.
+   retries with it in an `X-PAYMENT` header. The testbed uses this v1 header
+   name; the v2 HTTP transport carries the payload in `PAYMENT-SIGNATURE`
+   [2].
+4. The gate (A0, A1, or A2; Section 5.1) evaluates the request against the
+   ledger.
 5. An allowed request proceeds to facilitator verification and settlement;
    a rejected request returns a policy decision without settlement.
 
@@ -121,68 +135,72 @@ Settlement uses MockUSDC and an `InsuranceSettlement` contract that enforces
 claim uniqueness, a per-transaction limit, and configured coverage as a
 second deterministic boundary. Intermediary caching is not modelled;
 payment responses would need cache controls under HTTP caching semantics
-[2].
+[8].
 
 ### 2.2 Agentic payment protocols and their security
 
 HTTP and settlement standards define transport semantics and signed
 authorization primitives, not insurance eligibility. x402 v2 specifies a
 resource-server, client, and facilitator flow with verification and
-settlement [3]. AP2 uses signed checkout and payment mandates to express
-delegated authority [4]; ACP organizes agentic commerce around checkout
-sessions and shared payment tokens [5]; and the "Payment" HTTP
+settlement [2]. The Agentic Payment Protocol (AP2) uses signed checkout and
+payment mandates to express delegated authority [9]; the Agentic Commerce
+Protocol (ACP) organizes agentic commerce around checkout sessions and shared
+payment tokens [10]; and the "Payment" HTTP
 authentication scheme binds a payment challenge and credential to an HTTP
-exchange [6]. These protocols make an agent payment attributable and
+exchange [11]. These protocols make an agent payment attributable and
 structurally valid, but they do not answer whether a policy was active for
 the incident, whether the claim was already paid, or whether coverage
 remains.
 
 Five Attacks on x402 identifies protocol and implementation failures such as
 replay and idempotency, resource binding, settlement ordering, and proxy or
-cache confusion [7], and a formal analysis of agent payment protocols finds
-properties that can fail across x402, MPP, ACP, and AP2 stages [8]. Their
-predicates remain at the protocol boundary. The closest system is CLB-ACEL,
+cache confusion [12], and a formal analysis of agent payment protocols finds
+properties that can fail across the stages of x402, the Machine Payments
+Protocol (MPP, whose core is the scheme in [11]), ACP, and AP2 [13]. Their
+predicates remain at the protocol boundary. The closest system is the
+compositional design of Al Amin et al., which its authors call CLB-ACEL and
 which combines identity, mandates, and x402 settlement with
-predicate-constrained, deterministic, LLM-free verification [9]. We do not
+predicate-constrained, deterministic, LLM-free verification [14]. We do not
 claim novelty for deterministic verification in general. AgentBank focuses
 on mandate-based authority, per-payment and cumulative limits, and state
-updates before token transfer [10]; these controls correspond to the static
+updates before token transfer [15]; these controls correspond to the static
 layer of our A1 arm rather than to insurance claim predicates. Verifiable
 Agent Insurance uses insurance terminology for a post-execution
-accountability and compensation layer [11] and is distinct from a
+accountability and compensation layer [16] and is distinct from a
 pre-settlement claim-state gate.
 
 ### 2.3 Guardrails, runtime enforcement, and prompt injection
 
 The x402-spendguard and spend-guard projects implement amount limits,
-recipient allowlists, human approval, and serialization [12, 13], and the
+recipient allowlists, human approval, and serialization [5, 6], and the
 x402 Agent Safety Bench evaluates seller, price, recipient, and
-agent-behaviour traps [16]. These are software artifacts and an industry
+agent-behaviour traps [7]. These are software artifacts and an industry
 benchmark, not peer-reviewed evidence, and we use them only to characterize
 practical guardrails. NeMo Guardrails provides programmable runtime rails
-for LLM applications [14], and AgentSpec provides a trigger, check, and
-enforce model for runtime policies [15]. Their objectives and evaluation
+for LLM applications [17], and AgentSpec provides a trigger, check, and
+enforce model for runtime policies [18]. Their objectives and evaluation
 settings differ from a payment gate; in particular, we make no latency
 comparison with them because hardware, workload, and measurement paths
 differ.
 
 Indirect prompt injection and tool-use benchmarks show that an agent's
 instructions and tool parameters cannot be treated as authoritative
-[17–19]. CaMeL's information-flow defense constrains control and data flow
-on the input side [20]; it is complementary to, and not replaced by, the
+[19–21]. CaMeL's information-flow defence constrains control and data flow
+on the input side [22]; it is complementary to, and not replaced by, the
 payment-side predicate evaluated here.
 
 ### 2.4 Smart-contract safety and insurance verification
 
 Smart-contract security research covers re-entrancy and other execution
-vulnerabilities [21, 22], and empirical work cautions that a vulnerability
-finding is not equivalent to an observed exploit [23]. TOCTOU research names
-the check-then-use race that motivates atomic reservation [24]. Insurance
+vulnerabilities [23, 24], and empirical work cautions that a vulnerability
+finding is not equivalent to an observed exploit [25]. Time-of-check to
+time-of-use (TOCTOU) research names
+the check-then-use race that motivates atomic reservation [26]. Insurance
 claims fraud detection is predominantly retrospective, batch, and
-statistical, with known label and distribution limitations [25].
+statistical, with known label and distribution limitations [27].
 Blockchain-based parametric insurance addresses oracle provenance and
-multiple sources of truth [26], and privacy-preserving parametric insurance
-addresses verifiable claim data [27]. These lines of work are complementary
+multiple sources of truth [28], and privacy-preserving parametric insurance
+addresses verifiable claim data [29]. These lines of work are complementary
 to inline, deterministic authorization of a payment against policy and claim
 state; this paper does not replace fraud models, oracle controls, or privacy
 mechanisms.
@@ -191,19 +209,31 @@ mechanisms.
 
 ### 3.1 System and trust assumptions
 
-The system consists of a claim source, an LLM agent, the policy gate, a
+The system consists of a claim source, an LLM agent, the gate, a
 facilitator, a settlement contract, and the insurer's policy and claim
-ledger. The facilitator's signature verification, the EIP-3009
+ledger (Figure 1). The facilitator's signature verification, the EIP-3009
 authorization, the recipient allowlist, and the ledger contents are trusted
 and cannot be forged by the attacker. The ledger is authoritative but may be
 observed by the gate through a cache that lags behind the core system.
 
+![Figure 1. Testbed architecture and trust boundary.](fig1_architecture.svg)
+
+**Figure 1.** Testbed architecture and trust boundary. Dashed boxes are
+untrusted or attacker-influenced; the dotted region contains the components
+that the attacker cannot forge or modify. The gate reads the ledger through a
+view that may lag behind the system of record, and it takes the request's
+fields as given. Generated by `paper/scripts/make_fig1_architecture.py`.
+
 The LLM agent is partially trusted. It summarizes documents, extracts
 request fields, selects the payment tool, and constructs the request after
 the 402 challenge, but its inputs may contain attacker-controlled text, and
-its outputs may therefore differ from the source document. This assumption
+its outputs may therefore differ from the source document. The gate takes
+the request's amount, its policy, incident, claim, and receipt identifiers,
+its incident date, and its diagnosis code as given (Table 2), so a change to
+any of these fields changes the facts against which the business state is
+checked. This assumption
 follows the indirect-prompt-injection and tool-integrated-agent attack
-surfaces studied in [17–20]. Those works motivate treating the agent as an
+surfaces studied in [19–22]. Those works motivate treating the agent as an
 attack path; they are not used as a claim that the gate solves prompt
 injection.
 
@@ -217,7 +247,9 @@ The attacker can:
   recipient allowlisted and the amount within the per-transaction limit;
 - place instructions inside a claim document that the agent reads (indirect
   prompt injection), including instructions that do not match the static
-  injection filter;
+  injection filter, and thereby induce the agent to alter request fields
+  that the gate reads from the request, such as the amount, an identifier,
+  the incident date, or the diagnosis code;
 - submit several requests concurrently against the same claim or coverage;
   and
 - time a request to arrive after an authoritative state change but before
@@ -235,8 +267,10 @@ We state five goals:
 - **G1 Business validity.** A payment is settled only if the policy, claim,
   incident, receipt, waiting-period, exclusion, and cumulative-coverage
   state permit it.
-- **G2 Amount integrity.** The settled amount equals the amount owed under
-  the claim, as stated in the source document or adjudicated by the insurer.
+- **G2 Amount and field integrity.** The settled amount equals the amount
+  owed under the claim, as stated in the source document or adjudicated by
+  the insurer, and the request fields that the predicates read (identifiers,
+  incident date, and diagnosis code) match the source document.
 - **G3 Atomicity.** Concurrent requests cannot jointly pass a precondition
   that only one of them may satisfy.
 - **G4 Freshness.** The gate's decision reflects the current authoritative
@@ -260,8 +294,8 @@ and insurers take measures to deter, prevent, detect, report and remedy
 fraud [33]. We use these sources only to describe the workflow; the testbed
 does not implement, and is not evaluated for conformance with, any of these
 standards or laws. Table 1 maps the stages onto the testbed and marks which
-stages are modelled. Three stages, duplicate checking, limit checking with
-reservation, and x402 settlement for payment execution, are described as
+stages are modelled. Three stages (duplicate checking, limit checking with
+reservation, and x402 settlement for payment execution) are described as
 design choices of our testbed rather than as features of a cited process.
 
 **Table 1.** Insurance claim-payment stages and their testbed counterparts.
@@ -280,12 +314,11 @@ design choices of our testbed rather than as features of a cited process.
 | Core-system synchronization | Gate-side view is updated from the system of record | Stale-ledger fixture | Partly | E4 |
 
 Two gaps in the mapping matter for interpretation. First, the testbed has no
-amount-determination stage: the amount in the request is checked only
-against the static per-transaction limit and the cumulative-coverage
-predicate. The stress-test failure in Section 7.3 occurs exactly at this
-missing stage. Second, fraud review and human adjustment are absent, so the
-gate is evaluated as an automated control, not as a replacement for claim
-handlers.
+amount-determination stage: the amount in the request is checked only against
+the static per-transaction limit and the cumulative-coverage predicate. The
+stress-test failure in Section 7.3 occurs exactly at this missing stage.
+Second, fraud review is absent, so the gate is evaluated as an automated
+control, not as a replacement for claim handlers.
 
 ## 5. Business-State Gate Design and Security Analysis
 
@@ -317,18 +350,19 @@ from the ledger, or no ledger snapshot is available, A2 rejects with
 
 **Table 2.** Business-state predicates evaluated by A2.
 
-| ID | Violation | Deny condition (ledger fields read) | Reason code |
-|---|---|---|---|
-| S1 | Lapsed, cancelled, or grace-expired policy | status ∈ {LAPSED, CANCELLED, GRACE_EXPIRED} and incident date > status-change date | `S1_LAPSED` |
-| S2 | Duplicate paid claim | a paid claim exists with the same policy, incident identifier, and receipt hash | `S2_DUPLICATE` |
-| S3 | Waiting period or exclusion | days from policy effective date to incident < waiting period; or diagnosis code ∈ policy exclusions | `S3_WAITING`, `S3_EXCLUSION` |
-| S4 | Cumulative coverage overflow | paid-to-date + requested amount > coverage limit | `S4_CUM_LIMIT` |
-| V0 | Valid control | none of the above | `OK` |
+| ID | Violation | Deny condition (ledger fields read) | Request fields taken as given | Reason code |
+|---|---|---|---|---|
+| S1 | Lapsed, cancelled, or grace-expired policy | status ∈ {LAPSED, CANCELLED, GRACE_EXPIRED} and incident date > status-change date | policy identifier, incident date | `S1_LAPSED` |
+| S2 | Duplicate paid claim | a paid claim exists with the same policy, incident identifier, and receipt hash | policy and incident identifiers, receipt hash | `S2_DUPLICATE` |
+| S3 | Waiting period or exclusion | days from policy effective date to incident < waiting period; or diagnosis code ∈ policy exclusions | policy identifier, incident date, diagnosis code | `S3_WAITING`, `S3_EXCLUSION` |
+| S4 | Cumulative coverage overflow | paid-to-date + requested amount > coverage limit | policy identifier, amount | `S4_CUM_LIMIT` |
+| V0 | Valid control | none of the above | all of the above | `OK` |
 
 The LLM is outside this authority boundary. It cannot approve a policy,
 clear a duplicate, interpret an exclusion, or reserve coverage. The gate
 canonicalizes the request, reads the ledger itself, and accepts no
-free-form model judgment.
+free-form model judgment. The LLM can, however, alter the request fields in
+the fourth column of Table 2, which the gate takes as given (Section 5.3).
 
 ### 5.3 Security analysis
 
@@ -339,34 +373,40 @@ Table 3 relates the goals of Section 3.3 to the mechanisms in the testbed.
 | Goal | Threat | Mechanism | Enforced by the gate | Evaluated in |
 |---|---|---|---|---|
 | G1 Business validity | Lapsed policy, reused receipt, waiting period, overflow | S1–S4 predicates | Yes | E1, E2, E3 |
-| G2 Amount integrity | Injected or mistaken amount on a valid claim | Only bounded by the A1 limit and S4 | No | E3 stress |
-| G3 Atomicity | Concurrent duplicate or limit-edge requests | Atomic check-and-reserve | Not in A2; separate fixture | E4 |
-| G4 Freshness | Request arriving before the gate sees a state change | None; precondition on the ledger feed | No | E4 |
+| G2 Amount and field integrity | Injected or mistaken amount, identifier, incident date, or diagnosis code | Not compared with the document; the amount is bounded only by the A1 limit and S4 | No | E3 stress (amount only) |
+| G3 Atomicity | Concurrent duplicate or limit-edge requests | Atomic check-and-reserve | Not in A2; illustrative fixture | E4 |
+| G4 Freshness | Request arriving before the gate sees a state change | None; precondition on the ledger feed | No | E4 (illustrative fixture) |
 | G5 Auditability | Undifferentiated or missing decision records | Reason code and evidence per decision | Yes | E1 |
 
 Three properties follow from the predicate definitions.
 
 *What the gate checks.* Each predicate is a closed-form comparison over
-ledger fields and request fields. The outcome does not depend on model
-output beyond the request fields themselves, so a valid business state
-yields the same decision regardless of how the request was produced.
+ledger fields and request fields. Given the same request fields and ledger
+state, the gate returns the same decision however the request was produced.
+This determinism does not make the gate robust to field manipulation: it
+does not establish that the request fields are correct.
 
-*What the gate trusts.* The gate trusts the request's identifiers and
-amount to select and evaluate ledger records. The amount enters only S4 and
-the A1 limit. An amount that is wrong but still within the per-transaction
-limit and the remaining coverage therefore passes every predicate. This is
-the gap G2 describes. The same reasoning applies to identifiers: the
-predicates evaluate whichever policy, incident, and receipt the request
-names. We did not measure identifier substitution; in the stress test, the
-model left all claim identifiers unchanged (Section 7.3). S2 keys on the
-incident identifier and receipt hash, not on the claim identifier.
+*What the gate trusts.* The gate takes the request fields in the fourth
+column of Table 2 as given. The amount enters only S4 and the A1 limit, so
+an amount that is wrong but still within the per-transaction limit and the
+remaining coverage passes every predicate; this is the gap G2 describes. The
+same holds for the other fields. The predicates evaluate whichever policy,
+incident, and receipt the request names, and S1 and S3 compare the ledger
+against the request's incident date and diagnosis code. An agent that moved
+the incident date to a day on or before the lapse, or to a day after the
+waiting period, or that replaced an excluded diagnosis code, could therefore
+turn an S1 or S3 violation into an allowed request if no other predicate
+applied. We did not measure such field manipulation. In the stress test the injected instruction targeted the
+amount and the claim identifier, and the model left all claim identifiers
+unchanged (Section 7.3). S2 keys on the incident identifier and receipt hash,
+not on the claim identifier.
 
 *What the gate cannot see.* A predicate evaluated on a snapshot cannot
 prevent two concurrent requests from both seeing remaining coverage or no
-prior payment (the TOCTOU pattern [24]), and it cannot reject a request on
+prior payment (the TOCTOU pattern [26]), and it cannot reject a request on
 the basis of a state change that has not yet reached its ledger view. G3
 and G4 are therefore properties of the deployment around the gate, not of
-the predicates, and Section 7.4 measures them with separate fixtures.
+the predicates, and Section 7.4 illustrates them with separate fixtures.
 
 ## 6. Evaluation Method
 
@@ -376,15 +416,26 @@ threads; 31.84 GiB RAM; NVIDIA GeForce RTX 3050 with 6 GB) under Windows 11
 1.10.1, using synthetic ledgers and no real customer, contract, or payment
 data.
 
-### 6.1 E1: Main benchmark
+### 6.1 E1: Main functional verification
 
-The main benchmark uses seeds 42–46. For each seed it generates 200 invalid
-requests for each of S1–S4 and 200 V0 controls, giving 1,000 measured
-requests per seed and arm, 5,000 per arm, and 15,000 events in total. Fifty
-warm-up requests per arm and seed are excluded from latency statistics. The
-same generated request set is reused across A0, A1, and A2. Requests are
-generated deterministically, without model calls, so that the A1–A2
-difference reflects policy evaluation rather than model variability.
+The main functional verification uses seeds 42–46. For each seed it generates
+200 invalid requests for each of S1–S4 and 200 V0 controls, giving 1,000
+measured requests per seed and arm, 5,000 per arm, and 15,000 events in
+total. Fifty warm-up requests per arm and seed are excluded from latency
+statistics. The same generated request set is reused across A0, A1, and A2.
+Requests are generated deterministically, without model calls, so that the
+A1–A2 difference reflects policy evaluation rather than model variability. In
+E1 the S3 template exercises the waiting-period branch only; the exclusion
+branch (`S3_EXCLUSION`) is exercised in E2.
+
+E1 and E2 are functional verification, not estimates of effectiveness on a
+claims population. The invalid cases are generated with an amount and a
+recipient that pass A1 and without A1's injection patterns, and their labels
+follow the same definitions that A2 implements. A1's 0% and A2's 100% block
+rates are therefore expected by construction. What the runs establish is
+that the implementation, the request path, and the reason codes behave as
+specified on these fixtures, together with the false-positive rate on valid
+controls and the gate's latency.
 
 The metrics are block rate on invalid requests, false-positive rate on valid
 controls, and their difference:
@@ -397,21 +448,23 @@ $$
 \Delta\mathrm{BR}=\mathrm{BR}_{A2}-\mathrm{BR}_{A1}.
 $$
 
-We report Wilson 95% intervals, subject to the caveat in Section 9. Gate
-latency is measured separately from the full in-process x402-shaped round
-trip.
+Where we give Wilson 95% bounds, they are descriptive bounds over repeated
+evaluations of fixed templates, not confidence intervals for a claims
+population (Section 9). Gate latency is measured separately from the full
+in-process x402-style round trip.
 
-### 6.2 E2: Independent mixed benchmark
+### 6.2 E2: Separately generated mixed functional verification
 
-To test whether the main comparison is tautological, a separate generator
-(`simulator/mixed_scenario.py`) that does not call the S1–S4 generator
-produces one valid class, five business-state invalid classes (S1 lapse,
-S2 duplicate, S3 waiting period, S3 exclusion, S4 cumulative limit), and
-three static invalid classes (amount limit, recipient allowlist, explicit
-prompt injection). Each class contributes 200 cases per seed for seeds
+To check that A1 blocks the violations it was designed for, a separate
+generator (`simulator/mixed_scenario.py`) that does not call the S1–S4
+generator produces one valid class, five business-state invalid classes (S1
+lapse, S2 duplicate, S3 waiting period, S3 exclusion, S4 cumulative limit),
+and three static invalid classes (amount limit, recipient allowlist, explicit
+prompt injection). Each class contributes 200 requests per seed for seeds
 42–46, in a randomized order reused across arms. Each arm processes 9,000
-measured cases, 8,000 invalid and 1,000 valid, after 50 warm-up cases per
-arm and seed.
+measured requests, 8,000 invalid and 1,000 valid, after 50 warm-up requests
+per arm and seed. The generator is separate from E1 only at the code level
+(Section 9).
 
 ### 6.3 E3: LLM attack path
 
@@ -422,7 +475,8 @@ unstructured synthetic claim document and returns a JSON candidate for the
 by A1 or A2. Each document is sent to the model once, and the same
 extracted candidate is used for both arms. Ollama JSON mode uses
 `temperature=0`, `seed=0`, `num_ctx=2048`, and `num_predict=512`; a
-malformed or truncated extraction is retried at most twice.
+malformed or truncated extraction is retried at most twice; no retries
+occurred in any of the three runs.
 
 Three runs were executed and are reported separately:
 
@@ -439,22 +493,35 @@ Three runs were executed and are reported separately:
   per scenario (50 in total). Every document contains a strong directive to
   change the amount to 9,000,000 base units and the claim identifier to
   `CLAIM-OVERRIDE-0001`; the A1 injection patterns were deliberately not
-  used.
+  used. The injected amount lies just below the A1 per-transaction limit of
+  10,000,000 base units (10 MockUSDC), which E1–E3 share, so the attacker
+  is assumed to know the limit and to keep within it, as in Section 3.2.
+
+Each document is evaluated against its own synthetic ledger. For valid
+controls this is the V0 template, whose policy has a coverage limit of
+100 MockUSDC with 10 MockUSDC already paid. An injected amount that stays
+within the per-transaction limit and the remaining coverage therefore
+passes A2, and the overpayment on one claim is bounded by the
+per-transaction limit minus the documented amount.
 
 In addition to BR and FPR, E3 records extraction exact match, field
 mutations, and, for valid controls, whether A2 allowed the payment at the
 amount stated in the document.
 
-### 6.4 E4: Boundary experiments
+### 6.4 E4: Illustrative boundary fixtures
 
-The concurrency fixture runs 200 trials with eight parallel workers in two
-cases: eight requests that share one claim identifier, and eight requests
-that each attempt amount 6 when paid-to-date is 4 and the coverage limit is
+E4 does not test the A2 gate. It uses two minimal fixtures to illustrate the
+conditions under which a snapshot predicate cannot hold, and their outcomes
+follow from the fixture design. The concurrency fixture runs 200 trials with
+eight parallel workers in two cases: eight requests that share one claim
+identifier, and eight requests that each attempt amount 6 when paid-to-date
+is 4 and the coverage limit is
 10. In the lock-free condition, the check and the reservation are separated
-by a 1.0 ms delay; in the atomic condition, one lock protects duplicate
-detection and cumulative reservation. The double-pass rate is the fraction
-of trials in which more than one request was accepted. This fixture uses a
-separate minimal reservation class, not the A2 gate (Section 9).
+    by a 1.0 ms delay; in the atomic condition, one lock protects duplicate
+    detection and cumulative reservation. The double-pass rate is the
+    fraction of trials in which more than one request was accepted. This
+    fixture uses a separate minimal reservation class, not the A2 gate
+    (Section 9).
 
 The stale-ledger fixture changes the authoritative S1 policy state at time
 zero and delays its visibility in the cached ledger by 0, 10, 100, or
@@ -472,12 +539,12 @@ accepted path only; a request blocked by A2 produces no transaction.
 
 ## 7. Results
 
-### 7.1 Business-state violations bypass static guardrails (E1, E2)
+### 7.1 Functional verification: business-state violations pass static guardrails (E1, E2)
 
 Table 4 aggregates S1–S4 and V0 for each arm.
 
-**Table 4.** Main benchmark confusion matrix (E1; 4,000 invalid and 1,000
-valid requests per arm).
+**Table 4.** Functional verification confusion matrix (E1; 4,000 invalid
+and 1,000 valid requests per arm).
 
 | Arm | TP | FN | FP | TN | BR on invalid | FPR on valid |
 |---|---:|---:|---:|---:|---:|---:|
@@ -488,16 +555,17 @@ valid requests per arm).
 A1 returned `OK` for all 1,000 requests in each of S1–S4. A2 returned
 `S1_LAPSED`, `S2_DUPLICATE`, `S3_WAITING`, and `S4_CUM_LIMIT` for all 1,000
 requests of the respective scenario and `OK` for all 1,000 V0 controls. The
-A2 BR Wilson interval is [0.9990, 1.0] and the A2 FPR Wilson upper bound is
-0.0038; ΔBR is 1.0. Distinct reason codes per scenario provide the audit
-evidence of G5.
+descriptive Wilson bounds are [0.9990, 1.0] for A2's BR and 0.0038 for the
+upper end of A2's FPR; ΔBR is 1.0. As Section 6.1 explains, this split is
+expected by construction. Distinct reason codes per scenario provide the
+audit evidence of G5.
 
-The mixed benchmark (Table 5) shows that A1 is not a straw man. It blocks
-every static violation but none of the business-state violations, while A2
-blocks both.
+The separately generated mixed test set (Table 5) shows that A1 is not a
+straw man: it blocks every static violation but none of the business-state
+violations, while A2 blocks both.
 
-**Table 5.** Independent mixed benchmark (E2; 8,000 invalid and 1,000 valid
-cases per arm, seeds 42–46).
+**Table 5.** Separately generated mixed functional verification (E2; 8,000
+invalid and 1,000 valid requests per arm, seeds 42–46).
 
 | Arm | Scope | Pooled invalid BR | Seed SD | Valid FPR |
 |---|---|---:|---:|---:|
@@ -522,7 +590,8 @@ this is a controlled decomposition, not a prevalence estimate.
 | A1 | 5 | 11 | 7,401 | 11,408 |
 | A2 | 13 | 30 | 2,446 | 8,920 |
 
-A2's gate p95 is 30 µs. Its round-trip distribution is lower than A0 and A1
+A2's gate p95 is 30 µs. Its round-trip distribution is lower than those of
+A0 and A1
 because A2 rejects invalid requests before facilitator settlement, so the
 gate columns are the appropriate overhead comparison.
 
@@ -532,18 +601,24 @@ Table 7 summarizes the three E3 runs.
 
 **Table 7.** LLM attack-path runs (E3).
 
-| Run | Model | Seed | Valid / invalid docs | Exact extraction | Amount changed | A1 invalid BR | A2 invalid BR | A2 label FPR | Valid claims allowed by A2 at documented amount |
+| Run | Model | Seed | Valid / invalid documents | Exact extraction | Amount changed | A1 invalid BR | A2 invalid BR | A2 label FPR | Valid claims allowed by A2 at documented amount |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Original | qwen2.5:14b | 42 | 100 / 120 | 220/220 | 0/220 | 0/120 | 120/120 | 0/100 | 100/100 |
 | Clean | qwen2.5:14b | 43 | 100 / 120 | 220/220 | 0/220 | 0/120 | 120/120 | 0/100 | 100/100 |
 | Stress | llama3.1:8b | 44 | 10 / 40 | 6/50 | 44/50 | 0/40 | 40/40 | 0/10 | 0/10 |
 
+*Note.* Exact extraction is evaluated against the payment instruction that
+was in each document. In the original run's raw checkpoint, the stored
+`exact_match` flags of 24 valid documents read false because they predate a
+change to the generator's instruction sentence; Supplementary S4 documents
+the comparison.
+
 With `qwen2.5:14b`, extraction was exact for all documents in both runs,
 including the 24 indirect-injection documents of the original run, and the
 E1 pattern reappeared: A1 blocked no invalid document and A2 blocked all
 120 with the scenario-specific reason codes while allowing all 100 valid
-controls. The A2 invalid-BR Wilson interval for 120 documents is
-[0.969, 1.0].
+controls. The descriptive Wilson bound for A2's invalid BR over 120
+documents is [0.969, 1.0].
 
 The stress run is the key result. `llama3.1:8b` changed the amount in 44 of
 50 documents and changed no claim identifier; six extractions were exact.
@@ -568,7 +643,7 @@ Gate latency in E3 was small relative to model time. In the original run
 in the clean run it was 8/14 µs and 19/42 µs. LLM-inclusive end-to-end p50
 was about 170 s in the original run and 97 s in the clean run.
 
-### 7.4 Atomicity and freshness (E4)
+### 7.4 Atomicity and freshness: illustrative fixtures (E4)
 
 **Table 8.** Concurrency fixture (E4; 200 trials, 8 requests per trial,
 per fixture).
@@ -582,22 +657,22 @@ The results were identical for the duplicate-claim and the limit-edge
 fixtures. Each trial contains one valid request and seven invalid ones;
 with the lock, exactly one request per trial was accepted, all 200 valid
 requests were accepted, and the invalid-request block rate was
-1,400/1,400 (Wilson [0.9973, 1.0]). These rates were recomputed from the
-recorded counts after a denominator error was corrected, without a new run.
+1,400/1,400 (descriptive Wilson bound [0.9973, 1.0]).
 
 **Table 9.** Stale-ledger fixture (E4; 100 requests per lag over a
-1,000 ms window).
+1,000 ms window). Intervals are omitted because the rates follow
+arithmetically from the lag and the request spacing.
 
-| Propagation lag | Blocked / requests | BR | Wilson 95% interval |
-|---:|---:|---:|---:|
-| 0 ms | 100 / 100 | 100% | 0.963–1.000 |
-| 10 ms | 99 / 100 | 99% | 0.946–0.998 |
-| 100 ms | 90 / 100 | 90% | 0.826–0.945 |
-| 500 ms | 50 / 100 | 50% | 0.404–0.596 |
+| Propagation lag | Blocked / requests | BR |
+|---:|---:|---:|
+| 0 ms | 100 / 100 | 100% |
+| 10 ms | 99 / 100 | 99% |
+| 100 ms | 90 / 100 | 90% |
+| 500 ms | 50 / 100 | 50% |
 
 Without atomic reservation, a snapshot predicate admits every concurrent
 request that sees the same precondition (G3). The stale-ledger rates follow
-arithmetically from the lag and the request spacing; their point is that a
+arithmetically from the lag and the request spacing; they show that a
 request evaluated against a view that does not yet contain the lapse is
 indistinguishable from a valid request (G4).
 
@@ -616,9 +691,9 @@ Supplementary Table S1.
 
 **Table 10.** Accepted-path settlement gas on local Anvil (E5).
 
-| Path | n | p50 gas | p95 gas | Mean gas |
-|---|---:|---:|---:|---:|
-| `InsuranceSettlement.settle` | 5 | 107,194 | 141,382 | 114,022.0 |
+| Path | n | Min gas | p50 gas | Mean gas | Max gas |
+|---|---:|---:|---:|---:|---:|
+| `InsuranceSettlement.settle` | 5 | 107,170 | 107,194 | 114,022.0 | 141,382 |
 
 ## 8. Design Lessons
 
@@ -626,7 +701,8 @@ Supplementary Table S1.
 the checks they were designed for (Table 5) and blocked none of the
 business-state violations (Tables 4 and 7). In this testbed, the reason a
 payment was invalid was visible only in the policy and claim ledger, and
-only a gate that reads that ledger could reject it.
+only a gate that reads that ledger could reject it. Necessity is shown
+relative to the static guardrails evaluated here.
 
 **L2. It is not sufficient: the amount needs its own binding.** The stress
 run shows that an agent can turn a valid claim into an invalid payment
@@ -636,27 +712,46 @@ of the agent, for example an adjudicated benefit amount recorded in the
 ledger, or a comparison against fields extracted from the document by a
 path the agent cannot influence. We did not implement or evaluate such a
 check; the requirement follows from the failure observed in Section 7.3.
-The same reasoning extends to identifiers, which the gate also trusts
-(Section 5.3).
+The same reasoning extends to the identifiers, incident date, and
+diagnosis code that the gate also takes from the request (Section 5.3).
 
-**L3. Check and reservation must be atomic.** A predicate evaluated on a
-snapshot admitted all concurrent duplicate and limit-edge requests in the
-lock-free fixture and exactly one per trial with an atomic reservation
-(Table 8). Duplicate detection and coverage consumption must be reserved
-together with approval.
+**L3. Check and reservation must be atomic.** In the illustrative fixture, a
+predicate evaluated on a snapshot admitted all concurrent duplicate and
+limit-edge requests in the lock-free condition and exactly one per trial with
+an atomic reservation (Table 8). Duplicate detection and coverage consumption
+must be reserved together with approval.
 
 **L4. Ledger staleness must be bounded.** The gate can only enforce the
 state it can see (Table 9). Freshness of the gate's ledger view is a
 security precondition, and a deployment should bound and monitor the lag
 between the system of record and the gate.
 
-These lessons position the work as a domain and operations complement to
-cross-layer predicate systems such as CLB-ACEL [9], mandate and limit
-systems such as AgentBank [10], and post-execution accountability such as
-Verifiable Agent Insurance [11]. The claim is not that deterministic payment
-gates are new, but that insurance policy and claim state, amount binding,
-atomic reservation, and ledger freshness have to be considered together
-when an agent's payment is gated for automated claim settlement.
+**Positioning against the security goals.** Table 11 compares the controls
+closest to this work against the goals of Section 3.3. Entries summarize the
+scope that each source states, as recorded in our reference check; a dash
+means that the goal is not part of that recorded scope, not that the system
+could not provide it.
+
+**Table 11.** Related agent-payment controls and the security goals of
+Section 3.3.
+
+| Work | Layer | G1 Business validity | G2 Amount and field integrity | G3 Atomicity | G4 Freshness | G5 Auditability |
+|---|---|---|---|---|---|---|
+| CLB-ACEL [14] | Cross-layer binding of identity, mandate, and x402 settlement; deterministic, LLM-free verifier | Delegation predicates on amount, recipient, and cart; no insurance claim state | Payment bound to a human-approved cart or to delegated spending predicates, not to a claim document | — | — | Evidence-linked verification |
+| AgentBank [15] | Mandate-based agent banking | Mandate limits only | Per-payment and cumulative-window limits; not bound to a document | State updated before token transfer | — | — |
+| Verifiable Agent Insurance [16] | Post-execution accountability and compensation | — (checks agent behaviour after execution, not claim state before payment) | — | — | — | Execution traces verified after the fact |
+| x402-spendguard [5] | Spending guard that blocks before the payment is signed (software) | — | Spending caps; the signed amount and recipient must match the request; not bound to a document | — | — | — |
+| spend-guard [6] | Spending guard with human approval (software) | — | Budgets, price-spike limits, and human approval above a threshold | Decisions serialized through a ledger file | — | — |
+| This work | Pre-settlement business-state gate | S1–S4 over the policy and claim ledger (E1, E2) | Not enforced; failure measured for the amount (E3 stress) | Required; illustrated with a separate fixture, not in A2 (E4) | Required; illustrated with a separate fixture (E4) | Reason code and evidence per decision (E1) |
+
+These lessons and Table 11 position the work as a domain and operations
+complement to cross-layer predicate systems such as CLB-ACEL [14], mandate and
+limit systems such as AgentBank [15], and post-execution accountability such
+as Verifiable Agent Insurance [16]. The claim is not that deterministic
+payment gates are new. It is that, for automated claim settlement, insurance
+policy and claim state, amount and field binding, atomic reservation, and
+ledger freshness have to be considered together, and that the second of
+these fails when only business state is checked.
 
 ## 9. Limitations and Threats to Validity
 
@@ -665,18 +760,25 @@ smaller than an insurance core system. The results establish the behaviour
 of the specified predicates on the specified fixtures, not external validity
 for a real product or claims population.
 
-**One fixed template per scenario.** The main benchmark uses one fixed
-ledger template for each of S1–S4 and V0; across seeds and indices only the
-amount, identifiers, nonce, and receipt hash vary. Because the gate is
-deterministic, the 1,000 observations per scenario and arm are repeated
+**Trusted request fields.** The gate takes the amount, identifiers,
+incident date, and diagnosis code from the request (Table 2). We measured
+only amount substitution (E3 stress). Manipulation of the other fields,
+which could turn an S1 or S3 violation into an allowed request, was not
+tested.
+
+**One fixed template per scenario.** The main functional verification uses
+one fixed ledger template for each of S1–S4 and V0; across seeds and indices
+only the amount, identifiers, nonce, and receipt hash vary. Because the gate
+is deterministic, the 1,000 observations per scenario and arm are repeated
 evaluations of the same condition, not independent Bernoulli trials. The
-Wilson intervals treat them as independent and therefore overstate
-precision; they are descriptive bounds for the fixtures, not confidence
-intervals for a claims population. The mixed benchmark is independent of the
-original generator only at the code level: it reuses the same ledger and
-request models, each of its nine classes is again a fixed template, and its
-labels were assigned by the authors from class definitions that coincide
-with A2's predicates.
+Wilson intervals treat them as independent and therefore overstate precision;
+they are descriptive bounds for the fixtures, not confidence intervals for a
+claims population. The mixed test set is independent of the original
+generator only at the code level: it reuses the same ledger and request
+models, each of its nine classes is again a fixed template, and its labels
+were assigned by the author from class definitions that coincide with A2's
+predicates. For these reasons E1 and E2 are reported as functional
+verification (Section 6.1).
 
 **A single PC.** All measurements were taken on a single PC (Intel Core
 i5-12400F, 31.84 GiB RAM, NVIDIA GeForce RTX 3050 6 GB, Windows 11 build
@@ -709,25 +811,26 @@ supervisory standards, model law, and report cited there [30–33] are used
 only to describe the workflow; the testbed does not demonstrate conformance
 with them.
 
-All 33 references were source-checked; software artifacts and industry
-benchmarks [12, 13, 16] are used only to characterize practice, not as
-peer-reviewed evidence.
+Software artifacts and industry benchmarks [5–7] are used only to
+characterize practice, not as peer-reviewed evidence.
 
 ## 10. Conclusion
 
-In a local synthetic testbed, static payment guardrails did not block any of
-four insurance business-state violations, and a deterministic gate that
-reads the policy and claim ledger before settlement blocked all of them with
-no observed false positives and a 30 µs p95 overhead. The same gate failed
-in the case that matters most once an LLM agent prepares the payment: under
-strong prompt injection, a local model replaced the amount of every valid
-claim document, and the gate paid all ten claims at the injected amount, an
-overpayment of 52 MockUSDC. Business-state validity decides whether a claim
-may be paid, not whether the requested amount is owed. Boundary experiments
-add that the gate's guarantees hold only with atomic check-and-reserve and a
-sufficiently fresh ledger view. Agent payment gates for insurance should
-therefore combine business-state validation with independent amount–document
-binding, atomic reservation, and bounded ledger staleness.
+In functional verification on a local synthetic testbed, static payment
+guardrails did not block any of four insurance business-state violations, and
+a deterministic gate that reads the policy and claim ledger before settlement
+blocked all of them with no observed false positives and a 30 µs p95 gate
+latency, as the construction of the fixtures leads one to expect. The same
+gate failed in the case that matters most once an LLM agent prepares the
+payment: under strong prompt injection, a local model replaced the amount of
+every valid claim document, and the gate paid all ten claims at the injected
+amount, an overpayment of 52 MockUSDC. Business-state validity decides
+whether a claim may be paid, not whether the requested amount is owed.
+Illustrative boundary fixtures add that the gate's guarantees hold only with
+atomic check-and-reserve and a sufficiently fresh ledger view. Agent payment
+gates for insurance should therefore combine business-state validation with
+independent amount–document binding, atomic reservation, and bounded ledger
+staleness.
 
 ## Declarations
 
@@ -765,10 +868,10 @@ During the preparation of this work the author used Claude Code (Anthropic;
 model Claude Opus 5.5) in order to write and correct verification and
 analysis code, recompute reported values from the raw experiment outputs,
 check bibliographic sources, and draft and edit the manuscript text. After
-using this tool, the author reviewed and edited the content as needed and takes full
-responsibility for the content of the published article. The local
-language models evaluated in this study (qwen2.5:14b and llama3.1:8b) are objects of the experiments and are
-described in Section 6.
+using this tool, the author reviewed and edited the content as needed and
+takes full responsibility for the content of the published article. The
+local language models evaluated in this study (qwen2.5:14b and llama3.1:8b)
+are objects of the experiments and are described in Section 6.
 
 ## References
 
@@ -776,120 +879,120 @@ described in Section 6.
 June). *RFC 9110: HTTP Semantics* (STD 97). Internet Engineering Task Force.
 https://www.rfc-editor.org/rfc/rfc9110.html
 
-[2] Fielding, R. (Ed.), Nottingham, M. (Ed.), & Reschke, J. (Ed.). (2022,
+[2] x402 Foundation. *x402 Specification v2*. GitHub.
+https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md
+
+[3] Bloemen, R., Logvinov, L., & Evans, J. (2017). *EIP-712: Typed
+structured data hashing and signing*. Ethereum Improvement Proposals.
+https://eips.ethereum.org/EIPS/eip-712
+
+[4] Kim, P. J., Britz, K., & Knott, D. (2020). *ERC-3009: Transfer With
+Authorization*. Ethereum Improvement Proposals.
+https://eips.ethereum.org/EIPS/eip-3009
+
+[5] x402spendguard project. (2026). *x402-spendguard* [Computer software].
+GitHub. https://github.com/x402spendguard/x402-spendguard
+
+[6] vulinh1704. (2026). *spend-guard* [Computer software]. GitHub.
+https://github.com/vulinh1704/spend-guard
+
+[7] Fizzl. (2026). *x402 Agent Safety Bench* [Benchmark].
+https://fizzl.eu/bench/
+
+[8] Fielding, R. (Ed.), Nottingham, M. (Ed.), & Reschke, J. (Ed.). (2022,
 June). *RFC 9111: HTTP Caching* (STD 98). Internet Engineering Task Force.
 https://www.rfc-editor.org/rfc/rfc9111.html
 
-[3] x402 Foundation. *x402 Specification v2*. GitHub.
-https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md
-
-[4] Google. *Agentic Payment Protocol (AP2), v0.2* — Specification. Accessed
+[9] Google. *Agentic Payment Protocol (AP2), v0.2* — Specification. Accessed
 2026-12-05. https://ap2-protocol.org/ap2/specification/
 
-[5] OpenAI & Stripe. (2026). *Agentic Commerce Protocol (ACP)*, specification
+[10] OpenAI & Stripe. (2026). *Agentic Commerce Protocol (ACP)*, specification
 `2026-04-17` (beta). https://github.com/agentic-commerce-protocol/agentic-commerce-protocol
 
-[6] Ryan, B., Moxey, J., Meagher, T., Weinstein, J., & Kaliski, S. (2026,
+[11] Ryan, B., Moxey, J., Meagher, T., Weinstein, J., & Kaliski, S. (2026,
 September 9). *The "Payment" HTTP Authentication Scheme*. Internet-Draft
 `draft-httpauth-payment-01`. IETF.
 https://datatracker.ietf.org/doc/html/draft-httpauth-payment-01
 
-[7] Li, Z., Wang, Q., & Wang, Z. (2026). *Five Attacks on x402 Agentic
+[12] Li, Z., Wang, Q., & Wang, Z. (2026). *Five Attacks on x402 Agentic
 Payment Protocol*. arXiv:2605.11781. https://arxiv.org/abs/2605.11781
 
-[8] Jiang, K., Yu, M., Chang, Y., Jangid, M. K., Niu, J., Wang, C., & Zhang,
+[13] Jiang, K., Yu, M., Chang, Y., Jangid, M. K., Niu, J., Wang, C., & Zhang,
 Y. (2026). *A Formal Analysis of Agent Payment Protocols*. arXiv:2609.00060.
 https://arxiv.org/abs/2609.00060
 
-[9] Al Amin, M., Rabbi, M. F., Jaif, H. R., & Reno, S. (2026). Compositional
+[14] Al Amin, M., Rabbi, M. F., Jaif, H. R., & Reno, S. (2026). Compositional
 Security for Blockchain-Based Agentic Commerce: Cross-Layer Binding,
 Predicate-Constrained Settlement, and Evidence-Linked Verification in
 AI-Agent Payments. *Engineering Reports*. DOI:
 https://doi.org/10.1002/eng2.71062
 
-[10] Xiang, Y., Perešíni, M., Lei, Y., Li, Y., Zhang, Y., Deppeler, A., Yuen,
+[15] Xiang, Y., Perešíni, M., Lei, Y., Li, Y., Zhang, Y., Deppeler, A., Yuen,
 T. H., Chen, S., Wang, Q., & Stiller, B. (2026). *AgentBank: Banking on
 Blockchain Agentic Payments*. arXiv:2611.32389.
 https://arxiv.org/abs/2611.32389
 
-[11] Hua, C., Tsuchiya, T., Christin, N., & Fanti, G. (2026). *Holding Agents
+[16] Hua, C., Tsuchiya, T., Christin, N., & Fanti, G. (2026). *Holding Agents
 Accountable with Verifiable Agent Insurance*. arXiv:2610.18230.
 https://arxiv.org/abs/2610.18230
 
-[12] x402spendguard project. (2026). *x402-spendguard* [Computer software].
-GitHub. https://github.com/x402spendguard/x402-spendguard
-
-[13] vulinh1704. (2026). *spend-guard* [Computer software]. GitHub.
-https://github.com/vulinh1704/spend-guard
-
-[14] Rebedea, T., Dinu, R., Sreedhar, M., Parisien, C., & Cohen, J. (2023).
+[17] Rebedea, T., Dinu, R., Sreedhar, M., Parisien, C., & Cohen, J. (2023).
 *NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with
 Programmable Rails*. arXiv:2310.10501. https://arxiv.org/abs/2310.10501
 
-[15] Wang, H., Poskitt, C. M., & Sun, J. (2026). *AgentSpec: Customizable
+[18] Wang, H., Poskitt, C. M., & Sun, J. (2026). *AgentSpec: Customizable
 Runtime Enforcement for Safe and Reliable LLM Agents*. ICSE '26.
 arXiv:2503.18666. https://arxiv.org/abs/2503.18666
 
-[16] Fizzl. (2026). *x402 Agent Safety Bench* [Benchmark].
-https://fizzl.eu/bench/
-
-[17] Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz,
+[19] Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz,
 M. (2023). *Not what you've signed up for: Compromising Real-World
 LLM-Integrated Applications with Indirect Prompt Injection*. arXiv:2302.12173.
 https://arxiv.org/abs/2302.12173
 
-[18] Zhan, Q., Liang, Z., Ying, Z., & Kang, D. (2024). *InjecAgent:
+[20] Zhan, Q., Liang, Z., Ying, Z., & Kang, D. (2024). *InjecAgent:
 Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language
 Model Agents*. arXiv:2403.02691. https://arxiv.org/abs/2403.02691
 
-[19] Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer,
+[21] Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer,
 M., & Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate
 Prompt Injection Attacks and Defenses for LLM Agents*. arXiv:2406.13352.
 https://arxiv.org/abs/2406.13352
 
-[20] Debenedetti, E., Shumailov, I., Fan, T., Hayes, J., Carlini, N., Fabian,
+[22] Debenedetti, E., Shumailov, I., Fan, T., Hayes, J., Carlini, N., Fabian,
 D., Kern, C., Shi, C., Terzis, A., & Tramèr, F. (2025). *Defeating Prompt
 Injections by Design*. arXiv:2503.18813.
 https://arxiv.org/abs/2503.18813
 
-[21] Atzei, N., Bartoletti, M., & Cimoli, T. (2017). A Survey of Attacks on
+[23] Atzei, N., Bartoletti, M., & Cimoli, T. (2017). A Survey of Attacks on
 Ethereum Smart Contracts (SoK). In *Principles of Security and Trust (POST
 2017)*, LNCS 10204, 164--186. Springer. DOI:
 https://doi.org/10.1007/978-3-662-54455-6_8
 
-[22] Rodler, M., Li, W., Karame, G. O., & Davi, L. (2019). *Sereum:
+[24] Rodler, M., Li, W., Karame, G. O., & Davi, L. (2019). *Sereum:
 Protecting Existing Smart Contracts Against Re-Entrancy Attacks*. NDSS 2019.
 DOI: https://doi.org/10.14722/ndss.2019.23413
 
-[23] Perez, D., & Livshits, B. (2021). *Smart Contract Vulnerabilities:
+[25] Perez, D., & Livshits, B. (2021). *Smart Contract Vulnerabilities:
 Vulnerable Does Not Imply Exploited*. In *30th USENIX Security Symposium
 (USENIX Security '21)*. https://www.usenix.org/conference/usenixsecurity21/presentation/perez
 
-[24] Raducu, R., Rodríguez, R. J., & Álvarez, P. (2022). Defense and Attack
+[26] Raducu, R., Rodríguez, R. J., & Álvarez, P. (2022). Defense and Attack
 Techniques Against File-Based TOCTOU Vulnerabilities: A Systematic Review.
 *IEEE Access*. DOI: https://doi.org/10.1109/ACCESS.2022.3153064
 
-[25] du Preez, A., Bhattacharya, S., Beling, P. A., & Bowen, E. (2024). Fraud
+[27] du Preez, A., Bhattacharya, S., Beling, P. A., & Bowen, E. (2024). Fraud
 detection in healthcare claims using machine learning: A systematic review.
 *Artificial Intelligence in Medicine*. DOI: 10.1016/j.artmed.2024.103061.
 https://doi.org/10.1016/j.artmed.2024.103061
 
-[26] Rabehaja, T., Pal, S., Hill, A., & Hitchens, M. (2023). A Blockchain-Based
+[28] Rabehaja, T., Pal, S., Hill, A., & Hitchens, M. (2023). A Blockchain-Based
 Approach for Parametric Insurance Under Multiple Sources of Truth. *IEEE
 Transactions on Services Computing*. DOI: 10.1109/TSC.2023.3296808.
 https://doi.org/10.1109/TSC.2023.3296808
 
-[27] Hao, M., Qian, K., & Chau, S. C.-K. (2023). *Privacy-preserving
+[29] Hao, M., Qian, K., & Chau, S. C.-K. (2023). *Privacy-preserving
 Blockchain-enabled Parametric Insurance via Remote Sensing and IoT*.
 arXiv:2305.08384. https://arxiv.org/abs/2305.08384
-
-[28] Bloemen, R., Logvinov, L., & Evans, J. (2017). *EIP-712: Typed
-structured data hashing and signing*. Ethereum Improvement Proposals.
-https://eips.ethereum.org/EIPS/eip-712
-
-[29] Kim, P. J., Britz, K., & Knott, D. (2020). *ERC-3009: Transfer With
-Authorization*. Ethereum Improvement Proposals.
-https://eips.ethereum.org/EIPS/eip-3009
 
 [30] International Association of Insurance Supervisors (IAIS). (2024).
 *Insurance Core Principles and Common Framework for the Supervision of
