@@ -757,11 +757,15 @@ contract, or payment data were used.
 
 ### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 
-During the preparation of this work the author used [AI_TOOL_NAME] in order
-to [AI_USE_PURPOSE]. After using this tool, the author reviewed and edited
-the content as needed and takes full responsibility for the content of the
-published article. The local language models evaluated in this study
-(qwen2.5:14b and llama3.1:8b) are objects of the experiments and are
+During the preparation of this work the author used Claude Code (Anthropic;
+model Claude Opus 5.5) and OpenCode in order to write and correct
+verification and analysis code, recompute reported values from the raw
+experiment outputs, check bibliographic sources, and draft and edit the
+manuscript text (Claude Code), and to audit the stored experiment outputs
+and review the manuscript draft (OpenCode). After using these tools, the
+author reviewed and edited the content as needed and takes full
+responsibility for the content of the published article. The local
+language models evaluated in this study (qwen2.5:14b and llama3.1:8b) are objects of the experiments and are
 described in Section 6.
 
 ## References
