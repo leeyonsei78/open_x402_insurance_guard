@@ -273,7 +273,7 @@
   - 19.10.2–19.10.12 지침도 같다.
   - 19.10.1의 끝부분만 다르다: 2017년 "…dispute resolution policies and procedures in place." → 2024년 "…policies and processes in place."
   - 그 밖의 차이는 텍스트 추출에서 생긴 것(문단 번호 누락, 쪽 머리글)이다.
-- **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단(청구를 적시·공정·투명하게 처리하고, 접수부터 정산까지의 절차를 문서로 유지), Table 1의 Intake·Document review·Record keeping 행. 19.10.2는 *절차*를 문서화하라는 지침이며, 개별 결정의 기록을 요구하는 문장은 아니다. 그래서 원고의 Record keeping 행도 "Claims-handling procedures are maintained as written documentation"으로 썼다.
+- **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단(청구를 적시·공정·투명하게 처리하고, 접수부터 정산까지의 절차를 문서로 유지), Table 1의 Intake·Document review·Record keeping 행, Payment execution 행의 시의성 부분(Standard 19.10). 19.10.2는 *절차*를 문서화하라는 지침이며, 개별 결정의 기록을 요구하는 문장은 아니다. 그래서 원고의 Record keeping 행도 "Claims-handling procedures are maintained as written documentation"으로 썼다.
 
 ### [31] NAIC Unfair Claims Settlement Practices Act (Model 900), Section 4
 - **서지**: National Association of Insurance Commissioners (NAIC). (1997). *Unfair Claims Settlement Practices Act* (Model 900), Section 4. In *NAIC Model Laws, Regulations, Guidelines and Other Resources* (January 1997), MO-900-1–MO-900-4.
@@ -287,11 +287,13 @@
     - F. "Refusing to pay claims without conducting a reasonable investigation;"
     - G. "Failing to affirm or deny coverage of claims within a reasonable time after having completed its investigation related to such claim or claims;"
     - J. "Making claims payments to an insured or beneficiary without indicating the coverage under which each payment is being made;"
-- **미확인**: 문서의 "Model 900" 표기는 쪽 번호 "MO-900"에서 나온 것이다. 문서 안에 "Model Law 900"이라는 문구는 따로 없다. NAIC가 이 판 이후 개정판을 냈는지는 `[VERIFY]`. 인용 연도는 판 표기(1997)를 따랐다.
+- **판 확정 근거**: 문서 4쪽 "Chronological Summary of Actions"의 마지막 조치는 "1991 Proc. I 9, 16, 192-193, 203-206 (amended and reprinted)"이다. 1990년에 별도 법안으로 채택하고(Prefatory Note와 1990 항목) 1991년에 개정한 뒤로, 이 판(January 1997) 안에는 더 이상의 개정 기록이 없다. 그래서 이 판을 인용 대상으로 확정하고 `[VERIFY]`를 지웠다(2026-12-16, 저자 결정). 이 연혁이 보여 주는 것은 1997년 1월 판까지의 기록이다. 1997년 이후 NAIC가 개정했는지는 이 문서로 알 수 없다.
+- **표기 메모**: 문서의 "Model 900" 표기는 쪽 번호 "MO-900"에서 나온 것이다. 문서 안에 "Model Law 900"이라는 문구는 따로 없다. 인용 연도는 판 표기(1997)를 따랐다.
 - **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단과 Table 1 Coverage verification 행(4.G: 조사 후 보장 인정·거절). 미국 모델법이므로 특정 관할의 실무를 대표한다고 쓰지 않는다.
 
 ### [32] 송윤아·홍민지 (2021). 손해사정제도 개선방안 연구. 보험연구원 연구보고서 2021-01
 - **서지**: 송윤아, 홍민지. (2021). *손해사정제도 개선방안 연구* (연구보고서 2021-01). 보험연구원. ISBN 979-11-89741-39-6 (세트 979-11-85691-50-3).
+- **원고 표기(영문)**: Song, Y., & Hong, M. (2021). *A Study on Improvement Plan for Claim Adjustment System* [in Korean] (Research Report 2021-01). Korea Insurance Research Institute. ISBN 979-11-89741-39-6.
 - **종류**: [보고서] (연구기관 보고서. 동료심사 문헌 아님)
 - **URL**: 전문 https://www.kiri.or.kr/pdf/%EC%A0%84%EB%AC%B8%EC%9E%90%EB%A3%8C/nre2021-01.pdf (233쪽). 목록 상세 https://www.kiri.or.kr/report/reportList.do?docId=6278&catId=4 . 장별 파일 `nre2021-01-1.pdf`(Ⅰ장), `nre2021-01-2.pdf`(Ⅱ장)도 있다.
 - **검증**:
@@ -300,7 +302,10 @@
   - 머리말 날짜: "2021년 1월 보험연구원 원장 안 철 경".
   - 누리집 연구보고서 목록(catId=4, 13쪽)과 상세(docId=6278)는 제목 "손해사정제도 개선방안 연구", "저자 : 송윤아,홍민지", 날짜 "2021-05", 권호 "21-01"로 표시한다. 연도는 판권면과 같지만 월(2021-05)은 판권면 발행일(2021년 1월)과 다르다. 인용에는 판권면 값을 쓴다.
   - 내용: Ⅰ장 3쪽 손해사정의 정의("보험사고가 발생한 경우에 그 사실관계를 파악하고 보험약관 및 관련 법규에 근거하여 지급 책임 및 범위를 판단한 후 손해액을 평가하여 이를 기초로 지급보험금을 산정하는 일련의 업무")와 "보험회사는 손해사정의 주체이다(상법 제658조)". Ⅱ장 10쪽 〈표 Ⅱ-1〉(보험업법 제188조)과 〈표 Ⅱ-2〉(손해사정 절차 5단계; 자료: 조규성(2013)). 9쪽 박세민(2015)의 3단계 구분. 6쪽 각주 4: 보험사기는 연구범위 밖.
-- **미확인**: 영문 제목은 표지·판권면·누리집에 없다. 저자 로마자 표기도 문서에 없다. 학술지 형식이 요구하면 `[VERIFY]`.
+- **영문 서지 근거**:
+  - 영문 제목: 표지와 판권면에는 없다. 보고서 안의 영문 초록 쪽(전문 PDF 11쪽, "Abstract")에 "A Study on Improvement Plan for Claim Adjustment System"이 인쇄되어 있어, 이 보고서 자체의 영문 제목으로 썼다.
+  - 기관 영문명: "Korea Insurance Research Institute". KIRI 영문 누리집 https://www.kiri.or.kr/eng 의 머리글·로고·꼬리말에서 확인했다.
+  - 저자 로마자 표기(Song, Y.; Hong, M.): 문서에 없어 저자가 정한 표기를 따랐다(2026-12-16).
 - **본 논문과의 비교/인용 위치**: 원고 §4 첫 문단과 Table 1 Amount determination 행(손해액 평가와 지급보험금 산정). 〈표 Ⅱ-2〉는 조규성(2013)의 2차 인용이라 원고에서는 인용하지 않았다. 보험사기 단계의 근거로는 쓰지 않는다(각주 4).
 
 ### [33] IAIS ICPs and ComFrame (December 2024), ICP 21 Countering fraud in insurance
@@ -321,7 +326,7 @@
 - **[32]:** Amount determination
 - **[33]:** Fraud review
 - **인용 없이 "In our testbed, …"로 다시 씀:** Duplicate check, Limit check and reservation
-- **남은 1곳:** Payment execution 행. 지시 목록에 없어 `[CITATION NEEDED]`로 남겼다. [31] 4.J가 후보다.
+- **Payment execution 행:** "In our testbed, …"로 x402 정산을 설계 선택으로 설명하고, 지급의 시의성만 [30] Standard 19.10으로 인용했다. [31] 4.J는 쓰지 않았다(2026-12-16). `[CITATION NEEDED]`는 남은 곳이 없다.
 
 ---
 

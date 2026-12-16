@@ -256,9 +256,9 @@ and insurers take measures to deter, prevent, detect, report and remedy
 fraud [33]. We use these sources only to describe the workflow; the testbed
 does not implement, and is not evaluated for conformance with, any of these
 standards or laws. Table 1 maps the stages onto the testbed and marks which
-stages are modelled. Two stages, duplicate checking and limit checking with
-reservation, are described as design choices of our testbed rather than as
-features of a cited process.
+stages are modelled. Three stages, duplicate checking, limit checking with
+reservation, and x402 settlement for payment execution, are described as
+design choices of our testbed rather than as features of a cited process.
 
 **Table 1.** Insurance claim-payment stages and their testbed counterparts.
 
@@ -270,7 +270,7 @@ features of a cited process.
 | Duplicate check | In our testbed, a payment for an incident and receipt that were already paid is treated as invalid | S2 predicate over paid claims | Yes | E1–E3 |
 | Amount determination | The loss is assessed and the payable benefit is calculated [32] | Not modelled; the amount is taken from the request | No | E3 stress |
 | Limit check and reservation | In our testbed, a payment that would exceed cumulative coverage is treated as invalid, and approval must reserve the coverage it consumes | S4 predicate; separate reservation fixture | Partly | E1–E4 |
-| Payment execution | Payment is authorized and transferred [CITATION NEEDED] | 402 challenge, EIP-712/EIP-3009 authorization, facilitator, `InsuranceSettlement` on a local chain | Synthetic | E1, E5 |
+| Payment execution | In our testbed, an approved claim is paid through an x402-style settlement with an EIP-3009 authorization; claims are to be handled in a timely manner [30, Standard 19.10] | 402 challenge, EIP-712/EIP-3009 authorization, facilitator, `InsuranceSettlement` on a local chain | Synthetic | E1, E5 |
 | Record keeping | Claims-handling procedures are maintained as written documentation [30] | Reason code and evidence per decision | Yes | E1–E3 |
 | Fraud review | Insurers take measures to deter, prevent, detect, report and remedy fraud [33] | Not modelled | No | — |
 | Core-system synchronization | Gate-side view is updated from the system of record | Stale-ledger fixture | Partly | E4 |
@@ -729,15 +729,20 @@ binding, atomic reservation, and bounded ledger staleness.
 
 ### CRediT authorship contribution statement
 
-[TO BE WRITTEN BY AUTHOR]
+[AUTHOR_NAME]: Conceptualization, Methodology, Software, Validation, Formal
+analysis, Investigation, Data curation, Visualization, Writing – original
+draft, Writing – review & editing.
 
 ### Declaration of competing interest
 
-[TO BE WRITTEN BY AUTHOR]
+The author declares that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
 
 ### Funding
 
-[TO BE WRITTEN BY AUTHOR]
+This research did not receive any specific grant from funding agencies in
+the public, commercial, or not-for-profit sectors.
 
 ### Data availability
 
@@ -750,9 +755,14 @@ tables and figures it reproduces. An archived copy of the tagged release is
 available at [ZENODO_DOI]. All data are synthetic; no real customer,
 contract, or payment data were used.
 
-### Declaration of generative AI and AI-assisted technologies in the writing process
+### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 
-[TO BE WRITTEN BY AUTHOR]
+During the preparation of this work the author used [AI_TOOL_NAME] in order
+to [AI_USE_PURPOSE]. After using this tool, the author reviewed and edited
+the content as needed and takes full responsibility for the content of the
+published article. The local language models evaluated in this study
+(qwen2.5:14b and llama3.1:8b) are objects of the experiments and are
+described in Section 6.
 
 ## References
 
@@ -887,10 +897,9 @@ Laws, Regulations, Guidelines and Other Resources* (January 1997),
 MO-900-1–MO-900-4.
 https://content.naic.org/sites/default/files/model-law-900.pdf
 
-[32] 송윤아, & 홍민지. (2021). *손해사정제도 개선방안 연구* (연구보고서
-2021-01). 보험연구원 (Korea Insurance Research Institute). ISBN
-979-11-89741-39-6. (In Korean.) [VERIFY: romanized author names and English
-title required by the journal's reference style]
+[32] Song, Y., & Hong, M. (2021). *A Study on Improvement Plan for Claim
+Adjustment System* [in Korean] (Research Report 2021-01). Korea Insurance
+Research Institute. ISBN 979-11-89741-39-6.
 https://www.kiri.or.kr/pdf/%EC%A0%84%EB%AC%B8%EC%9E%90%EB%A3%8C/nre2021-01.pdf
 
 [33] International Association of Insurance Supervisors (IAIS). (2024).
