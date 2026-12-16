@@ -95,7 +95,7 @@ Wilson 구간만 다시 계산했습니다. 결과를 본 뒤의 분석 정정�
 - 정당한 값(개별 receipt 값 또는 최솟값): `onchain_gas.json`, `summary.json`의
   gas 목록, `table4_gas.csv`의 min, `testnet_base_sepolia.json`, `PLAN.md`,
   `data/README.md`, 논문 본문의 receipt 목록·범위, `paper/TESTNET_RUN_PROMPT.md:147`
-  (과거 작업 지시문).
+  (과거 작업 지시문, 2026-12-16 저장소에서 삭제).
 - 원시 데이터라 바꾸지 않은 것: `data/main_m3/…/summary.json`.
 - 저장소에 없는 로컬 파일(추적 안 됨 또는 ignore): `research/official_results_v1/`,
   `research/review_2026121{3,4}/`, `results/raw/`, `results/tmp/`.
