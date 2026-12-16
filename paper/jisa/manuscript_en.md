@@ -937,26 +937,33 @@ Accountable with Verifiable Agent Insurance*. arXiv:2610.18230.
 https://arxiv.org/abs/2610.18230
 
 [17] Rebedea, T., Dinu, R., Sreedhar, M., Parisien, C., & Cohen, J. (2023).
-*NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with
-Programmable Rails*. arXiv:2310.10501. https://arxiv.org/abs/2310.10501
+NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with
+Programmable Rails. In *Proceedings of the 2023 Conference on Empirical
+Methods in Natural Language Processing: System Demonstrations (EMNLP 2023)*,
+pp. 431–445. Association for Computational Linguistics. DOI:
+https://doi.org/10.18653/v1/2023.emnlp-demo.40
 
 [18] Wang, H., Poskitt, C. M., & Sun, J. (2026). *AgentSpec: Customizable
 Runtime Enforcement for Safe and Reliable LLM Agents*. ICSE '26.
 arXiv:2503.18666. https://arxiv.org/abs/2503.18666
 
 [19] Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., & Fritz,
-M. (2023). *Not what you've signed up for: Compromising Real-World
-LLM-Integrated Applications with Indirect Prompt Injection*. arXiv:2302.12173.
-https://arxiv.org/abs/2302.12173
+M. (2023). Not What You've Signed Up For: Compromising Real-World
+LLM-Integrated Applications with Indirect Prompt Injection. In *Proceedings
+of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)*,
+pp. 79–90. ACM. DOI: https://doi.org/10.1145/3605764.3623985
 
-[20] Zhan, Q., Liang, Z., Ying, Z., & Kang, D. (2024). *InjecAgent:
+[20] Zhan, Q., Liang, Z., Ying, Z., & Kang, D. (2024). InjecAgent:
 Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language
-Model Agents*. arXiv:2403.02691. https://arxiv.org/abs/2403.02691
+Model Agents. In *Findings of the Association for Computational Linguistics:
+ACL 2024*, pp. 10471–10506. Association for Computational Linguistics. DOI:
+https://doi.org/10.18653/v1/2024.findings-acl.624
 
 [21] Debenedetti, E., Zhang, J., Balunovic, M., Beurer-Kellner, L., Fischer,
-M., & Tramèr, F. (2024). *AgentDojo: A Dynamic Environment to Evaluate
-Prompt Injection Attacks and Defenses for LLM Agents*. arXiv:2406.13352.
-https://arxiv.org/abs/2406.13352
+M., & Tramèr, F. (2024). AgentDojo: A Dynamic Environment to Evaluate
+Prompt Injection Attacks and Defenses for LLM Agents. In *Advances in Neural
+Information Processing Systems 37 (NeurIPS 2024), Datasets and Benchmarks
+Track*, pp. 82895–82920. DOI: https://doi.org/10.52202/079017-2636
 
 [22] Debenedetti, E., Shumailov, I., Fan, T., Hayes, J., Carlini, N., Fabian,
 D., Kern, C., Shi, C., Terzis, A., & Tramèr, F. (2025). *Defeating Prompt

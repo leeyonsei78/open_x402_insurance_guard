@@ -400,3 +400,21 @@
 3. **[12]·[13]·[16]은 동료심사 자료가 아니다.** "업계 구현/벤치마크"로만 인용하고, A1 기준선의 학술적 근거는 [15] AgentSpec과 [14] NeMo로 받칠 것.
 4. **지연 수치 비교 금지.** [15]의 ms 단위 오버헤드와 본 논문 30µs를 나란히 놓아 우위를 주장하면 측정 환경 차이로 반박당한다. "둘 다 실용 범위" 정도로만.
 5. **연도 표기.** [4] AP2 v0.2는 문서에 게시일이 없어 연도를 단정하지 않았다. 투고 시 AP2 저장소의 릴리스 태그나 커밋 날짜로 연도를 확정할 것.
+
+---
+
+## K. JISA 원고 참고문헌 출판본 교체 (2026-12-16)
+
+대상 원고: `paper/jisa/manuscript_en.md`. 아래 번호는 **JISA 원고의 번호**이며, 위 [1]–[33] (`draft_en.md` 기준) 번호와 다르다. 다섯 편 모두 arXiv 판에서 학회·워크숍 출판본으로 바꿨고(CaMeL 제외), 원고 본문의 인용 번호는 그대로 두었다.
+
+| JISA # | 문헌 | 출판본 | 쪽 | 식별자 | 2026-12-16 확인한 곳 |
+|---|---|---|---|---|---|
+| [17] | Rebedea et al., *NeMo Guardrails* | EMNLP 2023 System Demonstrations | 431–445 | DOI 10.18653/v1/2023.emnlp-demo.40 | aclanthology.org/2023.emnlp-demo.40 (논문 페이지) |
+| [19] | Greshake et al., *Not What You've Signed Up For* | Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23) | 79–90 | DOI 10.1145/3605764.3623985 | api.crossref.org/works/10.1145%2F3605764.3623985 (저자 순서 Greshake, Abdelnabi, Mishra, Endres, Holz, Fritz 확인) |
+| [20] | Zhan et al., *InjecAgent* | Findings of ACL 2024 | 10471–10506 | DOI 10.18653/v1/2024.findings-acl.624 | aclanthology.org/2024.findings-acl.624 (논문 페이지) |
+| [21] | Debenedetti et al., *AgentDojo* | NeurIPS 37 (2024), Datasets and Benchmarks Track | 82895–82920 | DOI 10.52202/079017-2636 | proceedings.neurips.cc 초록 페이지 (hash 97091a5177d8dc64b1da8bf3e1f6fb54) |
+| [22] | Debenedetti et al., *Defeating Prompt Injections by Design* (CaMeL) | 출판본 없음, arXiv 유지 | — | arXiv:2503.18813 | 변경 없음 |
+
+- 종류 표기: [17], [19], [20], [21]은 `[동료심사]`, [22]는 `[프리프린트]`.
+- 원고 본문에 이 다섯 편을 "preprint"라고 부른 문장은 없었다.
+- AgentDojo의 DOI는 NeurIPS 초록 페이지 메타데이터에서 읽었다. ACM DL(doi.org 리다이렉트)과 aclanthology bib 파일은 이 세션에서 직접 열리지 않아, 위 표의 다른 경로로 같은 값을 확인했다.
