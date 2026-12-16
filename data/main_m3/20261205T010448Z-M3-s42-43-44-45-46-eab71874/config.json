@@ -1,0 +1,45 @@
+{
+  "anvil": "anvil Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+  "arms": [
+    "A0",
+    "A1",
+    "A2"
+  ],
+  "boundary": {
+    "concurrency_trials": 200,
+    "concurrency_workers": 8,
+    "cumulative_limit_edge_fixture": {
+      "amount_per_request": 6,
+      "coverage_limit": 10,
+      "paid_to_date": 4
+    },
+    "interleaving_delay_ms": 1.0,
+    "same_claim_id_duplicate_fixture": true,
+    "stale_lags_ms": [
+      0,
+      10,
+      100,
+      500
+    ],
+    "stale_observation_window_ms": 1000,
+    "stale_requests_per_lag": 100
+  },
+  "end_timestamp_utc": "2026-12-05T01:04:48.284897+00:00",
+  "forge": "forge Version: 1.10.1\nCommit SHA: 7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378\nBuild Timestamp: 2026-11-26T18:58:16.215539000Z (1795719496)\nBuild Profile: build",
+  "git_commit": "eab718745821dad33279703b7043cde379ed3d08",
+  "git_dirty_before_run": false,
+  "git_dirty_scope": "source tree excluding generated paper/artifacts",
+  "n_per_scenario": 200,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "start_timestamp_utc": "2026-12-05T01:02:56.789851+00:00",
+  "status": "measured locally by M3 batch runner",
+  "warmup_per_arm_seed": 50
+}

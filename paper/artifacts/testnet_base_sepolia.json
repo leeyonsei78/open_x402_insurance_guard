@@ -62,10 +62,12 @@
   ],
   "gas_summary": {
     "min": 107182,
-    "p50": 107182.0,
+    "p50": 107194.0,
     "mean": 114026.8,
     "max": 141382
   },
   "status": "measured on Base Sepolia testnet",
-  "note": "테스트 전용 MockUSDC·합성 청구. 실제 자산 이동 없음. 개인키 미기록."
+  "note": "테스트 전용 MockUSDC·합성 청구. 실제 자산 이동 없음. 개인키 미기록.",
+  "recomputed_at_utc": "2026-12-15T12:17:55.418284+00:00",
+  "recomputed_from": "data/broadcast/base_sepolia_84532/run-latest.json"
 }

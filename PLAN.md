@@ -467,7 +467,7 @@ forge script script/AnvilSettlement.s.sol:AnvilSettlementScript --rpc-url $env:E
 - `paper/draft_en.md`의 온체인 검증 절에 로컬 anvil(`chainId 31337`) 결과 다음으로 테스트넷 5건의 TX 해시와 BaseScan 링크를 인용한다.
 - `paper/summary_ko.md`에도 같은 사실을 한 단락 추가한다.
 
-**현재 상태 (2026-12-06):** 실측 완료. 실행 commit `60e6d5a`, `MockUSDC` `0x8859e67894efde66bdd5551527ef79c6234c1b6d`, `InsuranceSettlement` `0xc460b5a0973b69fc5dc56627fe8d2a8b349f9e25`, settle 5건 모두 receipt status `success`이며 TX hash와 BaseScan 링크는 `paper/artifacts/testnet_base_sepolia.json`에 기록했다. receipt gasUsed 요약은 min/p50/mean/max `107182/107182/114026.8/141382`이다.
+**현재 상태 (2026-12-06):** 실측 완료. 실행 commit `60e6d5a`, `MockUSDC` `0x8859e67894efde66bdd5551527ef79c6234c1b6d`, `InsuranceSettlement` `0xc460b5a0973b69fc5dc56627fe8d2a8b349f9e25`, settle 5건 모두 receipt status `success`이며 TX hash와 BaseScan 링크는 `paper/artifacts/testnet_base_sepolia.json`에 기록했다. receipt gasUsed 요약은 min/p50/mean/max `107182/107194/114026.8/141382`이다(2026-12-15 nearest-rank로 재계산, `CHANGES.md` 참조).
 
 ---
 

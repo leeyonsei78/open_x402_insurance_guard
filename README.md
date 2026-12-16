@@ -24,7 +24,7 @@
 | 지표 | 무효 청구 차단율(Block Rate), 정상 청구 오탐률(False Positive Rate), 지연 오버헤드(Latency) |
 | 비용 | 외부 데이터·유료 API·실자금 없이 **0원** (로컬 EVM + 표준 라이브러리) |
 | 후속편 | x402 초소액 결제에서의 **PQC(`ML-DSA`) 서명 크기·EVM 가스 병목** 실측 (모듈 교체로 연결) |
-| 목표 | SCIE/Scopus급 제1저자 논문 1편 (연세대 AI 핀테크 박사 졸업요건) |
+| 목표 | KSII TIIS 투고용 SCIE 논문 |
 
 전체 연구 설계는 **[`PLAN.md`](PLAN.md)**, AI 코딩 에이전트(OpenCode 등)용 작업 규칙은 **[`AGENTS.md`](AGENTS.md)** 를 참고.
 
