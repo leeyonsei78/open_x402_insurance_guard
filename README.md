@@ -77,6 +77,9 @@ cd open_x402_insurance_guard
 
 > `AGENTS.md`를 읽지 않는 도구라면 세션 첫 메시지에 `AGENTS.md와 PLAN.md를 읽고 시작하라`를 붙이세요.
 
+원고 수치의 재계산 방법과 스크립트 목록은
+[`scripts/verify/README.md`](scripts/verify/README.md)에 있습니다(JISA 원고 기준).
+
 ### 로컬 Ollama E2E 실험
 
 Ollama를 설치하고 모델을 준비한 뒤, 루프백 API만 사용한다.

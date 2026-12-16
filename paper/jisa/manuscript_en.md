@@ -24,8 +24,12 @@ cases are built to pass the static checks. The key negative finding comes
 from an injection stress test: a local 8B model replaced the amount in all 10
 valid claim documents, and the gate paid every altered claim, overpaying 52
 MockUSDC, because business-state validity does not establish that the amount
-matches the source document. Illustrative boundary fixtures show that
-protection also depends on atomic check-and-reserve and ledger freshness.
+matches the source document. A post-hoc six-field document-binding check
+removed this overpayment and blocked incident-date and diagnosis-code
+tampering, but held all 10 valid claims and cannot detect substitution of
+another valid claim or same-pipeline binding. Illustrative boundary fixtures
+show that protection also depends on atomic check-and-reserve and ledger
+freshness.
 Business-state validation is therefore necessary but not sufficient: agent
 payment gates also need independent amount–document binding, atomic
 reservation, and bounded ledger staleness.
