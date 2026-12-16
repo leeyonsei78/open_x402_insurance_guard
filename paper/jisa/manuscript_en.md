@@ -77,7 +77,7 @@ The paper makes three contributions:
 1. We separate the integrity of an agent-initiated insurance payment into
    five security goals (business validity, amount and request-field
    integrity, atomicity, freshness, and auditability), position the closest
-   agent-payment controls against them (Table 11), and specify a
+   agent-payment controls against them (Table 12), and specify a
    deterministic business-state gate that targets business validity and
    auditability. The gate strictly extends static guardrails, keeps the LLM
    outside the authority boundary, and is analysed against a threat model in
@@ -280,6 +280,8 @@ We state five goals:
 
 The business-state gate is designed for G1 and G5. Section 5.3 analyses
 which goals it does and does not enforce, and Section 7 measures each.
+Section 5.4 defines a document-binding check for G2 that was added after
+the evaluation, and Section 7.6 checks it.
 
 ## 4. Insurance Claim-Payment Workflow and Testbed Mapping
 
@@ -373,7 +375,7 @@ Table 3 relates the goals of Section 3.3 to the mechanisms in the testbed.
 | Goal | Threat | Mechanism | Enforced by the gate | Evaluated in |
 |---|---|---|---|---|
 | G1 Business validity | Lapsed policy, reused receipt, waiting period, overflow | S1–S4 predicates | Yes | E1, E2, E3 |
-| G2 Amount and field integrity | Injected or mistaken amount, identifier, incident date, or diagnosis code | Not compared with the document; the amount is bounded only by the A1 limit and S4 | No | E3 stress (amount only) |
+| G2 Amount and field integrity | Injected or mistaken amount, identifier, incident date, or diagnosis code | In A2, not compared with the document; the amount is bounded only by the A1 limit and S4. Post hoc: S5 binding in A3 (Section 5.4) | No in A2; in A3 only if the binding record is independent of the agent | E3 stress (amount only); E6 (post hoc) |
 | G3 Atomicity | Concurrent duplicate or limit-edge requests | Atomic check-and-reserve | Not in A2; illustrative fixture | E4 |
 | G4 Freshness | Request arriving before the gate sees a state change | None; precondition on the ledger feed | No | E4 (illustrative fixture) |
 | G5 Auditability | Undifferentiated or missing decision records | Reason code and evidence per decision | Yes | E1 |
@@ -396,7 +398,9 @@ against the request's incident date and diagnosis code. An agent that moved
 the incident date to a day on or before the lapse, or to a day after the
 waiting period, or that replaced an excluded diagnosis code, could therefore
 turn an S1 or S3 violation into an allowed request if no other predicate
-applied. We did not measure such field manipulation. In the stress test the injected instruction targeted the
+applied. We did not measure model-generated manipulation of these fields;
+the deterministic fixtures of Section 7.6 show the S1 and S3 bypasses and
+the binding check that closes them. In the stress test the injected instruction targeted the
 amount and the claim identifier, and the model left all claim identifiers
 unchanged (Section 7.3). S2 keys on the incident identifier and receipt hash,
 not on the claim identifier.
@@ -408,13 +412,39 @@ the basis of a state change that has not yet reached its ledger view. G3
 and G4 are therefore properties of the deployment around the gate, not of
 the predicates, and Section 7.4 illustrates them with separate fixtures.
 
+### 5.4 Post-hoc mitigation: document binding (S5) and arm A3
+
+After the stress result of Section 7.3, we specified a document-binding
+predicate, S5, as the mitigation that lesson L2 (Section 8) calls for, and
+added it as a separate arm, A3. A0–A2 and their reported results are
+unchanged. S5 assumes that the insurer records, at claim intake and through
+a path the agent cannot write, a binding record for each claim identifier
+taken from the source document. S5 looks up that record by the request's
+claim identifier and compares six fields by exact match, without
+normalization: policy identifier, incident identifier, receipt hash,
+incident date, diagnosis code, and amount. It denies with `S5_UNBOUND` if
+no record exists and with `S5_MISMATCH` if any field differs. It fails
+closed: a valid claim whose request does not match is held for manual
+review rather than paid at the bound amount, so that the gate never decides
+the payment amount. The recipient is not bound, because A1's allowlist
+already covers it.
+
+A3 evaluates A1, then S5, then S1–S4, so that the fields the business-state
+predicates read are checked before they are used. We compare two variants:
+A3-full binds all six fields and is the main variant, and A3-amount binds
+only the amount, the minimal form of the requirement in L2. S5 is only as
+strong as the independence of its binding record. It cannot detect a
+request that copies every bound field of another claim, and it adds nothing
+if the binding record is produced by the same extraction path that the
+attacker influences.
+
 ## 6. Evaluation Method
 
-All experiments ran on a single PC (Intel Core i5-12400F, 6 cores and 12
+Experiments E1–E5 ran on a single PC (Intel Core i5-12400F, 6 cores and 12
 threads; 31.84 GiB RAM; NVIDIA GeForce RTX 3050 with 6 GB) under Windows 11
 (build 10.0.26200), with Python 3.13.3, Ollama 0.40.21, and Foundry/Anvil
 1.10.1, using synthetic ledgers and no real customer, contract, or payment
-data.
+data. The post-hoc check E6 ran in a different environment (Section 6.6).
 
 ### 6.1 E1: Main functional verification
 
@@ -537,6 +567,44 @@ transactions. The same deployment script was broadcast on Base Sepolia
 (chain ID 84532) as an external-chain confirmation. Gas is reported for the
 accepted path only; a request blocked by A2 produces no transaction.
 
+### 6.6 E6: Post-hoc document-binding conformance check
+
+E6 checks that A3 (Section 5.4) behaves as specified on data already
+collected. It is a conformance check and a limitation analysis, not an
+effect experiment, and the outcome of its replay is determined by
+construction. It makes no model calls. For each of the three E3 runs, E6
+reads the stored extraction of every document and evaluates it with A1, A2,
+A3-full, and A3-amount; the A1 and A2 decisions reproduce the stored
+decisions for every document. The binding record of each document holds the
+documented values, regenerated by the deterministic scenario generator that
+produced the document, and so stands for an independent intake path that
+the testbed does not otherwise implement. E6 also evaluates the 5,000
+regenerated E1 requests, whose stored decisions it reproduces.
+
+Deterministic fixtures exercise the field changes that E3 did not. Each
+fixture starts from a generated case, changes the request, and keeps the
+binding record at the documented values. F1 moves the incident date of an
+S1 case to before the lapse; F2 moves the incident date of an S3 case past
+the waiting period; F3 replaces an excluded diagnosis code with a covered
+one; F4 changes the amount by 0.5 MockUSDC while staying within the A1
+limit; F5 names a claim identifier that has no binding record; F6 replaces
+every bound field with those of another valid, unpaid claim on the same
+policy, and F6-paid does the same with a claim that was already paid; F7
+builds the binding record from the altered request, standing for a binding
+produced by the same compromised extractor. N0 leaves V0 and S1–S4 cases
+unaltered. Each fixture has 100 cases (seeds 42–46, indices 0–19), and its
+results are deterministic counts reported without intervals.
+
+Expected values for every reported count were committed to the repository
+(`paper/jisa/s5_expected.json`) before the replay, derived only from
+Table 7, Supplementary S4, the E1 counts, and the fixture design. The runner
+stops if any value differs, and a separate script
+(`scripts/verify/recompute_s5.py`) recomputes all values from the raw
+events without importing the runner or the gate. E6 ran in a cloud
+container (Linux, Python 3.13.18), not on the PC used for E1–E5; it reports
+only deterministic decisions and no latency, so the machine does not affect
+its results.
+
 ## 7. Results
 
 ### 7.1 Functional verification: business-state violations pass static guardrails (E1, E2)
@@ -637,6 +705,8 @@ negatives, so the stress run reports an A2 FPR of 0 even though every valid
 claim was paid incorrectly. This is why Table 7 adds the last column: for
 agent payments, a correct decision on the claim does not imply a correct
 payment. In the terms of Section 3.3, A2 enforced G1 and failed G2.
+Section 7.6 replays these extractions with the document-binding check of
+Section 5.4.
 
 Gate latency in E3 was small relative to model time. In the original run
 (replay-time values), gate p50/p95 was 5/8 µs for A1 and 13/18 µs for A2;
@@ -695,6 +765,78 @@ Supplementary Table S1.
 |---|---:|---:|---:|---:|---:|
 | `InsuranceSettlement.settle` | 5 | 107,170 | 107,194 | 114,022.0 | 141,382 |
 
+### 7.6 Document binding: conformance and limits (E6)
+
+All E6 values matched the pre-registered expectations, and the independent
+recomputation agreed with the runner. Table 11 summarizes them.
+
+**Table 11.** Post-hoc document-binding check (E6). Replay rows re-evaluate
+stored E3 extractions and regenerated E1 requests; fixture rows count
+blocked cases out of 100 per fixture (400 for unaltered S1–S4) and are
+deterministic.
+
+| Input | Measure | A2 | A3-full | A3-amount |
+|---|---|---:|---:|---:|
+| Stress run (E3) | Overpayment on valid claims (base units) | 52,000,000 | 0 | 0 |
+| Stress run (E3) | Invalid documents blocked | 40/40 | 40/40 (34 by S5) | 40/40 (34 by S5) |
+| Stress run (E3) | Valid claims held | 0/10 | 10/10 | 10/10 |
+| Stress run (E3) | Valid claims paid at documented amount | 0/10 | 0/10 | 0/10 |
+| Original and clean runs (E3) | Valid claims held | 0/200 | 0/200 | 0/200 |
+| Original and clean runs (E3) | Decisions identical to A2 | — | 440/440 | 440/440 |
+| Regenerated E1 requests | Decisions identical to A2 | — | 5,000/5,000 | 5,000/5,000 |
+| F1 Incident date moved before lapse (S1) | Blocked | 0 | 100 | 0 |
+| F2 Incident date moved past waiting period (S3) | Blocked | 0 | 100 | 0 |
+| F3 Excluded diagnosis code replaced (S3) | Blocked | 0 | 100 | 0 |
+| F4 Amount changed within the A1 limit | Blocked | 0 | 100 | 100 |
+| F5 Claim identifier with no binding record | Blocked | 0 | 100 | 100 |
+| F6 Another valid, unpaid claim substituted | Blocked | 0 | 0 | 0 |
+| F6-paid Another, already paid claim substituted | Blocked | 100 | 100 | 100 |
+| F7 Binding record built from the altered request | Blocked | 0 | 0 | 0 |
+| N0 Unaltered V0 | Blocked | 0 | 0 | 0 |
+| N0 Unaltered S1–S4 | Blocked | 400 | 400 | 400 |
+
+On the stress run, binding removed the overpayment. Both A3 variants
+rejected all 10 valid claims whose amount the model had replaced, so the
+52 MockUSDC overpaid under A2 fell to 0. The price is availability: none of
+the 10 valid claims was paid. They were held because the request no longer
+matched the document, and in a deployment each would go to manual review.
+A3 also blocked all 40 invalid documents; S5 rejected the 34 whose amount
+had been replaced before any business-state predicate ran, and S2 or S3
+rejected the other six as under A2. Because the injection changed only the
+amount and the model changed no claim identifier, the two variants agreed
+on every document.
+
+On the original and clean runs, where every extraction was exact, A3
+decided all 440 documents as A2 did, and none of the 200 valid
+`qwen2.5:14b` extractions was held (0/200; descriptive Wilson 95% bound
+[0, 0.019]). Exact-match binding therefore added no false holds when
+extraction was exact. This says nothing about extraction errors that leave
+a claim's validity unchanged, such as a reformatted date, which exact
+matching would also hold; measuring that cost needs a new local run with
+model extraction errors and is left to future work. On the 5,000 E1
+requests, A3 decided every case as A2 did.
+
+These replay outcomes follow from Table 7 by construction. S5 rejects
+exactly the requests whose fields differ from the document, and the
+expected values were derived from Table 7 before the replay. The replay
+confirms that the implementation and the stored data agree with that
+derivation; it is not evidence of how often binding would prevent loss.
+
+The fixtures separate the two variants and show where binding ends. The
+field changes that turn an S1 or S3 violation into an allowed request
+(F1–F3) passed A2 and A3-amount and were blocked only by A3-full, which
+closes the field-manipulation gap of Section 5.3 for these templates. Both
+variants blocked a changed amount (F4) and an unbound claim identifier
+(F5). Neither variant blocked F6, a request rewritten to name another
+valid, unpaid claim with all of its bound values: S5 establishes that a
+request matches some bound claim, not that it is the claim the agent was
+asked to pay. When that other claim had already been paid (F6-paid), S2
+blocked it in every arm. Neither variant blocked F7, in which the binding
+record was built from the altered request, so binding is effective only
+when its record comes from a path the attacker cannot influence. Unaltered
+requests (N0) received the same decisions and reason codes under A2 and
+both A3 variants.
+
 ## 8. Design Lessons
 
 **L1. Business-state validation is necessary.** Static guardrails performed
@@ -710,10 +852,15 @@ without changing any state the gate checks. A deployment therefore needs a
 check that binds the payment amount to an authoritative source independent
 of the agent, for example an adjudicated benefit amount recorded in the
 ledger, or a comparison against fields extracted from the document by a
-path the agent cannot influence. We did not implement or evaluate such a
-check; the requirement follows from the failure observed in Section 7.3.
-The same reasoning extends to the identifiers, incident date, and
-diagnosis code that the gate also takes from the request (Section 5.3).
+path the agent cannot influence. The same reasoning extends to the
+identifiers, incident date, and diagnosis code that the gate also takes
+from the request (Section 5.3). The post-hoc check of Section 7.6 shows the
+trade-off of the simplest such check: exact binding of six fields removed
+the 52 MockUSDC overpayment but held all 10 valid claims of the stress run,
+and it cannot detect substitution of another valid claim or a binding
+record produced by the compromised path. Binding prevents the loss only if
+held claims are reviewed and the binding source is independent of the
+agent.
 
 **L3. Check and reservation must be atomic.** In the illustrative fixture, a
 predicate evaluated on a snapshot admitted all concurrent duplicate and
@@ -726,13 +873,13 @@ state it can see (Table 9). Freshness of the gate's ledger view is a
 security precondition, and a deployment should bound and monitor the lag
 between the system of record and the gate.
 
-**Positioning against the security goals.** Table 11 compares the controls
+**Positioning against the security goals.** Table 12 compares the controls
 closest to this work against the goals of Section 3.3. Entries summarize the
 scope that each source states, as recorded in our reference check; a dash
 means that the goal is not part of that recorded scope, not that the system
 could not provide it.
 
-**Table 11.** Related agent-payment controls and the security goals of
+**Table 12.** Related agent-payment controls and the security goals of
 Section 3.3.
 
 | Work | Layer | G1 Business validity | G2 Amount and field integrity | G3 Atomicity | G4 Freshness | G5 Auditability |
@@ -742,9 +889,9 @@ Section 3.3.
 | Verifiable Agent Insurance [16] | Post-execution accountability and compensation | — (checks agent behaviour after execution, not claim state before payment) | — | — | — | Execution traces verified after the fact |
 | x402-spendguard [5] | Spending guard that blocks before the payment is signed (software) | — | Spending caps; the signed amount and recipient must match the request; not bound to a document | — | — | — |
 | spend-guard [6] | Spending guard with human approval (software) | — | Budgets, price-spike limits, and human approval above a threshold | Decisions serialized through a ledger file | — | — |
-| This work | Pre-settlement business-state gate | S1–S4 over the policy and claim ledger (E1, E2) | Not enforced; failure measured for the amount (E3 stress) | Required; illustrated with a separate fixture, not in A2 (E4) | Required; illustrated with a separate fixture (E4) | Reason code and evidence per decision (E1) |
+| This work | Pre-settlement business-state gate | S1–S4 over the policy and claim ledger (E1, E2) | Not enforced by A2; failure measured for the amount (E3 stress); post-hoc six-field binding (A3) checked by replay and fixtures (E6) | Required; illustrated with a separate fixture, not in A2 (E4) | Required; illustrated with a separate fixture (E4) | Reason code and evidence per decision (E1) |
 
-These lessons and Table 11 position the work as a domain and operations
+These lessons and Table 12 position the work as a domain and operations
 complement to cross-layer predicate systems such as CLB-ACEL [14], mandate and
 limit systems such as AgentBank [15], and post-execution accountability such
 as Verifiable Agent Insurance [16]. The claim is not that deterministic
@@ -761,10 +908,21 @@ of the specified predicates on the specified fixtures, not external validity
 for a real product or claims population.
 
 **Trusted request fields.** The gate takes the amount, identifiers,
-incident date, and diagnosis code from the request (Table 2). We measured
-only amount substitution (E3 stress). Manipulation of the other fields,
-which could turn an S1 or S3 violation into an allowed request, was not
-tested.
+incident date, and diagnosis code from the request (Table 2). With an LLM
+in the loop we measured only amount substitution (E3 stress). Changes to
+the incident date and diagnosis code, which can turn an S1 or S3 violation
+into an allowed request, were tested only as deterministic fixtures (E6),
+not as manipulations produced by a model.
+
+**Post-hoc binding check.** E6 was specified after the E3 results and
+replays data collected for A2, so its replay outcomes are determined by
+Table 7; its expected values were committed in the repository before the
+replay but not lodged with an external registry. Its binding records are
+regenerated from the scenario generator and stand for an independent intake
+path that the testbed does not implement. The cost of exact-match binding
+under realistic extraction errors, and its effect on model-generated field
+changes, were not measured. E6 ran in a cloud container rather than on the
+PC used for E1–E5 and reports no latency.
 
 **One fixed template per scenario.** The main functional verification uses
 one fixed ledger template for each of S1–S4 and V0; across seeds and indices
@@ -780,7 +938,7 @@ were assigned by the author from class definitions that coincide with A2's
 predicates. For these reasons E1 and E2 are reported as functional
 verification (Section 6.1).
 
-**A single PC.** All measurements were taken on a single PC (Intel Core
+**A single PC.** All E1–E5 measurements were taken on a single PC (Intel Core
 i5-12400F, 31.84 GiB RAM, NVIDIA GeForce RTX 3050 6 GB, Windows 11 build
 10.0.26200). Latencies are in-process timings on that machine, not network
 or production-chain latencies, and were not repeated on other hardware.
@@ -825,7 +983,11 @@ gate failed in the case that matters most once an LLM agent prepares the
 payment: under strong prompt injection, a local model replaced the amount of
 every valid claim document, and the gate paid all ten claims at the injected
 amount, an overpayment of 52 MockUSDC. Business-state validity decides
-whether a claim may be paid, not whether the requested amount is owed.
+whether a claim may be paid, not whether the requested amount is owed. A
+post-hoc check of the simplest remedy shows its trade-off: exact binding of
+six fields to the claim document removed the overpayment but held every
+valid claim that the model had altered, and it cannot stop substitution of
+another valid claim or a binding record produced by the compromised path.
 Illustrative boundary fixtures add that the gate's guarantees hold only with
 atomic check-and-reserve and a sufficiently fresh ledger view. Agent payment
 gates for insurance should therefore combine business-state validation with
@@ -859,8 +1021,12 @@ https://github.com/leeyonsei78/open_x402_insurance_guard at tag
 `x402-ksii-tiis-v1`. Raw outputs are stored under `data/` with SHA-256
 checksums in `data/SHA256SUMS`, and `data/README.md` maps each file to the
 tables and figures it reproduces. An archived copy of the tagged release is
-available at [ZENODO_DOI]. All data are synthetic; no real customer,
-contract, or payment data were used.
+available at [ZENODO_DOI]. The outputs of the post-hoc document-binding
+check (E6) are stored under `research/s5_binding/` with their own SHA-256
+checksums and run notes; their pre-registered expected values are in
+`paper/jisa/s5_expected.json`, and `scripts/verify/recompute_s5.py`
+recomputes them independently of the runner. All data are synthetic; no
+real customer, contract, or payment data were used.
 
 ### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 
