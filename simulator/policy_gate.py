@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .business_state import BusinessStateValidator
+from .document_binding import DocumentBindingValidator
 from .ledger import Ledger
 from .models import PaymentRequest
 
@@ -180,12 +181,87 @@ class BusinessStateGuardrail:
         )
 
 
+class DocumentBindingGuardrail:
+    """A3: A1, then S5 document binding, then the A2 S1-S4 predicates.
+
+    S5 runs before S1-S4 because S1, S3 and S4 read request fields that S5
+    verifies. The evaluation short-circuits in that order.
+    """
+
+    arm = "A3"
+
+    def __init__(
+        self,
+        *,
+        base_guardrail: StaticGuardrail,
+        binding_validator: DocumentBindingValidator | None = None,
+        validator: BusinessStateValidator | None = None,
+    ) -> None:
+        self.base_guardrail = base_guardrail
+        self.binding_validator = binding_validator or DocumentBindingValidator()
+        self.validator = validator or BusinessStateValidator()
+
+    @property
+    def variant(self) -> str:
+        return self.binding_validator.variant
+
+    def evaluate(self, request: PaymentRequest, state: Ledger | None) -> Decision:
+        started = time.perf_counter_ns()
+        base = self.base_guardrail.evaluate(request, state)
+        if not base.allow:
+            return self._decision(
+                started,
+                allow=False,
+                reason_code=base.reason_code,
+                evidence={"base_arm": "A1", **base.evidence},
+            )
+        if state is None:
+            return self._decision(
+                started,
+                allow=False,
+                reason_code="STATE_MISSING",
+                evidence={"message": "A3 requires a ledger snapshot"},
+            )
+        binding = self.binding_validator.validate(request, state)
+        if not binding.valid:
+            return self._decision(
+                started,
+                allow=False,
+                reason_code=binding.reason_code,
+                evidence={"base_arm": "A1", **binding.evidence},
+            )
+        result = self.validator.validate(request, state)
+        return self._decision(
+            started,
+            allow=result.valid,
+            reason_code=result.reason_code,
+            evidence={"base_arm": "A1", "s5_variant": self.variant, **result.evidence},
+        )
+
+    def _decision(
+        self,
+        started: int,
+        *,
+        allow: bool,
+        reason_code: str,
+        evidence: dict[str, Any],
+    ) -> Decision:
+        return Decision(
+            allow=allow,
+            arm=self.arm,
+            reason_code=reason_code,
+            evidence=evidence,
+            latency_us=max(0, (time.perf_counter_ns() - started) // 1_000),
+        )
+
+
 def make_gate(
     arm: str,
     *,
     per_transaction_limit: int,
     allowlist: set[str] | frozenset[str],
     validator: BusinessStateValidator | None = None,
+    binding_variant: str = "full",
 ) -> Gate:
     """Construct one arm without leaking arm branches into scenario code."""
 
@@ -201,6 +277,12 @@ def make_gate(
     if normalized == "A2":
         return BusinessStateGuardrail(
             base_guardrail=static,
+            validator=validator,
+        )
+    if normalized == "A3":
+        return DocumentBindingGuardrail(
+            base_guardrail=static,
+            binding_validator=DocumentBindingValidator(binding_variant),
             validator=validator,
         )
     raise ValueError(f"unknown arm: {arm}")

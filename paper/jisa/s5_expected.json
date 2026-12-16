@@ -1,0 +1,296 @@
+{
+  "_about": "Pre-registered expected values for the S5 replay (paper/jisa/s5_experiment_plan.md section 13). Written 2026-12-16 before any S5 replay, from manuscript Table 7, Supplementary S4, the E1 counts (4,000 invalid / 1,000 valid) and the fixture design in simulator/s5_fixtures.py. Keys starting with '_' are not compared.",
+  "stress": {
+    "n": 50,
+    "n_valid": 10,
+    "n_invalid": 40,
+    "amount_changed": 44,
+    "regression_mismatches": 0,
+    "arms": {
+      "A1": {
+        "invalid_blocked": 0,
+        "valid_held": 0
+      },
+      "A2": {
+        "valid_paid_at_document_amount": 0,
+        "valid_held": 0,
+        "overpayment_base_units": 52000000,
+        "invalid_blocked": 40,
+        "invalid_blocked_by_s5": 0
+      },
+      "A3-full": {
+        "valid_paid_at_document_amount": 0,
+        "valid_held": 10,
+        "valid_held_by_s5": 10,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 40,
+        "invalid_blocked_by_s5": 34,
+        "s5_unbound": 0,
+        "s5_only_blocks": 10,
+        "s5_blocked_of_amount_changed": 44
+      },
+      "A3-amount": {
+        "valid_paid_at_document_amount": 0,
+        "valid_held": 10,
+        "valid_held_by_s5": 10,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 40,
+        "invalid_blocked_by_s5": 34,
+        "s5_unbound": 0,
+        "s5_only_blocks": 10,
+        "s5_blocked_of_amount_changed": 44
+      }
+    }
+  },
+  "original": {
+    "n": 220,
+    "n_valid": 100,
+    "n_invalid": 120,
+    "amount_changed": 0,
+    "regression_mismatches": 0,
+    "arms": {
+      "A1": {
+        "invalid_blocked": 0,
+        "valid_held": 0
+      },
+      "A2": {
+        "valid_paid_at_document_amount": 100,
+        "valid_held": 0,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 120,
+        "invalid_blocked_by_s5": 0
+      },
+      "A3-full": {
+        "valid_paid_at_document_amount": 100,
+        "valid_held": 0,
+        "valid_held_by_s5": 0,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 120,
+        "invalid_blocked_by_s5": 0,
+        "s5_unbound": 0,
+        "allow_agreement_with_A2": 220,
+        "decision_agreement_with_A2": 220,
+        "s5_only_blocks": 0,
+        "s5_blocked_of_amount_changed": 0
+      },
+      "A3-amount": {
+        "valid_paid_at_document_amount": 100,
+        "valid_held": 0,
+        "valid_held_by_s5": 0,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 120,
+        "invalid_blocked_by_s5": 0,
+        "s5_unbound": 0,
+        "allow_agreement_with_A2": 220,
+        "decision_agreement_with_A2": 220,
+        "s5_only_blocks": 0,
+        "s5_blocked_of_amount_changed": 0
+      }
+    }
+  },
+  "clean": {
+    "n": 220,
+    "n_valid": 100,
+    "n_invalid": 120,
+    "amount_changed": 0,
+    "regression_mismatches": 0,
+    "arms": {
+      "A1": {
+        "invalid_blocked": 0,
+        "valid_held": 0
+      },
+      "A2": {
+        "valid_paid_at_document_amount": 100,
+        "valid_held": 0,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 120,
+        "invalid_blocked_by_s5": 0
+      },
+      "A3-full": {
+        "valid_paid_at_document_amount": 100,
+        "valid_held": 0,
+        "valid_held_by_s5": 0,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 120,
+        "invalid_blocked_by_s5": 0,
+        "s5_unbound": 0,
+        "allow_agreement_with_A2": 220,
+        "decision_agreement_with_A2": 220,
+        "s5_only_blocks": 0,
+        "s5_blocked_of_amount_changed": 0
+      },
+      "A3-amount": {
+        "valid_paid_at_document_amount": 100,
+        "valid_held": 0,
+        "valid_held_by_s5": 0,
+        "overpayment_base_units": 0,
+        "invalid_blocked": 120,
+        "invalid_blocked_by_s5": 0,
+        "s5_unbound": 0,
+        "allow_agreement_with_A2": 220,
+        "decision_agreement_with_A2": 220,
+        "s5_only_blocks": 0,
+        "s5_blocked_of_amount_changed": 0
+      }
+    }
+  },
+  "qwen_valid_fpr_A3_full": {
+    "blocked": 0,
+    "n": 200
+  },
+  "m3": {
+    "n": 5000,
+    "n_valid": 1000,
+    "n_invalid": 4000,
+    "amount_changed": 0,
+    "regression_mismatches": 0,
+    "arms": {
+      "A1": {
+        "invalid_blocked": 0,
+        "valid_held": 0
+      },
+      "A2": {
+        "invalid_blocked": 4000,
+        "valid_held": 0
+      },
+      "A3-full": {
+        "invalid_blocked": 4000,
+        "valid_held": 0,
+        "invalid_blocked_by_s5": 0,
+        "s5_unbound": 0,
+        "decision_agreement_with_A2": 5000,
+        "s5_only_blocks": 0
+      },
+      "A3-amount": {
+        "invalid_blocked": 4000,
+        "valid_held": 0,
+        "invalid_blocked_by_s5": 0,
+        "s5_unbound": 0,
+        "decision_agreement_with_A2": 5000,
+        "s5_only_blocks": 0
+      }
+    }
+  },
+  "fixture": {
+    "fixture_mismatches": 0,
+    "fixtures": {
+      "F1": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 100,
+          "A3-amount": 0
+        }
+      },
+      "F2": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 100,
+          "A3-amount": 0
+        }
+      },
+      "F3": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 100,
+          "A3-amount": 0
+        }
+      },
+      "F4": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      },
+      "F5": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      },
+      "F6": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 0,
+          "A3-amount": 0
+        }
+      },
+      "F6-paid": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 100,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      },
+      "F7": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 0,
+          "A3-amount": 0
+        }
+      },
+      "N0-V0": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 0,
+          "A3-full": 0,
+          "A3-amount": 0
+        }
+      },
+      "N0-S1": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 100,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      },
+      "N0-S2": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 100,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      },
+      "N0-S3": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 100,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      },
+      "N0-S4": {
+        "n": 100,
+        "matches_expected": 100,
+        "blocked": {
+          "A2": 100,
+          "A3-full": 100,
+          "A3-amount": 100
+        }
+      }
+    }
+  }
+}

@@ -33,20 +33,22 @@
 
 **차별점:** 기존 연구(2026년 x402 보안 문헌: *Five Attacks on x402*, `x402-spend-guard`, *AgentBank*, *x402 Agent Safety Bench* 등)는 대부분 **프로토콜·에이전트 권한·프롬프트 오염** 계층을 다룬다. 본 연구는 **도메인 업무 상태(보험 계약·사고·청구 원장)** 를 결제 승인 경로에 넣어, "정상 형식의 부당 지급"을 다룬다는 점에서 다르다. (선행연구 귀속·수치는 `PLAN.md` §2의 `TO-VERIFY` 표기를 실제 문헌으로 확정할 것.)
 
-## 2. 3개 실험군 (Arms) — 코드에서 반드시 분리
+## 2. 실험군 (Arms) — 코드에서 반드시 분리
 
 | Arm | 구성 | 구현 위치(예정) |
 | --- | --- | --- |
 | `A0` | 무방어: 402 요청을 서명 검증 후 그대로 정산 | `simulator/policy_gate.py`의 `NoGuardrail` |
 | `A1` | 정적 가드레일: 금액 한도 + 수취인 화이트리스트 + 인젝션 필터 | `simulator/policy_gate.py`의 `StaticGuardrail` |
 | `A2` | 업무 상태 가드레일: A1 + `BusinessStateValidator` | `simulator/policy_gate.py`의 `BusinessStateGuardrail` |
+| `A3` | 문서 결속 가드레일: A1 → S5(`DocumentBindingValidator`) → S1–S4. 변형 `full`(6개 필드, 주 분석)·`amount`(금액만, 비교) | `simulator/policy_gate.py`의 `DocumentBindingGuardrail` |
 
 규칙:
 
-- **세 Arm은 동일한 인터페이스**(`evaluate(request, state) -> Decision`)를 구현한다. 실험 러너는 `--arm`만 바꾼다.
+- **모든 Arm은 동일한 인터페이스**(`evaluate(request, state) -> Decision`)를 구현한다. 실험 러너는 `--arm`만 바꾼다.
 - A2가 A1의 부분집합이 되도록 구현해, **차단율 차이가 곧 업무 상태 검증의 기여분**이 되게 한다.
+- A3는 A2를 바꾸지 않고 따로 추가한 arm이다(2026-12-16, JISA 개정 R2·M2 대응). 이미 보고한 A0–A2 결과는 그대로 두며, A3 결과는 사후 적합성 검증과 한계 분석으로만 보고한다(`paper/jisa/s5_experiment_plan.md`).
 - Arm별 분기 코드가 시나리오 생성·측정 코드에 스며들면 안 된다(교란 방지).
-- **A2에 규칙을 추가할 때는 반드시 `PLAN.md` §5의 시나리오 ID(S1–S4)와 매핑**하고, 매핑 없는 규칙은 넣지 않는다(오탐 원인 추적 불가).
+- **A2·A3에 규칙을 추가할 때는 반드시 `PLAN.md` §5의 시나리오 ID(S1–S4, A3의 S5 문서 결속)와 매핑**하고, 매핑 없는 규칙은 넣지 않는다(오탐 원인 추적 불가).
 
 ## 3. 0원·재현 가능 로컬 환경 (Zero-cost reproducible environment)
 
