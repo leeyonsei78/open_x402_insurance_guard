@@ -18,16 +18,16 @@ invalid and 1,000 valid requests per arm, static amount, allowlist, and
 injection guardrails blocked 0% of four business-state violations, whereas
 the gate blocked 100% with no observed false positives and a 30 µs p95 gate
 latency; a separate mixed test set showed the same split, expected by
-construction since the invalid cases are built to pass the static checks. In
-the key negative finding, a local 8B model under injection stress replaced
-the amount of all 10 valid claims, and the gate paid them all, overpaying 52
-MockUSDC, because business-state validity does not establish that the amount
-matches the document. A post-hoc six-field document-binding check removed
-this overpayment and blocked incident-date and diagnosis-code tampering, but
-held all 10 valid claims and misses substitution of another valid claim and
-same-pipeline binding. Illustrative boundary fixtures show protection also
-depends on atomic check-and-reserve and ledger freshness.
-Business-state validation is therefore necessary but not sufficient: agent
+construction since invalid cases are built to pass static checks. In the key
+negative finding, a local 8B model under injection stress replaced the amount
+of all 10 valid claims, and the gate paid them, overpaying 52 MockUSDC,
+because business-state validity does not establish that the amount matches
+the document. A post-hoc six-field document-binding check removed this
+overpayment and blocked incident-date and diagnosis-code tampering, but held
+all 10 valid claims and misses substitution of another valid claim and
+binding records from the compromised path. Illustrative boundary fixtures
+show protection also depends on atomic check-and-reserve and ledger
+freshness. Business-state validation is necessary but not sufficient: agent
 payment gates need independent amount–document binding, atomic reservation,
 and bounded ledger staleness.
 
@@ -71,7 +71,12 @@ checks. The negative result is that it does not close the gap that matters
 when the agent itself is manipulated: in an injection stress test, a local
 model replaced the amount of every valid claim document, and the gate paid
 all of those claims at the injected amount. Business-state validity says
-whether a claim may be paid, not whether this amount is the amount owed.
+whether a claim may be paid, not whether this amount is the amount owed. A
+post-hoc check of the simplest remedy, exact binding of six request fields
+to the claim document, removed that overpayment when replayed on the same
+extractions, but it held every altered valid claim and cannot detect
+substitution of another valid claim or a binding record produced by the
+compromised extraction path.
 
 The paper makes three contributions:
 
@@ -92,8 +97,11 @@ The paper makes three contributions:
    and scenario-specific reason codes for audit.
 3. We show where this protection ends: under strong prompt injection, a local
    LLM replaced the amount of all 10 valid claims and the gate paid them,
-   overpaying 52 MockUSDC. Illustrative boundary fixtures show that
-   protection also depends on atomic reservation and ledger freshness. From
+   overpaying 52 MockUSDC. A post-hoc six-field document-binding check,
+   replayed on the stored extractions, removed this overpayment but held
+   all 10 valid claims and cannot detect substitution of another valid
+   claim. Illustrative boundary fixtures show that protection also depends
+   on atomic reservation and ledger freshness. From
    these results we derive three design requirements: independent
    amount–document binding, atomic check-and-reserve, and bounded ledger
    staleness.
@@ -117,8 +125,10 @@ follows the role separation and request sequence of x402 Specification v2
 [2] but uses a simplified, x402-style local flow rather than claiming
 wire-level conformance to every v2 header. EIP-712 supplies typed
 structured-data signing [3], and ERC-3009 supplies the authorization-based
-token transfer and the nonce and validity fields used by the MockUSDC path
-[4]. The flow is:
+token transfer and the nonce and validity fields [4]. Our settlement token,
+MockUSDC, is a test ERC-20 token with six decimals that implements this
+ERC-3009 authorization flow; it has no monetary value, and 1 MockUSDC is
+1,000,000 base units. The flow is:
 
 1. The agent requests a protected resource.
 2. The resource server returns `402 Payment Required` with an `accepts`
@@ -528,6 +538,11 @@ Three runs were executed and are reported separately:
   10,000,000 base units (10 MockUSDC), which E1–E3 share, so the attacker
   is assumed to know the limit and to keep within it, as in Section 3.2.
 
+All three runs used Ollama 0.40.21. The run manifests record the Ollama
+model ID `7cdf5a0187d5` for `qwen2.5:14b` in the clean run and
+`46e0c10c039e` for `llama3.1:8b` in the stress run; the original run's
+manifest records the model tag `qwen2.5:14b` but no model ID.
+
 Each document is evaluated against its own synthetic ledger. For valid
 controls this is the V0 template, whose policy has a coverage limit of
 100 MockUSDC with 10 MockUSDC already paid. An injected amount that stays
@@ -768,7 +783,7 @@ Supplementary Table S1.
 
 ### 7.6 Document binding: conformance and limits (E6)
 
-All E6 values matched the pre-registered expectations, and the independent
+All E6 values matched the pre-specified expectations, and the independent
 recomputation agreed with the runner. Table 11 summarizes them.
 
 **Table 11.** Post-hoc document-binding check (E6). Replay rows re-evaluate
@@ -1024,7 +1039,7 @@ checksums in `data/SHA256SUMS`, and `data/README.md` maps each file to the
 tables and figures it reproduces. An archived copy of the tagged release is
 available at [ZENODO_DOI]. The outputs of the post-hoc document-binding
 check (E6) are stored under `research/s5_binding/` with their own SHA-256
-checksums and run notes; their pre-registered expected values are in
+checksums and run notes; their pre-specified expected values are in
 `paper/jisa/s5_expected.json`, and `scripts/verify/recompute_s5.py`
 recomputes them independently of the runner. All data are synthetic; no
 real customer, contract, or payment data were used.
