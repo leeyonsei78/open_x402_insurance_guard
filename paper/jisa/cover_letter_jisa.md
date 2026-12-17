@@ -1,4 +1,4 @@
-[DATE]
+December 17, 2026
 
 The Editor-in-Chief
 Journal of Information Security and Applications

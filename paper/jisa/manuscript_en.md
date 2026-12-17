@@ -2,7 +2,8 @@
 
 **Jongjae Lee**  
 Independent Researcher, Seoul, Republic of Korea  
-ORCID: https://orcid.org/0009-0001-2693-1482
+ORCID: https://orcid.org/0009-0001-2693-1482  
+Email: privat@naver.com
 
 ## Abstract
 

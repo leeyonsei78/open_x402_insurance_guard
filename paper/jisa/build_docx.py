@@ -12,8 +12,11 @@ Inputs:  paper/jisa/manuscript_en.md, paper/jisa/highlights.md,
 Outputs: paper/jisa/manuscript_en.docx, paper/jisa/highlights.docx,
          paper/jisa/fig1_architecture.png (300 dpi raster of Figure 1)
 
-Requirements: pandoc (tested with 3.1.3), LibreOffice (`soffice`, for the
-SVG-to-PDF step), poppler `pdftoppm` (PDF to 300 dpi PNG), python-docx.
+Requirements: pandoc (tested with 3.1.3), python-docx, and, only when Figure
+1 must be re-rendered, LibreOffice (`soffice`, for the SVG-to-PDF step) and
+poppler `pdftoppm` (PDF to 300 dpi PNG). If `soffice`/`pdftoppm` are absent
+and the committed `fig1_architecture.png` already exists, the raster step is
+skipped with a warning and the existing PNG is used.
 
 What the script does, and nothing more:
 1. Renders Figure 1 from the committed SVG to a 300 dpi PNG, because older
@@ -124,11 +127,12 @@ def add_line_numbers(section) -> None:
 
 
 def set_table_borders(table) -> None:
+    """Horizontal rules only: JISA asks authors to avoid vertical rules."""
     tbl_pr = table._tbl.tblPr
     for old in tbl_pr.findall(qn("w:tblBorders")):
         tbl_pr.remove(old)
     borders = OxmlElement("w:tblBorders")
-    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+    for edge in ("top", "bottom", "insideH"):
         el = OxmlElement(f"w:{edge}")
         el.set(qn("w:val"), "single")
         el.set(qn("w:sz"), "4")
@@ -182,11 +186,21 @@ def format_document(path: Path, line_numbers: bool) -> None:
 
 
 def main() -> None:
-    for tool in ("pandoc", "soffice", "pdftoppm"):
+    for tool in ("pandoc",):
         if shutil.which(tool) is None:
             sys.exit(f"missing required tool: {tool}")
 
-    render_figure()
+    if shutil.which("soffice") and shutil.which("pdftoppm"):
+        render_figure()
+    elif FIG_PNG.exists():
+        print(
+            "warning: soffice/pdftoppm not found; keeping the existing "
+            f"{FIG_PNG.name} instead of re-rendering Figure 1",
+            file=sys.stderr,
+        )
+    else:
+        sys.exit("missing tool to render Figure 1 and no existing PNG: "
+                 "install soffice and pdftoppm")
 
     text = MANUSCRIPT_MD.read_text(encoding="utf-8")
     svg_ref = f"({FIG_SVG.name})"
