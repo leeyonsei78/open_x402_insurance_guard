@@ -16,7 +16,7 @@ The main findings are:
 - A post-hoc six-field document-binding check removed this overpayment and blocked incident-date and diagnosis-code tampering, but held all 10 valid claims and cannot detect substitution of another valid claim.
 - From these results the manuscript derives three design requirements for agent payment gates: independent amount–document binding, atomic check-and-reserve, and bounded ledger staleness.
 
-I believe the work fits the journal's scope in applied security of payment and authorization systems, runtime policy enforcement, and the security of AI-agent applications. The study is local and synthetic, and the manuscript states its limits. All code, raw outputs, SHA-256 checksums and recomputation scripts are publicly available, with an archived release at [ZENODO_DOI].
+I believe the work fits the journal's scope in applied security of payment and authorization systems, runtime policy enforcement, and the security of AI-agent applications. The study is local and synthetic, and the manuscript states its limits. All code, raw outputs, SHA-256 checksums and recomputation scripts are publicly available, with an archived release at https://doi.org/10.5281/zenodo.25375255.
 
 This manuscript is original, has not been published, and is not under consideration for publication elsewhere. I am the sole author. The work received no specific funding, and I have no competing interests to declare. The use of generative AI tools is disclosed in the manuscript's declarations.
 

@@ -1035,10 +1035,10 @@ the public, commercial, or not-for-profit sectors.
 The source code, raw measurement outputs, and verification scripts that
 support the findings of this study are available in the repository
 https://github.com/leeyonsei78/open_x402_insurance_guard at tag
-`x402-ksii-tiis-v1`. Raw outputs are stored under `data/` with SHA-256
+`x402-guard-v1.0`. Raw outputs are stored under `data/` with SHA-256
 checksums in `data/SHA256SUMS`, and `data/README.md` maps each file to the
 tables and figures it reproduces. An archived copy of the tagged release is
-available at [ZENODO_DOI]. The outputs of the post-hoc document-binding
+available at https://doi.org/10.5281/zenodo.25375255. The outputs of the post-hoc document-binding
 check (E6) are stored under `research/s5_binding/` with their own SHA-256
 checksums and run notes; their pre-specified expected values are in
 `paper/jisa/s5_expected.json`, and `scripts/verify/recompute_s5.py`
