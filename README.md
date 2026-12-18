@@ -3,9 +3,10 @@
 **Business-State-Aware x402 AI Agent Payment Security for Insurance**
 보험 업무 상태 기반 x402 AI 에이전트 결제 보안 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M1--implementation-blue)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-Submitted%20to%20JISA-brightgreen)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
-[![visibility](https://img.shields.io/badge/repo-private-blue)](#)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25375255.svg)](https://doi.org/10.5281/zenodo.25375255)
+[![visibility](https://img.shields.io/badge/repo-public-brightgreen)](#)
 
 > **한 줄 요지** — x402 결제 가드레일은 *누구에게 얼마를* 보내는지는 잘 막지만,
 > *그 지급이 보험 업무상 정당한지*(실효·해지 계약, 중복 청구, 대기기간/면책, 누적 지급한도)는
@@ -24,7 +25,8 @@
 | 지표 | 무효 청구 차단율(Block Rate), 정상 청구 오탐률(False Positive Rate), 지연 오버헤드(Latency) |
 | 비용 | 외부 데이터·유료 API·실자금 없이 **0원** (로컬 EVM + 표준 라이브러리) |
 | 후속편 | x402 초소액 결제에서의 **PQC(`ML-DSA`) 서명 크기·EVM 가스 병목** 실측 (모듈 교체로 연결) |
-| 목표 | KSII TIIS 투고용 SCIE 논문 |
+| 투고 현황 | 2026-12-18 *Journal of Information Security and Applications* (JISA, Elsevier · Subscription $0) 투고 완료 (`28f1a4fc-32c1-45a6-8f50-8a5921eecf44`) |
+| 아카이브 | Zenodo DOI [`10.5281/zenodo.25375255`](https://doi.org/10.5281/zenodo.25375255) · Release [`x402-guard-v1.0`](https://github.com/leeyonsei78/open_x402_insurance_guard/releases/tag/x402-guard-v1.0) |
 
 전체 연구 설계는 **[`PLAN.md`](PLAN.md)**, AI 코딩 에이전트용 작업 규칙은 **[`AGENTS.md`](AGENTS.md)** 를 참고.
 
@@ -137,6 +139,7 @@ facilitator는 사용하지 않는다.
 - [x] M1 종료 검증 — Foundry `forge test` 통과 및 로컬 Anvil 정산 artifact 확인
 - [x] M3 — 4개 시나리오 × N회 반복 실측, 표·그림 생성
 - [x] M4 — 로컬 Ollama E2E 에이전트 실험 및 원고 초고(`paper/draft_en.md`) 반영
+- [x] JISA 투고 — 2026-12-18 *Journal of Information Security and Applications* (JISA, Subscription $0) 투고 완료 (`28f1a4fc-32c1-45a6-8f50-8a5921eecf44`) · Zenodo DOI(`10.5281/zenodo.25375255`) 반영 완료
 - [ ] 후속편 — PQC(`ML-DSA`) 서명 모듈 교체, 가스·지연 병목 측정
 
 ## 7. English summary
@@ -154,8 +157,8 @@ micropayments.
 
 ## 8. 인용·라이선스 (Citation & License)
 
-- 라이선스: 미정 (논문 투고 전까지 비공개 저장소로 운영, 공개 전 확정)
-- 인용 정보는 투고 후 `CITATION.cff`로 추가 예정.
+- 라이선스: 미정 (공개 저장소, 라이선스 추후 확정)
+- 아카이브 인용: `10.5281/zenodo.25375255` (`x402-guard-v1.0`)
 
 ## 9. 주의 (Safety)
 
